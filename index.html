@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>İTÜ Okçuluk Kulübü - Seans ve Yoklama Sistemi</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -323,7 +326,7 @@
       lenEl.innerHTML = '<option value="">-</option>';
       lbsEl.innerHTML = '<option value="">-</option>';
       for(let i=66; i<=70; i+=2) lenEl.innerHTML += `<option value="${i}">${i}</option>`;
-      for(let i=22; i<=30; i+=2) lbsEl.innerHTML += `<option value="${i}">${i}</option>`;
+      [16, 20, 22, 24, 26, 28, 30].forEach(w => lbsEl.innerHTML += `<option value="${w}">${w}</option>`);
     }
     generateBowOpts('uBowLen', 'uBowLbs');
 
