@@ -738,14 +738,28 @@
       }
     }
 
+    function filterYoklamaTablosu() {
+      const input = document.getElementById('yoklamaTabloSearchInput');
+      if (!input) return;
+      const q = input.value.trim().toLocaleLowerCase('tr-TR');
+      const rows = document.querySelectorAll('.yoklama-tablo-row');
+      rows.forEach(row => {
+        const searchData = row.getAttribute('data-search') || '';
+        row.style.display = searchData.includes(q) ? '' : 'none';
+      });
+    }
+
     async function loadAdminYoklamaTablosu(type = currentYoklamaType, sortOverride = null) {
+      const prevSearchInput = document.getElementById('yoklamaTabloSearchInput');
+      const prevSearchVal = (type === currentYoklamaType && prevSearchInput) ? prevSearchInput.value : '';
+
       if (type !== currentYoklamaType) currentYoklamaSort = 'alfabetik';
       currentYoklamaType = type;
       if (sortOverride) currentYoklamaSort = sortOverride;
 
       const area = document.getElementById('adminContentArea');
       area.innerHTML = `
-        <div style="display:flex; gap:10px; margin-bottom:15px; align-items:center; flex-wrap:wrap; justify-content:center;">
+        <div style="display:flex; gap:10px; margin-bottom:12px; align-items:center; flex-wrap:wrap; justify-content:center;">
           <select id="yoklamaSortSelect" class="bow-input" style="width:auto; height:38px; padding:4px 10px; font-size:14px; margin:0;" onchange="loadAdminYoklamaTablosu('${type}', this.value)">
              <option value="alfabetik" ${currentYoklamaSort==='alfabetik'?'selected':''}>Sırala: Alfabetik</option>
              <option value="yoklama" ${currentYoklamaSort==='yoklama'?'selected':''}>Sırala: Katılım</option>
@@ -754,10 +768,11 @@
           <button class="action-btn" style="width:auto; padding:8px 20px; background:${type==='Eğitim'?'var(--primary-color)':'var(--disabled-color)'}; color:white;" onclick="loadAdminYoklamaTablosu('Eğitim')">Eğitim</button>
           <button class="action-btn" style="width:auto; padding:8px 20px; background:${type==='Antrenman'?'var(--primary-color)':'var(--disabled-color)'}; color:white;" onclick="loadAdminYoklamaTablosu('Antrenman')">Antrenman</button>
         </div>
+        <input type="text" id="yoklamaTabloSearchInput" placeholder="Üye ismi yazarak filtrele..." oninput="filterYoklamaTablosu()" value="${escapeHTML(prevSearchVal)}" style="margin-top:0; margin-bottom:12px;">
         <div class="table-responsive" id="tabloIcerik">Yükleniyor...</div>
       `;
 
-      const { data: users } = await supabaseClient.from('users').select('id, name, bow_size, default_session').eq('user_group', type);
+      const { data: users } = await supabaseClient.from('users').select('id, name, nickname, bow_size, default_session').eq('user_group', type);
       const { data: att } = await supabaseClient.from('attendance').select('user_id, week, impression');
       
       users.sort((a, b) => {
@@ -803,9 +818,10 @@
         const count = uAtt.length;
         const safeName = escapeHTML(u.name);
         const safeBow = escapeHTML(u.bow_size || '');
+        const searchStr = escapeHTML(`${u.name} ${u.nickname || ''}`.toLocaleLowerCase('tr-TR'));
         const defText = (type === 'Eğitim' && u.default_session) ? ` <span style="font-size:11px; color:var(--disabled-color);">(${shortSess(u.default_session)})</span>` : '';
 
-        html += `<tr>
+        html += `<tr class="yoklama-tablo-row" data-search="${searchStr}">
           <td style="color:var(--disabled-color); font-size:12px;"><b>${counter}</b></td>
           <td><input type="text" class="bow-input" value="${safeBow}" onchange="adminUpdateBow('${u.id}', this.value)"></td>
           <td style="text-align:left; white-space:nowrap;">${safeName}${defText}</td>`;
@@ -836,6 +852,7 @@
       });
       html += `</table>`;
       document.getElementById('tabloIcerik').innerHTML = html;
+      if (prevSearchVal) filterYoklamaTablosu();
     }
 
     async function adminUpdateBow(uid, val) {
