@@ -61,13 +61,49 @@
     .btn-available { background: var(--success-color); color: white; }
 
     .admin-menu { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; }
+    .takim-menu { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
     .admin-btn { padding: 15px 5px; font-size: 13px; border-radius: 8px; border: none; color: white; font-weight: bold; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 6px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2; }
     .admin-btn:hover { transform: translateY(-2px); }
     .btn-grp1 { background: var(--primary-color); color: var(--btn-text); }
     .btn-grp2 { background: #e67e22; }
     .btn-grp3 { background: var(--success-color); }
+    .btn-grp4 { background: #17a2b8; }
     
-    #adminContentArea { margin-top: 10px; padding: 15px; border: 2px dashed var(--disabled-color); border-radius: 8px; overflow-x: auto; }
+    #adminContentArea, #takimContentArea { margin-top: 10px; padding: 15px; border: 2px dashed var(--disabled-color); border-radius: 8px; overflow-x: auto; }
+
+    /* Takım Puan Ekle & Kartlar & Sıralama */
+    .takim-form-box { max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .inline-row { display: flex; gap: 10px; align-items: center; }
+    .toggle-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .toggle-choice { padding: 12px; border-radius: 6px; border: 2px solid var(--disabled-color); background: var(--card-bg); color: var(--text-color); font-weight: bold; font-size: 15px; cursor: pointer; transition: 0.2s; }
+    .toggle-choice.active { background: var(--primary-color); color: var(--btn-text); border-color: var(--primary-color); }
+    .score-input-wrap { display: flex; align-items: center; gap: 10px; }
+    .score-input-wrap input { margin-top: 0; font-size: 18px; font-weight: bold; text-align: center; }
+    .score-max-tag { font-size: 20px; font-weight: bold; color: var(--primary-color); white-space: nowrap; }
+
+    .filter-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .filter-bar select { margin-top: 0; padding: 8px 10px; font-size: 13px; }
+
+    .stats-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: var(--disabled-bg); color: var(--text-color); padding: 10px; border-radius: 8px; text-align: center; margin-bottom: 14px; font-size: 13px; }
+    [data-theme="dark"] .stats-strip { background: #2d2d2d; }
+    [data-theme="halloween"] .stats-strip { background: #000; color: #ff6600; }
+    .stats-strip b { display: block; font-size: 16px; color: var(--primary-color); margin-top: 2px; }
+
+    .score-cards-list { display: flex; flex-direction: column; gap: 10px; }
+    .score-card { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; border-radius: 8px; border: 1px solid var(--disabled-color); background: var(--card-bg); box-shadow: 0 2px 6px rgba(0,0,0,0.08); gap: 10px; }
+    .score-card-left { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .score-big { font-size: 26px; font-weight: 800; color: var(--primary-color); line-height: 1; }
+    .score-big small { font-size: 14px; font-weight: 600; color: var(--disabled-color); }
+    .score-meta { font-size: 13px; color: var(--text-color); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .score-badge { padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; background: var(--disabled-bg); color: #333; }
+    .edit-icon-btn { width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--disabled-color); background: var(--disabled-bg); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; transition: 0.2s; }
+    .edit-icon-btn:hover { transform: scale(1.06); }
+
+    .rank-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; border-radius: 8px; border: 1px solid var(--disabled-color); background: var(--card-bg); gap: 10px; }
+    .rank-row.top-1 { border-color: #f5b041; box-shadow: 0 2px 8px rgba(245, 176, 65, 0.25); }
+    .rank-num { font-size: 18px; font-weight: 800; min-width: 34px; color: var(--primary-color); }
+    .rank-info { flex: 1; text-align: left; }
+    .rank-val { font-size: 22px; font-weight: 800; color: var(--primary-color); text-align: right; }
     
     .table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; text-align: center; min-width: 630px; }
@@ -123,6 +159,7 @@
       .panel { padding: 15px; }
       .admin-menu { grid-template-columns: repeat(2, 1fr); gap: 10px; }
       .admin-menu .btn-grp3 { grid-column: span 2; }
+      .takim-menu { grid-template-columns: repeat(2, 1fr); gap: 10px; }
       .admin-btn { min-height: 50px; font-size: 13px; padding: 10px; }
       .days-wrapper { grid-template-columns: 1fr; gap: 15px; }
       th, td { padding: 5px; font-size: 12px; }
@@ -168,6 +205,23 @@
     </div>
   </div>
 
+  <!-- Takım Üyesi Paneli -->
+  <div id="takimPanel" class="panel">
+    <h2>Puanlar</h2>
+    <div style="text-align:center; font-size:13px; color:var(--disabled-color); margin-top:-10px; margin-bottom:15px;" id="takimUserSub"></div>
+
+    <div class="takim-menu">
+      <button class="admin-btn btn-grp1" onclick="openTakimPuanEkle()">🎯 Puan Ekle</button>
+      <button class="admin-btn btn-grp2" onclick="loadTakimPuanlarim()">📋 Puanlarım</button>
+      <button class="admin-btn btn-grp4" onclick="loadTakimSiralama()">🏆 Sıralama Tablosu</button>
+      <button class="admin-btn btn-grp3" onclick="openTakimYoklamaEkle()">✅ Yoklama Ekle</button>
+    </div>
+
+    <div id="takimContentArea">
+      <div style="text-align: center; color: var(--disabled-color); font-size: 14px;">Lütfen yukarıdan bir işlem seçin.</div>
+    </div>
+  </div>
+
   <div id="adminPanel" class="panel">
     <h2>Yönetim Paneli</h2>
     
@@ -187,15 +241,16 @@
   <div id="modalYoklamaAl" class="modal-overlay">
     <div class="modal-content">
       <h3>Yoklama Başlat</h3>
+      <select id="yaGroup" onchange="fillYaSessions()">
+        <option value="Eğitim">Eğitim</option>
+        <option value="Antrenman">Antrenman</option>
+        <option value="Takım">Takım</option>
+      </select>
       <select id="yaWeek">
         <option value="1">1. Hafta</option><option value="2">2. Hafta</option><option value="3">3. Hafta</option>
         <option value="4">4. Hafta</option><option value="5">5. Hafta</option><option value="6">6. Hafta</option>
         <option value="7">7. Hafta</option><option value="8">8. Hafta</option><option value="9">9. Hafta</option>
         <option value="10">10. Hafta</option>
-      </select>
-      <select id="yaGroup" onchange="fillYaSessions()">
-        <option value="Eğitim">Eğitim</option>
-        <option value="Antrenman">Antrenman</option>
       </select>
       <select id="yaSession"></select>
       <div class="btn-row">
@@ -214,6 +269,7 @@
       <select id="nuGroup" onchange="toggleNuSession()">
         <option value="Eğitim">Eğitim</option>
         <option value="Antrenman">Antrenman</option>
+        <option value="Takım">Takım</option>
       </select>
       <select id="nuSession"></select>
       <div class="btn-row">
@@ -229,6 +285,35 @@
       <input type="text" id="deleteUserSearchInput" placeholder="İsim veya Öğrenci No ile ara..." oninput="filterDeleteUsers()" style="margin-top:0;">
       <div id="deleteUserList" style="max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px;">Yükleniyor...</div>
       <button class="btn btn-full" onclick="closeModal('modalUyeSil')">Kapat</button>
+    </div>
+  </div>
+
+  <!-- Takım Puan Düzenle / Sil Modalı -->
+  <div id="modalEditScore" class="modal-overlay">
+    <div class="modal-content">
+      <h3>Puanı Düzenle</h3>
+      <input type="hidden" id="editScoreId">
+      <div class="inline-row">
+        <input type="date" id="editScoreDate" style="margin-top:0;">
+        <button type="button" class="action-btn btn-available" style="width:auto; padding:12px 16px; flex-shrink:0;" onclick="setTodayDate('editScoreDate')">Bugün</button>
+      </div>
+      <div class="toggle-pair">
+        <button type="button" id="editBtnR" class="toggle-choice" onclick="selectEditType('R')">Recurve</button>
+        <button type="button" id="editBtnC" class="toggle-choice" onclick="selectEditType('C')">Compound</button>
+      </div>
+      <div class="toggle-pair">
+        <button type="button" id="editBtn18" class="toggle-choice" onclick="selectEditDist(18)">18m</button>
+        <button type="button" id="editBtnLong" class="toggle-choice" onclick="selectEditDist(70)">70m</button>
+      </div>
+      <div class="score-input-wrap">
+        <input type="number" id="editScoreVal" inputmode="numeric" placeholder="Puan">
+        <span id="editScoreMax" class="score-max-tag">/ 300</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn" style="margin-top:0;" onclick="saveEditedScore()">Kaydet</button>
+        <button class="btn btn-current" style="margin-top:0;" onclick="deleteEditedScore()">Sil</button>
+      </div>
+      <button class="btn btn-full" style="margin-top:0;" onclick="closeModal('modalEditScore')">İptal</button>
     </div>
   </div>
 
@@ -266,6 +351,43 @@
     let currentYoklamaType = 'Eğitim';
     let currentYoklamaSort = 'alfabetik';
     let activeYoklamaGroup = 'Eğitim';
+
+    // Takım Puan Ekle & Düzenle durum değişkenleri
+    let tpSelectedType = 'R';
+    let tpSelectedDist = 18;
+    let editSelectedType = 'R';
+    let editSelectedDist = 18;
+    let myScoresCache = [];
+
+    function getLocalTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function setTodayDate(inputId) {
+      const el = document.getElementById(inputId);
+      if (el) el.value = getLocalTodayStr();
+    }
+
+    function formatDisplayDate(dateStr) {
+      if (!dateStr) return '';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    }
+
+    function getPastCutoffDateStr(daysBack) {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() - daysBack);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
 
     function getGroupCap(groupName) {
       if (groupName === 'Eğitim') {
@@ -368,7 +490,7 @@
       const g = document.getElementById('yaGroup').value;
       const sEl = document.getElementById('yaSession');
       sEl.innerHTML = '';
-      if (g === 'Antrenman') {
+      if (g === 'Antrenman' || g === 'Takım') {
         sEl.style.display = 'none';
       } else {
         sEl.style.display = 'block';
@@ -379,8 +501,15 @@
     function toggleNuSession() {
       const g = document.getElementById('nuGroup').value;
       const sEl = document.getElementById('nuSession');
-      sEl.innerHTML = '<option value="">Atanmamış</option>';
-      if(g === 'Eğitim') config.egitim.sessions.forEach(s => sEl.innerHTML += `<option value="${s}">${s}</option>`);
+      if (g === 'Eğitim') {
+        sEl.style.display = 'block';
+        sEl.innerHTML = '<option value="">Atanmamış</option>';
+        config.egitim.sessions.forEach(s => sEl.innerHTML += `<option value="${s}">${s}</option>`);
+      } else {
+        sEl.style.display = 'none';
+        sEl.innerHTML = '<option value=""></option>';
+        sEl.value = '';
+      }
     }
     toggleNuSession();
 
@@ -437,8 +566,16 @@
       }
 
       document.getElementById('loginPanel').style.display = 'none';
-      if(currentUser.role === 'admin') document.getElementById('adminPanel').style.display = 'block';
-      else { document.getElementById('userPanel').style.display = 'block'; initUserPanel(); }
+      if(currentUser.role === 'admin') {
+        document.getElementById('adminPanel').style.display = 'block';
+      } else if (currentUser.user_group === 'Takım') {
+        document.getElementById('takimPanel').style.display = 'block';
+        document.getElementById('takimUserSub').innerText = `${currentUser.nickname || currentUser.name} • Takım`;
+        openTakimPuanEkle();
+      } else {
+        document.getElementById('userPanel').style.display = 'block';
+        initUserPanel();
+      }
     }
 
     async function initUserPanel() {
@@ -560,6 +697,7 @@
       loadUserSessions();
     }
 
+    // ==================== ADMIN YOKLAMA & YÖNETİM ====================
     async function toggleImp(btn, uid, type, w, s) {
       const otherType = type === 'like' ? 'dislike' : 'like';
       const otherBtn = document.getElementById(otherType + '_' + uid);
@@ -574,7 +712,7 @@
          newImp = type;
          userImpressions[uid] = type;
          btn.style.background = type === 'like' ? 'var(--success-color)' : 'var(--danger-color)';
-         otherBtn.style.background = 'var(--disabled-bg)';
+         if (otherBtn) otherBtn.style.background = 'var(--disabled-bg)';
       }
 
       if (rowEl && rowEl.getAttribute('data-has-week-att') === 'true') {
@@ -611,9 +749,9 @@
       userImpressions = {}; 
       
       const area = document.getElementById('adminContentArea');
-      if (g === 'Antrenman') {
+      if (g === 'Antrenman' || g === 'Takım') {
         area.innerHTML = `
-          <h3>Yoklama: ${w}. Hafta | Antrenman</h3>
+          <h3>Yoklama: ${w}. Hafta | ${g}</h3>
           <input type="text" id="yoklamaSearchInput" placeholder="Üye ismi yazarak filtrele..." oninput="filterYoklamaList()" style="margin-top:0; margin-bottom:12px;">
           <div id="yoklamaList" style="display:flex; flex-direction:column; gap:10px;">Yükleniyor...</div>
         `;
@@ -622,8 +760,8 @@
       }
       
       let usersQuery = supabaseClient.from('users').select('id, name, nickname, name_lower, payment');
-      if (g === 'Antrenman') {
-        usersQuery = usersQuery.eq('user_group', 'Antrenman').order('name');
+      if (g === 'Antrenman' || g === 'Takım') {
+        usersQuery = usersQuery.eq('user_group', g).order('name');
       } else {
         usersQuery = usersQuery.eq('current_session', s).order('name');
       }
@@ -639,14 +777,16 @@
       listEl.innerHTML = '';
       
       if(!users || users.length === 0) { 
-        listEl.innerHTML = `<div style='text-align:center;'>${g === 'Antrenman' ? 'Antrenman grubunda kayıtlı üye yok.' : 'Bu seansta kayıtlı üye yok.'}</div>`; 
+        listEl.innerHTML = `<div style='text-align:center;'>${g === 'Eğitim' ? 'Bu seansta kayıtlı üye yok.' : `${g} grubunda kayıtlı üye yok.`}</div>`; 
         return; 
       }
+
+      const isMultiDayGroup = (g === 'Antrenman' || g === 'Takım');
 
       users.forEach(u => {
         const userWeekAtts = (att || []).filter(a => a.user_id === u.id);
         let todayAtt = null;
-        if (g === 'Antrenman') {
+        if (isMultiDayGroup) {
           todayAtt = userWeekAtts.find(a => isSameLocalDay(a.created_at)) || null;
         } else {
           todayAtt = userWeekAtts[0] || null;
@@ -660,20 +800,28 @@
         const savedImp = impObj ? impObj.impression : null;
         userImpressions[u.id] = savedImp;
 
-        const isPaid = Boolean(u.payment);
         const safeName = escapeHTML(u.name);
-        const nameHtml = isPaid
-          ? `<b>${safeName}</b>`
-          : `<b style="color:var(--danger-color);">${safeName}</b> <span style="font-size:11px; color:var(--danger-color); font-weight:bold;">[Ödeme Yok]</span>`;
-        const weekBadge = (g === 'Antrenman' && userWeekAtts.length > 0) ? ` <span style="font-size:11px; color:var(--success-color); font-weight:bold;">[Bu hafta: ${userWeekAtts.length}]</span>` : "";
+        let nameHtml = `<b>${safeName}</b>`;
+        if (g !== 'Takım') {
+          const isPaid = Boolean(u.payment);
+          if (!isPaid) {
+            nameHtml = `<b style="color:var(--danger-color);">${safeName}</b> <span style="font-size:11px; color:var(--danger-color); font-weight:bold;">[Ödeme Yok]</span>`;
+          }
+        }
+
+        const weekBadge = (isMultiDayGroup && userWeekAtts.length > 0) ? ` <span style="font-size:11px; color:var(--success-color); font-weight:bold;">[Bu hafta: ${userWeekAtts.length}]</span>` : "";
         const searchStr = escapeHTML(`${u.name} ${u.nickname || ''}`.toLocaleLowerCase('tr-TR'));
+
+        const impButtonsHtml = (g === 'Takım') ? '' : `
+          <button id="like_${u.id}" class="imp-btn" style="${savedImp==='like' ? 'background:var(--success-color);' : ''}" onclick="toggleImp(this, '${u.id}', 'like', ${w}, '${s}')">👍</button>
+          <button id="dislike_${u.id}" class="imp-btn" style="${savedImp==='dislike' ? 'background:var(--danger-color);' : ''}" onclick="toggleImp(this, '${u.id}', 'dislike', ${w}, '${s}')">👎</button>
+        `;
 
         listEl.innerHTML += `
           <div id="yoklama_row_${u.id}" class="yoklama-user-row" data-search="${searchStr}" data-has-week-att="${hasWeekAtt}" data-prev-week-count="${prevDaysCount}" style="display:flex; justify-content:space-between; background:var(--card-bg); padding:10px; border-radius:6px; border:1px solid var(--disabled-bg); align-items:center;">
             <span style="font-size:14px; margin-right:5px;">${nameHtml}<span id="week_badge_${u.id}">${weekBadge}</span></span>
             <div style="display:flex; gap:6px; align-items:center;">
-              <button id="like_${u.id}" class="imp-btn" style="${savedImp==='like' ? 'background:var(--success-color);' : ''}" onclick="toggleImp(this, '${u.id}', 'like', ${w}, '${s}')">👍</button>
-              <button id="dislike_${u.id}" class="imp-btn" style="${savedImp==='dislike' ? 'background:var(--danger-color);' : ''}" onclick="toggleImp(this, '${u.id}', 'dislike', ${w}, '${s}')">👎</button>
+              ${impButtonsHtml}
               <button class="action-btn ${isHereToday ? 'btn-current' : 'btn-available'}" style="width:85px; padding:8px 5px;" data-ishere="${isHereToday}" data-today-att-id="${todayAtt ? todayAtt.id : ''}" onclick="toggleAttendance('${u.id}', ${w}, '${s}', this)">
                 ${isHereToday ? 'Geri Al' : 'Burada'}
               </button>
@@ -689,6 +837,7 @@
       const rowEl = document.getElementById('yoklama_row_' + uid);
       const badgeEl = document.getElementById('week_badge_' + uid);
       const prevCount = parseInt(rowEl.getAttribute('data-prev-week-count') || '0', 10);
+      const isMultiDayGroup = (activeYoklamaGroup === 'Antrenman' || activeYoklamaGroup === 'Takım');
 
       if (isHere) {
         const attId = btn.getAttribute('data-today-att-id');
@@ -712,12 +861,14 @@
           if (prevCount === 0) {
             rowEl.setAttribute('data-has-week-att', 'false');
             userImpressions[uid] = null;
-            document.getElementById('like_' + uid).style.background = 'var(--disabled-bg)';
-            document.getElementById('dislike_' + uid).style.background = 'var(--disabled-bg)';
+            const likeEl = document.getElementById('like_' + uid);
+            const dislikeEl = document.getElementById('dislike_' + uid);
+            if (likeEl) likeEl.style.background = 'var(--disabled-bg)';
+            if (dislikeEl) dislikeEl.style.background = 'var(--disabled-bg)';
             if (badgeEl) badgeEl.innerHTML = '';
           } else {
             rowEl.setAttribute('data-has-week-att', 'true');
-            if (badgeEl && activeYoklamaGroup === 'Antrenman') {
+            if (badgeEl && isMultiDayGroup) {
               badgeEl.innerHTML = ` <span style="font-size:11px; color:var(--success-color); font-weight:bold;">[Bu hafta: ${prevCount}]</span>`;
             }
           }
@@ -726,8 +877,14 @@
           btn.disabled = false;
         }
       } else {
-        const imp = userImpressions[uid] || null;
-        const sessVal = activeYoklamaGroup === 'Antrenman' ? 'Antrenman' : s;
+        if (isMultiDayGroup && prevCount >= 7) {
+          showToast("Bir haftada en fazla 7 yoklama girilebilir.", "error");
+          btn.disabled = false;
+          return;
+        }
+
+        const imp = activeYoklamaGroup === 'Takım' ? null : (userImpressions[uid] || null);
+        const sessVal = (activeYoklamaGroup === 'Antrenman' || activeYoklamaGroup === 'Takım') ? activeYoklamaGroup : s;
         const { data: inserted, error } = await supabaseClient
           .from('attendance')
           .insert([{ user_id: uid, week: w, session_name: sessVal, impression: imp }])
@@ -746,7 +903,7 @@
           btn.innerText = "Geri Al";
           rowEl.setAttribute('data-has-week-att', 'true');
 
-          if (badgeEl && activeYoklamaGroup === 'Antrenman') {
+          if (badgeEl && isMultiDayGroup) {
             badgeEl.innerHTML = ` <span style="font-size:11px; color:var(--success-color); font-weight:bold;">[Bu hafta: ${prevCount + 1}]</span>`;
           }
           
@@ -783,8 +940,9 @@
              <option value="yoklama" ${currentYoklamaSort==='yoklama'?'selected':''}>Sırala: Katılım</option>
              ${type === 'Eğitim' ? `<option value="seans" ${currentYoklamaSort==='seans'?'selected':''}>Sırala: Seans</option>` : ''}
           </select>
-          <button class="action-btn" style="width:auto; padding:8px 20px; background:${type==='Eğitim'?'var(--primary-color)':'var(--disabled-color)'}; color:white;" onclick="loadAdminYoklamaTablosu('Eğitim')">Eğitim</button>
-          <button class="action-btn" style="width:auto; padding:8px 20px; background:${type==='Antrenman'?'var(--primary-color)':'var(--disabled-color)'}; color:white;" onclick="loadAdminYoklamaTablosu('Antrenman')">Antrenman</button>
+          <button class="action-btn" style="width:auto; padding:8px 18px; background:${type==='Eğitim'?'var(--primary-color)':'var(--disabled-color)'}; color:white;" onclick="loadAdminYoklamaTablosu('Eğitim')">Eğitim</button>
+          <button class="action-btn" style="width:auto; padding:8px 18px; background:${type==='Antrenman'?'var(--primary-color)':'var(--disabled-color)'}; color:white;" onclick="loadAdminYoklamaTablosu('Antrenman')">Antrenman</button>
+          <button class="action-btn" style="width:auto; padding:8px 18px; background:${type==='Takım'?'var(--primary-color)':'var(--disabled-color)'}; color:white;" onclick="loadAdminYoklamaTablosu('Takım')">Takım</button>
         </div>
         <input type="text" id="yoklamaTabloSearchInput" placeholder="Üye ismi yazarak filtrele..." oninput="filterYoklamaTablosu()" value="${escapeHTML(prevSearchVal)}" style="margin-top:0; margin-bottom:12px;">
         <div class="table-responsive" id="tabloIcerik">Yükleniyor...</div>
@@ -793,11 +951,14 @@
       const { data: users } = await supabaseClient.from('users').select('id, name, nickname, bow_size, default_session, payment').eq('user_group', type);
       const { data: att } = await supabaseClient.from('attendance').select('user_id, week, impression');
       
-      users.sort((a, b) => {
+      const isMultiWeekGroup = (type === 'Antrenman' || type === 'Takım');
+      const isTakim = (type === 'Takım');
+
+      (users || []).sort((a, b) => {
          if (currentYoklamaSort === 'yoklama') {
-            const aAtts = att.filter(x => x.user_id === a.id);
-            const bAtts = att.filter(x => x.user_id === b.id);
-            if (type === 'Antrenman') {
+            const aAtts = (att || []).filter(x => x.user_id === a.id);
+            const bAtts = (att || []).filter(x => x.user_id === b.id);
+            if (isMultiWeekGroup) {
               const aWeeks = new Set(aAtts.map(x => x.week)).size;
               const bWeeks = new Set(bAtts.map(x => x.week)).size;
               return bAtts.length - aAtts.length || bWeeks - aWeeks || a.name.localeCompare(b.name, 'tr-TR');
@@ -813,14 +974,18 @@
          return a.name.localeCompare(b.name, 'tr-TR');
       });
 
-      let html = `<table><tr><th style="width:30px;">#</th><th>Yay</th><th style="text-align:left;">İsim Soyisim</th>`;
+      let html = `<table><tr><th style="width:30px;">#</th>`;
+      if (!isTakim) html += `<th>Yay</th>`;
+      html += `<th style="text-align:left;">İsim Soyisim</th>`;
       for(let i=1; i<=10; i++) html += `<th>H${i}</th>`;
-      html += `<th>Oran</th><th style="width:38px;">₺</th></tr>`;
+      html += `<th>Oran</th>`;
+      if (!isTakim) html += `<th style="width:38px;">₺</th>`;
+      html += `</tr>`;
 
       let counter = 0;
       let currentSessGroup = "";
 
-      users.forEach(u => {
+      (users || []).forEach(u => {
         if (currentYoklamaSort === 'seans' && type === 'Eğitim') {
           if (u.default_session !== currentSessGroup) {
             counter = 1;
@@ -832,19 +997,21 @@
           counter++;
         }
 
-        const uAtt = att.filter(a => a.user_id === u.id);
+        const uAtt = (att || []).filter(a => a.user_id === u.id);
         const count = uAtt.length;
         const isPaid = Boolean(u.payment);
-        const rowUnpaidClass = isPaid ? '' : ' row-unpaid';
+        const rowUnpaidClass = (!isTakim && !isPaid) ? ' row-unpaid' : '';
         const safeName = escapeHTML(u.name);
         const safeBow = escapeHTML(u.bow_size || '');
         const searchStr = escapeHTML(`${u.name} ${u.nickname || ''}`.toLocaleLowerCase('tr-TR'));
         const defText = (type === 'Eğitim' && u.default_session) ? ` <span style="font-size:11px; color:var(--disabled-color);">(${shortSess(u.default_session)})</span>` : '';
 
         html += `<tr class="yoklama-tablo-row${rowUnpaidClass}" data-search="${searchStr}">
-          <td style="color:var(--disabled-color); font-size:12px;"><b>${counter}</b></td>
-          <td><input type="text" class="bow-input" value="${safeBow}" onchange="adminUpdateBow('${u.id}', this.value)"></td>
-          <td style="text-align:left; white-space:nowrap;">${safeName}${defText}</td>`;
+          <td style="color:var(--disabled-color); font-size:12px;"><b>${counter}</b></td>`;
+        if (!isTakim) {
+          html += `<td><input type="text" class="bow-input" value="${safeBow}" onchange="adminUpdateBow('${u.id}', this.value)"></td>`;
+        }
+        html += `<td style="text-align:left; white-space:nowrap;">${safeName}${defText}</td>`;
         for(let i=1; i<=10; i++) {
           const weekAtts = uAtt.filter(a => a.week == i);
           const wCount = weekAtts.length;
@@ -853,7 +1020,7 @@
           } else {
             const impObj = weekAtts.find(a => a.impression === 'like' || a.impression === 'dislike');
             const imp = impObj ? impObj.impression : null;
-            const sign = imp === 'like' ? '+' : imp === 'dislike' ? '-' : '';
+            const sign = (!isTakim && imp === 'like') ? '+' : (!isTakim && imp === 'dislike') ? '-' : '';
             let boxText = '';
             if (wCount === 1) {
               boxText = sign;
@@ -863,13 +1030,16 @@
             html += `<td><div class="att-box att-yes">${boxText}</div></td>`;
           }
         }
-        if (type === 'Antrenman') {
+        if (isMultiWeekGroup) {
           const distinctWeeks = new Set(uAtt.map(a => a.week)).size;
           html += `<td style="white-space:nowrap;"><b>${count} - ${distinctWeeks}/10</b></td>`;
         } else {
           html += `<td><b>${count}/10</b></td>`;
         }
-        html += `<td><input type="checkbox" class="pay-checkbox" ${isPaid ? 'checked' : ''} onchange="adminUpdatePayment('${u.id}', this)"></td></tr>`;
+        if (!isTakim) {
+          html += `<td><input type="checkbox" class="pay-checkbox" ${isPaid ? 'checked' : ''} onchange="adminUpdatePayment('${u.id}', this)"></td>`;
+        }
+        html += `</tr>`;
       });
       html += `</table>`;
       document.getElementById('tabloIcerik').innerHTML = html;
@@ -955,14 +1125,26 @@
       if(!name || !no) return;
       
       const obj = {
-        name: name, nickname: name, name_lower: name.toLocaleLowerCase('tr-TR'), no: no, role: 'user', user_group: grp,
-        default_session: grp === 'Eğitim' ? sess : null, current_session: sess || null,
-        payment: false
+        name: name,
+        nickname: name,
+        name_lower: name.toLocaleLowerCase('tr-TR'),
+        no: no,
+        role: 'user',
+        user_group: grp,
+        bow_size: null,
+        default_session: grp === 'Eğitim' ? (sess || null) : null,
+        current_session: grp === 'Eğitim' ? (sess || null) : null,
+        payment: grp === 'Takım' ? null : false
       };
 
       const { error } = await supabaseClient.from('users').insert([obj]);
       if(error) showToast("Hata oluştu.", "error");
-      else { showToast("Üye eklendi!"); closeModal('modalYeniUye'); document.getElementById('nuName').value=''; document.getElementById('nuNo').value=''; }
+      else {
+        showToast("Üye eklendi!");
+        closeModal('modalYeniUye');
+        document.getElementById('nuName').value = '';
+        document.getElementById('nuNo').value = '';
+      }
     }
 
     // Üye Sil Paneli
@@ -1025,6 +1207,8 @@
       btn.disabled = true;
       btn.innerText = "...";
 
+      await supabaseClient.from('scores').delete().eq('user_id', uid);
+
       const { error: attError } = await supabaseClient.from('attendance').delete().eq('user_id', uid);
       if (attError) {
         showToast("Yoklama kayıtları silinemedi.", "error");
@@ -1044,6 +1228,497 @@
       const row = document.getElementById('del_user_row_' + uid);
       if (row) row.remove();
       showToast(`${uName} ve tüm kayıtları silindi.`);
+    }
+
+    // ==================== TAKIM ÜYESİ PANELİ (PUANLAR & YOKLAMA) ====================
+    function openTakimPuanEkle() {
+      tpSelectedType = 'R';
+      tpSelectedDist = 18;
+      const area = document.getElementById('takimContentArea');
+      area.innerHTML = `
+        <h3>Puan Ekle</h3>
+        <div class="takim-form-box">
+          <div class="inline-row">
+            <input type="date" id="tpDate" value="${getLocalTodayStr()}" style="margin-top:0;">
+            <button type="button" class="action-btn btn-available" style="width:auto; padding:12px 18px; flex-shrink:0;" onclick="setTodayDate('tpDate')">Bugün</button>
+          </div>
+          <div class="toggle-pair">
+            <button type="button" id="tpBtnR" class="toggle-choice active" onclick="selectTpType('R')">Recurve</button>
+            <button type="button" id="tpBtnC" class="toggle-choice" onclick="selectTpType('C')">Compound</button>
+          </div>
+          <div class="toggle-pair">
+            <button type="button" id="tpBtn18" class="toggle-choice active" onclick="selectTpDist(18)">18m</button>
+            <button type="button" id="tpBtnLong" class="toggle-choice" onclick="selectTpDist(70)">70m</button>
+          </div>
+          <div class="score-input-wrap">
+            <input type="number" id="tpScore" inputmode="numeric" placeholder="Puan">
+            <span id="tpMaxLabel" class="score-max-tag">/ 300</span>
+          </div>
+          <button type="button" id="tpSubmitBtn" class="btn" style="margin-top:5px;" onclick="submitTakimScore()">Puan Ekle</button>
+        </div>
+      `;
+    }
+
+    function selectTpType(t) {
+      tpSelectedType = t;
+      document.getElementById('tpBtnR').classList.toggle('active', t === 'R');
+      document.getElementById('tpBtnC').classList.toggle('active', t === 'C');
+      const longDist = (t === 'R') ? 70 : 50;
+      const longBtn = document.getElementById('tpBtnLong');
+      longBtn.innerText = `${longDist}m`;
+      longBtn.setAttribute('onclick', `selectTpDist(${longDist})`);
+      if (tpSelectedDist !== 18) {
+        tpSelectedDist = longDist;
+      }
+      updateTpMaxLabel();
+    }
+
+    function selectTpDist(d) {
+      tpSelectedDist = d;
+      document.getElementById('tpBtn18').classList.toggle('active', d === 18);
+      document.getElementById('tpBtnLong').classList.toggle('active', d !== 18);
+      updateTpMaxLabel();
+    }
+
+    function updateTpMaxLabel() {
+      const lbl = document.getElementById('tpMaxLabel');
+      if (lbl) lbl.innerText = (tpSelectedDist === 18) ? '/ 300' : '/ 360';
+    }
+
+    async function submitTakimScore() {
+      const dateVal = document.getElementById('tpDate').value;
+      const rawScore = document.getElementById('tpScore').value.trim();
+      const scoreInt = parseInt(rawScore, 10);
+
+      if (!dateVal) { showToast("Lütfen tarih seçin.", "error"); return; }
+      if (rawScore === '' || isNaN(scoreInt) || scoreInt < 0) {
+        showToast("Geçerli bir puan girin.", "error");
+        return;
+      }
+
+      const btn = document.getElementById('tpSubmitBtn');
+      btn.disabled = true;
+      btn.innerText = "Kaydediliyor...";
+
+      const payload = {
+        user_id: currentUser.id,
+        user: currentUser.name,
+        date: dateVal,
+        type: tpSelectedType,
+        distance: tpSelectedDist,
+        score: scoreInt
+      };
+
+      const { error } = await supabaseClient.from('scores').insert([payload]);
+      btn.disabled = false;
+      btn.innerText = "Puan Ekle";
+
+      if (error) {
+        showToast("Puan eklenemedi!", "error");
+        return;
+      }
+
+      document.getElementById('tpScore').value = '';
+      showToast("Puan eklendi!");
+    }
+
+    // Puanlarım
+    async function loadTakimPuanlarim() {
+      const area = document.getElementById('takimContentArea');
+      area.innerHTML = `
+        <h3>Puanlarım</h3>
+        <div class="filter-bar">
+          <select id="myFilterDist" onchange="renderMyScores()">
+            <option value="all">Mesafe: Hepsi</option>
+            <option value="18">18m</option>
+            <option value="50_70">50/70m</option>
+          </select>
+          <select id="myFilterType" onchange="renderMyScores()">
+            <option value="all">Kategori: Hepsi</option>
+            <option value="R">Olimpik</option>
+            <option value="C">Makaralı</option>
+          </select>
+          <select id="myFilterDate" onchange="renderMyScores()">
+            <option value="all">Tarih: Tümü</option>
+            <option value="180">Son 6 Ay</option>
+            <option value="30">Son 1 Ay</option>
+            <option value="14">Son 2 Hafta</option>
+            <option value="7">Son 1 Hafta</option>
+            <option value="1">Son 1 Gün</option>
+          </select>
+        </div>
+        <div id="myScoresStats" class="stats-strip">
+          <div>Toplam<b>-</b></div>
+          <div>Ortalama<b>-</b></div>
+          <div>En Yüksek<b>-</b></div>
+        </div>
+        <div id="myScoresList" class="score-cards-list">Yükleniyor...</div>
+      `;
+
+      const { data, error } = await supabaseClient
+        .from('scores')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('date', { ascending: false })
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        document.getElementById('myScoresList').innerHTML = "<div style='text-align:center; color:var(--danger-color);'>Puanlar yüklenemedi.</div>";
+        return;
+      }
+
+      myScoresCache = data || [];
+      renderMyScores();
+    }
+
+    function renderMyScores() {
+      const fDist = document.getElementById('myFilterDist').value;
+      const fType = document.getElementById('myFilterType').value;
+      const fDate = document.getElementById('myFilterDate').value;
+      const cutoff = (fDate !== 'all') ? getPastCutoffDateStr(parseInt(fDate, 10)) : null;
+
+      const filtered = myScoresCache.filter(item => {
+        if (fDist === '18' && Number(item.distance) !== 18) return false;
+        if (fDist === '50_70' && Number(item.distance) === 18) return false;
+        if (fType !== 'all' && item.type !== fType) return false;
+        if (cutoff && item.date < cutoff) return false;
+        return true;
+      });
+
+      const statsEl = document.getElementById('myScoresStats');
+      if (filtered.length > 0) {
+        const sum = filtered.reduce((acc, x) => acc + Number(x.score), 0);
+        const avg = Number((sum / filtered.length).toFixed(1));
+        const max = Math.max(...filtered.map(x => Number(x.score)));
+        statsEl.innerHTML = `
+          <div>Toplam (${filtered.length} atış)<b>${sum}</b></div>
+          <div>Ortalama<b>${avg}</b></div>
+          <div>En Yüksek<b>${max}</b></div>
+        `;
+      } else {
+        statsEl.innerHTML = `
+          <div>Toplam<b>-</b></div>
+          <div>Ortalama<b>-</b></div>
+          <div>En Yüksek<b>-</b></div>
+        `;
+      }
+
+      const listEl = document.getElementById('myScoresList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = "<div style='text-align:center; color:var(--disabled-color); padding:15px;'>Seçili filtrelere ait puan kaydı bulunamadı.</div>";
+        return;
+      }
+
+      listEl.innerHTML = '';
+      filtered.forEach(item => {
+        const maxP = Number(item.distance) === 18 ? 300 : 360;
+        const catLabel = item.type === 'R' ? 'Olimpik' : 'Makaralı';
+        listEl.innerHTML += `
+          <div class="score-card">
+            <div class="score-card-left">
+              <div class="score-big">${item.score} <small>/ ${maxP}</small></div>
+              <div class="score-meta">
+                <span>📅 ${formatDisplayDate(item.date)}</span>
+                <span class="score-badge">${catLabel}</span>
+                <span class="score-badge">${item.distance}m</span>
+              </div>
+            </div>
+            <button type="button" class="edit-icon-btn" onclick="openEditScoreModal('${item.id}')" title="Düzenle">✏️</button>
+          </div>
+        `;
+      });
+    }
+
+    function openEditScoreModal(scoreId) {
+      const item = myScoresCache.find(x => x.id === scoreId);
+      if (!item) return;
+
+      document.getElementById('editScoreId').value = item.id;
+      document.getElementById('editScoreDate').value = item.date;
+      document.getElementById('editScoreVal').value = item.score;
+
+      editSelectedType = item.type;
+      editSelectedDist = Number(item.distance);
+
+      document.getElementById('editBtnR').classList.toggle('active', editSelectedType === 'R');
+      document.getElementById('editBtnC').classList.toggle('active', editSelectedType === 'C');
+
+      const longDist = (editSelectedType === 'R') ? 70 : 50;
+      const longBtn = document.getElementById('editBtnLong');
+      longBtn.innerText = `${longDist}m`;
+      longBtn.setAttribute('onclick', `selectEditDist(${longDist})`);
+
+      document.getElementById('editBtn18').classList.toggle('active', editSelectedDist === 18);
+      longBtn.classList.toggle('active', editSelectedDist !== 18);
+      document.getElementById('editScoreMax').innerText = (editSelectedDist === 18) ? '/ 300' : '/ 360';
+
+      openModal('modalEditScore');
+    }
+
+    function selectEditType(t) {
+      editSelectedType = t;
+      document.getElementById('editBtnR').classList.toggle('active', t === 'R');
+      document.getElementById('editBtnC').classList.toggle('active', t === 'C');
+      const longDist = (t === 'R') ? 70 : 50;
+      const longBtn = document.getElementById('editBtnLong');
+      longBtn.innerText = `${longDist}m`;
+      longBtn.setAttribute('onclick', `selectEditDist(${longDist})`);
+      if (editSelectedDist !== 18) {
+        editSelectedDist = longDist;
+      }
+      document.getElementById('editScoreMax').innerText = (editSelectedDist === 18) ? '/ 300' : '/ 360';
+    }
+
+    function selectEditDist(d) {
+      editSelectedDist = d;
+      document.getElementById('editBtn18').classList.toggle('active', d === 18);
+      document.getElementById('editBtnLong').classList.toggle('active', d !== 18);
+      document.getElementById('editScoreMax').innerText = (d === 18) ? '/ 300' : '/ 360';
+    }
+
+    async function saveEditedScore() {
+      const id = document.getElementById('editScoreId').value;
+      const dateVal = document.getElementById('editScoreDate').value;
+      const rawScore = document.getElementById('editScoreVal').value.trim();
+      const scoreInt = parseInt(rawScore, 10);
+
+      if (!dateVal || rawScore === '' || isNaN(scoreInt) || scoreInt < 0) {
+        showToast("Geçerli değerler girin.", "error");
+        return;
+      }
+
+      const { error } = await supabaseClient
+        .from('scores')
+        .update({
+          date: dateVal,
+          type: editSelectedType,
+          distance: editSelectedDist,
+          score: scoreInt
+        })
+        .eq('id', id);
+
+      if (error) {
+        showToast("Güncelleme hatası!", "error");
+        return;
+      }
+
+      closeModal('modalEditScore');
+      showToast("Puan güncellendi!");
+      loadTakimPuanlarim();
+    }
+
+    async function deleteEditedScore() {
+      const id = document.getElementById('editScoreId').value;
+      if (!confirm("Bu puan kaydını silmek istediğinize emin misiniz?")) return;
+
+      const { error } = await supabaseClient.from('scores').delete().eq('id', id);
+      if (error) {
+        showToast("Silme hatası!", "error");
+        return;
+      }
+
+      closeModal('modalEditScore');
+      showToast("Puan silindi.", "info");
+      loadTakimPuanlarim();
+    }
+
+    // Sıralama Tablosu
+    let allScoresCache = [];
+
+    async function loadTakimSiralama() {
+      const area = document.getElementById('takimContentArea');
+      area.innerHTML = `
+        <h3>Sıralama Tablosu</h3>
+        <div class="filter-bar">
+          <select id="lbFilterDist" onchange="renderTakimSiralama()">
+            <option value="all">Hepsi</option>
+            <option value="18">18m</option>
+            <option value="50_70">50/70m</option>
+          </select>
+          <select id="lbFilterType" onchange="renderTakimSiralama()">
+            <option value="all">Hepsi</option>
+            <option value="R">Olimpik</option>
+            <option value="C">Makaralı</option>
+          </select>
+          <select id="lbFilterDate" onchange="renderTakimSiralama()">
+            <option value="all">Tümü</option>
+            <option value="180">Son 6 Ay</option>
+            <option value="30">Son 1 Ay</option>
+            <option value="14">Son 2 Hafta</option>
+            <option value="7">Son 1 Hafta</option>
+            <option value="1">Son 1 Gün</option>
+          </select>
+          <select id="lbFilterMetric" onchange="renderTakimSiralama()">
+            <option value="total">Toplam Puan</option>
+            <option value="avg">Ortalama Puan</option>
+            <option value="max">En Yüksek Puan</option>
+          </select>
+        </div>
+        <div id="leaderboardList" class="score-cards-list">Yükleniyor...</div>
+      `;
+
+      const { data, error } = await supabaseClient.from('scores').select('*');
+      if (error) {
+        document.getElementById('leaderboardList').innerHTML = "<div style='text-align:center; color:var(--danger-color);'>Sıralama yüklenemedi.</div>";
+        return;
+      }
+
+      allScoresCache = data || [];
+      renderTakimSiralama();
+    }
+
+    function renderTakimSiralama() {
+      const fDist = document.getElementById('lbFilterDist').value;
+      const fType = document.getElementById('lbFilterType').value;
+      const fDate = document.getElementById('lbFilterDate').value;
+      const fMetric = document.getElementById('lbFilterMetric').value;
+      const cutoff = (fDate !== 'all') ? getPastCutoffDateStr(parseInt(fDate, 10)) : null;
+
+      const filtered = allScoresCache.filter(item => {
+        if (fDist === '18' && Number(item.distance) !== 18) return false;
+        if (fDist === '50_70' && Number(item.distance) === 18) return false;
+        if (fType !== 'all' && item.type !== fType) return false;
+        if (cutoff && item.date < cutoff) return false;
+        return true;
+      });
+
+      const grouped = {};
+      filtered.forEach(item => {
+        const key = item.user_id || item.user;
+        if (!grouped[key]) {
+          grouped[key] = {
+            name: item.user,
+            scores: []
+          };
+        }
+        grouped[key].scores.push(Number(item.score));
+      });
+
+      const rows = Object.values(grouped).map(entry => {
+        const count = entry.scores.length;
+        const total = entry.scores.reduce((a, b) => a + b, 0);
+        const avg = Number((total / count).toFixed(1));
+        const max = Math.max(...entry.scores);
+        let displayVal = total;
+        if (fMetric === 'avg') displayVal = avg;
+        else if (fMetric === 'max') displayVal = max;
+        return {
+          name: entry.name,
+          count,
+          total,
+          avg,
+          max,
+          displayVal
+        };
+      });
+
+      rows.sort((a, b) => b.displayVal - a.displayVal || b.count - a.count || a.name.localeCompare(b.name, 'tr-TR'));
+
+      const listEl = document.getElementById('leaderboardList');
+      if (rows.length === 0) {
+        listEl.innerHTML = "<div style='text-align:center; color:var(--disabled-color); padding:15px;'>Bu filtrelere uyan puan kaydı bulunamadı.</div>";
+        return;
+      }
+
+      listEl.innerHTML = '';
+      rows.forEach((r, idx) => {
+        const rank = idx + 1;
+        const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `${rank}.`;
+        listEl.innerHTML += `
+          <div class="rank-row ${rank === 1 ? 'top-1' : ''}">
+            <div class="rank-num">${medal}</div>
+            <div class="rank-info">
+              <div style="font-weight:bold; font-size:15px;">${escapeHTML(r.name)}</div>
+              <div style="font-size:12px; color:var(--disabled-color);">${r.count} atış</div>
+            </div>
+            <div class="rank-val">${r.displayVal}</div>
+          </div>
+        `;
+      });
+    }
+
+    // Takım Üyesi Yoklama Ekle
+    async function openTakimYoklamaEkle() {
+      const area = document.getElementById('takimContentArea');
+      area.innerHTML = `
+        <h3>Yoklama Ekle</h3>
+        <div class="takim-form-box">
+          <select id="takimAttWeek" onchange="refreshTakimAttStatus()">
+            <option value="1">1. Hafta</option><option value="2">2. Hafta</option><option value="3">3. Hafta</option>
+            <option value="4">4. Hafta</option><option value="5">5. Hafta</option><option value="6">6. Hafta</option>
+            <option value="7">7. Hafta</option><option value="8">8. Hafta</option><option value="9">9. Hafta</option>
+            <option value="10">10. Hafta</option>
+          </select>
+          <div id="takimAttStatus" style="text-align:center; font-size:13px; color:var(--disabled-color);">Kontrol ediliyor...</div>
+          <button type="button" id="takimAttBtn" class="btn" style="margin-top:5px;" onclick="submitTakimAttendance()">Yoklamaya Ekle</button>
+        </div>
+      `;
+      refreshTakimAttStatus();
+    }
+
+    async function refreshTakimAttStatus() {
+      const w = document.getElementById('takimAttWeek').value;
+      const statusEl = document.getElementById('takimAttStatus');
+      const { data: atts } = await supabaseClient
+        .from('attendance')
+        .select('id, created_at')
+        .eq('user_id', currentUser.id)
+        .eq('week', w);
+
+      const list = atts || [];
+      const todayRec = list.find(a => isSameLocalDay(a.created_at));
+      statusEl.innerHTML = `${w}. Hafta katılımınız: <b>${list.length} / 7</b>` + (todayRec ? `<br><span style="color:var(--success-color); font-weight:bold;">Bugün için yoklamanız kayıtlı.</span>` : '');
+    }
+
+    async function submitTakimAttendance() {
+      const w = document.getElementById('takimAttWeek').value;
+      const btn = document.getElementById('takimAttBtn');
+      btn.disabled = true;
+      btn.innerText = "Ekleniyor...";
+
+      const { data: atts, error: fetchErr } = await supabaseClient
+        .from('attendance')
+        .select('id, created_at')
+        .eq('user_id', currentUser.id)
+        .eq('week', w);
+
+      if (fetchErr) {
+        showToast("Bağlantı hatası!", "error");
+        btn.disabled = false;
+        btn.innerText = "Yoklamaya Ekle";
+        return;
+      }
+
+      const list = atts || [];
+      if (list.some(a => isSameLocalDay(a.created_at))) {
+        showToast("Bugün için yoklamanız zaten kayıtlı.", "info");
+        btn.disabled = false;
+        btn.innerText = "Yoklamaya Ekle";
+        refreshTakimAttStatus();
+        return;
+      }
+
+      if (list.length >= 7) {
+        showToast("Bir haftada en fazla 7 yoklama eklenebilir.", "error");
+        btn.disabled = false;
+        btn.innerText = "Yoklamaya Ekle";
+        return;
+      }
+
+      const { error } = await supabaseClient
+        .from('attendance')
+        .insert([{ user_id: currentUser.id, week: w, session_name: 'Takım', impression: null }]);
+
+      btn.disabled = false;
+      btn.innerText = "Yoklamaya Ekle";
+
+      if (error) {
+        showToast("Yoklama eklenemedi!", "error");
+        return;
+      }
+
+      showToast("Yoklamaya eklendi!");
+      refreshTakimAttStatus();
     }
   </script>
 </body>
