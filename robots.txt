@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ituok-changesession.github.io/sitemap.xml
