@@ -57,7 +57,7 @@
     
     .action-btn { padding: 12px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.2s; font-size: 14px; }
     .btn-current { background: var(--danger-color); color: white; }
-    .btn-full { background: var(--disabled-color); color: white; }
+    .btn-full { background: var(--disabled-color); color: white; cursor: not-allowed; }
     .btn-available { background: var(--success-color); color: white; }
 
     .admin-menu { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; }
@@ -90,7 +90,9 @@
     @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
 
     .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 100; padding: 15px; box-sizing: border-box; }
-    .modal-content { background: var(--card-bg); padding: 25px; border-radius: 12px; width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+    .modal-content { background: var(--card-bg); padding: 25px; border-radius: 12px; width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); position: relative; }
+    .trash-corner-btn { position: absolute; top: 15px; right: 15px; width: 34px; height: 34px; background: var(--danger-color); color: white; border: none; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; transition: 0.2s; }
+    .trash-corner-btn:hover { opacity: 0.85; transform: scale(1.05); }
     
     #toast-container { position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%); z-index: 999; display: flex; flex-direction: column; gap: 10px; width: 90%; max-width: 350px; }
     .toast { background: #333; color: #fff; padding: 12px 24px; border-radius: 8px; font-size: 14px; text-align: center; opacity: 0; animation: slideUp 0.3s forwards, fadeOut 0.3s 2.5s forwards; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
@@ -143,7 +145,7 @@
   <div id="userPanel" class="panel">
     <div class="header-info">
       Kullanıcı: <span id="uName" style="color: var(--primary-color);"></span> (<span id="uGroup"></span>)<br>
-      Mevcut Seansın: <span id="uSession" style="color: var(--danger-color);"></span>
+      Mevcut Seanslar: <span id="uSession" style="color: var(--danger-color);"></span>
     </div>
     
     <div style="display: flex; gap: 8px; align-items: center; justify-content: center; margin-bottom: 20px; flex-wrap: wrap;">
@@ -156,8 +158,6 @@
 
     <h3 id="sessionTitle">Seanslar</h3>
     <div id="userGrid"></div>
-    
-    <button id="cancelSessionBtn" class="action-btn" style="background: var(--danger-color); color: white; margin-top: 20px; display: none;" onclick="changeUserSession(null)">❌ Bu Hafta Gelmeyeceğim (Seansı İptal Et)</button>
 
     <div id="egitimPanelInfo" style="display:none; background-color:#ffb703; color:#000; padding:15px; border-radius:8px; margin-top:20px; font-weight:bold; font-size:14px; text-align:center; border: 2px solid #fb8500; line-height: 1.4;">
       <span id="egitimPanelInfoText"></span>
@@ -203,6 +203,7 @@
 
   <div id="modalYeniUye" class="modal-overlay">
     <div class="modal-content">
+      <button type="button" class="trash-corner-btn" onclick="openUyeSilModal()" title="Üye Sil">🗑️</button>
       <h3>Yeni Üye Ekle</h3>
       <input type="text" id="nuName" placeholder="İsim Soyisim">
       <input type="text" id="nuNo" placeholder="Öğrenci No">
@@ -215,6 +216,15 @@
         <button class="btn" onclick="addNewUser()">Ekle</button>
         <button class="btn btn-full" onclick="closeModal('modalYeniUye')">İptal</button>
       </div>
+    </div>
+  </div>
+
+  <div id="modalUyeSil" class="modal-overlay">
+    <div class="modal-content" style="max-width: 500px;">
+      <h3>Üye Sil</h3>
+      <input type="text" id="deleteUserSearchInput" placeholder="İsim veya Öğrenci No ile ara..." oninput="filterDeleteUsers()" style="margin-top:0;">
+      <div id="deleteUserList" style="max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px;">Yükleniyor...</div>
+      <button class="btn btn-full" onclick="closeModal('modalUyeSil')">Kapat</button>
     </div>
   </div>
 
@@ -256,6 +266,16 @@
     function escapeHTML(str) {
       if (!str) return "";
       return str.toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+    function parseSessions(str) {
+      if (!str) return [];
+      return str.split(',').map(x => x.trim()).filter(Boolean);
+    }
+
+    function formatSessionsDisplay(str) {
+      const list = parseSessions(str);
+      return list.length > 0 ? list.join(', ') : "Atanmamış / İptal Edildi";
     }
 
     function shortSess(s) {
@@ -410,7 +430,7 @@
     async function initUserPanel() {
       document.getElementById('uName').innerText = currentUser.nickname || currentUser.name;
       document.getElementById('uGroup').innerText = currentUser.user_group;
-      document.getElementById('uSession').innerText = currentUser.current_session || "Atanmamış / İptal Edildi";
+      document.getElementById('uSession').innerText = formatSessionsDisplay(currentUser.current_session);
       
       if(currentUser.bow_size) {
         const parts = currentUser.bow_size.split('/');
@@ -446,11 +466,14 @@
       const { data: users } = await supabaseClient.from('users').select('current_session');
       let counts = {};
       list.forEach(s => counts[s] = 0);
-      users.forEach(u => { if(counts[u.current_session] !== undefined) counts[u.current_session]++; });
+      (users || []).forEach(u => {
+        parseSessions(u.current_session).forEach(sess => {
+          if (counts[sess] !== undefined) counts[sess]++;
+        });
+      });
 
+      const userSessions = parseSessions(currentUser.current_session);
       const grid = document.getElementById('userGrid');
-      const cancelBtn = document.getElementById('cancelSessionBtn');
-      cancelBtn.style.display = currentUser.current_session ? 'block' : 'none';
       
       const daysObj = {};
       list.forEach(s => {
@@ -465,10 +488,10 @@
         daysObj[day].forEach(s => {
           const count = counts[s];
           const avail = cap - count;
-          const isCur = currentUser.current_session === s;
+          const isCur = userSessions.includes(s);
           const isFull = avail <= 0;
-          let btnH = `<button class="action-btn btn-available" onclick="changeUserSession('${s}')">Geçiş Yap</button>`;
-          if(isCur) btnH = `<button class="action-btn btn-current" disabled>Mevcut Seans</button>`;
+          let btnH = `<button class="action-btn btn-available" onclick="enrollUserSession('${s}')">Seansa Kaydol</button>`;
+          if(isCur) btnH = `<button class="action-btn btn-current" onclick="cancelUserSession('${s}')">Mevcut Seans (İptal Etmek İçin Tıkla)</button>`;
           else if(isFull) btnH = `<button class="action-btn btn-full" disabled>Dolu</button>`;
           const timeOnly = s.substring(s.indexOf(' ') + 1);
           html += `<div class="session-card"><div class="session-time">${timeOnly}</div><div class="session-stats">Dolu: ${count}/${cap} | Boş: ${avail}</div>${btnH}</div>`;
@@ -479,12 +502,47 @@
       grid.innerHTML = html;
     }
 
-    async function changeUserSession(newS) {
-      const { error } = await supabaseClient.from('users').update({ current_session: newS }).eq('id', currentUser.id);
+    async function enrollUserSession(targetS) {
+      const g = currentUser.user_group;
+      const currentList = parseSessions(currentUser.current_session);
+
+      if (currentList.includes(targetS)) return;
+
+      let newList = [];
+      let toastMsg = "Seansa kaydolundu.";
+
+      if (g === 'Antrenman') {
+        if (currentList.length >= 2) {
+          showToast("En fazla 2 seans seçilebilir.", "error");
+          return;
+        }
+        newList = [...currentList, targetS];
+      } else {
+        newList = [targetS];
+        toastMsg = currentList.length > 0 ? "Seans değiştirildi." : "Seansa kaydolundu.";
+      }
+
+      const newVal = newList.join(', ');
+      const { error } = await supabaseClient.from('users').update({ current_session: newVal }).eq('id', currentUser.id);
       if(error) { showToast("Kapasite veya bağlantı hatası.", "error"); return; }
-      currentUser.current_session = newS;
-      document.getElementById('uSession').innerText = newS || "Atanmamış / İptal Edildi";
-      showToast(newS ? "Seans değiştirildi." : "Seans iptal edildi.", newS ? "success" : "info");
+
+      currentUser.current_session = newVal;
+      document.getElementById('uSession').innerText = formatSessionsDisplay(newVal);
+      showToast(toastMsg, "success");
+      loadUserSessions();
+    }
+
+    async function cancelUserSession(targetS) {
+      const currentList = parseSessions(currentUser.current_session);
+      const updatedList = currentList.filter(s => s !== targetS);
+      const newVal = updatedList.length > 0 ? updatedList.join(', ') : null;
+
+      const { error } = await supabaseClient.from('users').update({ current_session: newVal }).eq('id', currentUser.id);
+      if(error) { showToast("Bağlantı hatası.", "error"); return; }
+
+      currentUser.current_session = newVal;
+      document.getElementById('uSession').innerText = formatSessionsDisplay(newVal);
+      showToast("Seans iptal edildi.", "info");
       loadUserSessions();
     }
 
@@ -806,7 +864,7 @@
       for(let day in daysObj) {
         html += `<div class="day-column"><div class="day-title">${day}</div>`;
         daysObj[day].forEach(s => {
-          const inThis = users.filter(u => u.current_session === s);
+          const inThis = (users || []).filter(u => parseSessions(u.current_session).includes(s));
           let namesHtml = inThis.length ? inThis.map(u => {
             const safeName = escapeHTML(u.name);
             const safeBow = escapeHTML(u.bow_size || '-');
@@ -839,6 +897,87 @@
       const { error } = await supabaseClient.from('users').insert([obj]);
       if(error) showToast("Hata oluştu.", "error");
       else { showToast("Üye eklendi!"); closeModal('modalYeniUye'); document.getElementById('nuName').value=''; document.getElementById('nuNo').value=''; }
+    }
+
+    // Üye Sil Paneli
+    async function openUyeSilModal() {
+      closeModal('modalYeniUye');
+      openModal('modalUyeSil');
+      const searchEl = document.getElementById('deleteUserSearchInput');
+      if (searchEl) searchEl.value = '';
+      const listEl = document.getElementById('deleteUserList');
+      listEl.innerHTML = "<div style='text-align:center; padding:10px;'>Yükleniyor...</div>";
+
+      const { data: users, error } = await supabaseClient
+        .from('users')
+        .select('id, name, nickname, no, user_group, role')
+        .neq('role', 'admin')
+        .order('name');
+
+      if (error) {
+        listEl.innerHTML = "<div style='text-align:center; color:var(--danger-color);'>Üyeler yüklenemedi.</div>";
+        return;
+      }
+
+      if (!users || users.length === 0) {
+        listEl.innerHTML = "<div style='text-align:center;'>Silinecek üye bulunamadı.</div>";
+        return;
+      }
+
+      listEl.innerHTML = '';
+      users.forEach(u => {
+        const safeName = escapeHTML(u.name);
+        const safeNo = escapeHTML(u.no);
+        const safeGrp = escapeHTML(u.user_group || '');
+        const searchStr = escapeHTML(`${u.name} ${u.nickname || ''} ${u.no}`.toLocaleLowerCase('tr-TR'));
+
+        listEl.innerHTML += `
+          <div id="del_user_row_${u.id}" class="delete-user-row" data-search="${searchStr}" style="display:flex; justify-content:space-between; align-items:center; padding:10px; border:1px solid var(--disabled-color); border-radius:6px; gap:10px;">
+            <span style="font-size:13px; text-align:left; word-break:break-word;"><b>${safeName}</b> - ${safeNo} <span style="color:var(--disabled-color);">(${safeGrp})</span></span>
+            <button class="action-btn btn-current" style="width:auto; padding:6px 14px; font-size:12px; flex-shrink:0;" data-uid="${u.id}" data-uname="${safeName}" onclick="deleteUserFull(this)">Sil</button>
+          </div>
+        `;
+      });
+    }
+
+    function filterDeleteUsers() {
+      const input = document.getElementById('deleteUserSearchInput');
+      if (!input) return;
+      const q = input.value.trim().toLocaleLowerCase('tr-TR');
+      const rows = document.querySelectorAll('.delete-user-row');
+      rows.forEach(row => {
+        const searchData = row.getAttribute('data-search') || '';
+        row.style.display = searchData.includes(q) ? 'flex' : 'none';
+      });
+    }
+
+    async function deleteUserFull(btn) {
+      const uid = btn.getAttribute('data-uid');
+      const uName = btn.getAttribute('data-uname');
+      if (!confirm(`${uName} adlı üyeyi ve tüm yoklama kayıtlarını kalıcı olarak silmek istediğinize emin misiniz?`)) return;
+
+      btn.disabled = true;
+      btn.innerText = "...";
+
+      const { error: attError } = await supabaseClient.from('attendance').delete().eq('user_id', uid);
+      if (attError) {
+        showToast("Yoklama kayıtları silinemedi.", "error");
+        btn.disabled = false;
+        btn.innerText = "Sil";
+        return;
+      }
+
+      const { error: userError } = await supabaseClient.from('users').delete().eq('id', uid);
+      if (userError) {
+        showToast("Üye silinemedi (RLS yetkisi eksik olabilir).", "error");
+        btn.disabled = false;
+        btn.innerText = "Sil";
+        return;
+      }
+
+      const row = document.getElementById('del_user_row_' + uid);
+      if (row) row.remove();
+      showToast(`${uName} ve tüm kayıtları silindi.`);
     }
   </script>
 </body>
