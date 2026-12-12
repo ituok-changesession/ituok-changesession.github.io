@@ -70,13 +70,17 @@
     #adminContentArea { margin-top: 10px; padding: 15px; border: 2px dashed var(--disabled-color); border-radius: 8px; overflow-x: auto; }
     
     .table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; text-align: center; min-width: 600px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; text-align: center; min-width: 630px; }
     th, td { border: 1px solid var(--disabled-color); padding: 8px; }
     th { background: var(--primary-color); color: var(--btn-text); }
     .att-box { min-width: 26px; height: 22px; padding: 0 3px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 13px; margin: 0 auto; white-space: nowrap; box-sizing: border-box; }
     .att-yes { background-color: var(--success-color); }
     .att-no { background-color: var(--danger-color); }
     .bow-input { width: 60px; padding: 4px; text-align: center; font-size: 12px; margin: 0; }
+    .pay-checkbox { width: 18px; height: 18px; padding: 0; margin: 0 auto; cursor: pointer; accent-color: var(--success-color); display: block; }
+    .row-unpaid { background-color: rgba(220, 53, 69, 0.14); }
+    [data-theme="dark"] .row-unpaid { background-color: rgba(220, 53, 69, 0.25); }
+    [data-theme="halloween"] .row-unpaid { background-color: rgba(139, 0, 0, 0.35); }
 
     .imp-btn { width: 32px; height: 32px; padding: 5px; background: var(--disabled-bg); border: 1px solid var(--disabled-color); border-radius: 6px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
     .imp-btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -262,6 +266,16 @@
     let currentYoklamaType = 'Eğitim';
     let currentYoklamaSort = 'alfabetik';
     let activeYoklamaGroup = 'Eğitim';
+
+    function getGroupCap(groupName) {
+      if (groupName === 'Eğitim') {
+        const val = parseInt(siteSettings.egitim_cap, 10);
+        return (!isNaN(val) && val > 0) ? val : config.egitim.cap;
+      } else {
+        const val = parseInt(siteSettings.antrenman_cap, 10);
+        return (!isNaN(val) && val > 0) ? val : config.antrenman.cap;
+      }
+    }
 
     function escapeHTML(str) {
       if (!str) return "";
@@ -461,7 +475,7 @@
     async function loadUserSessions() {
       const g = currentUser.user_group;
       const list = g === 'Eğitim' ? config.egitim.sessions : config.antrenman.sessions;
-      const cap = g === 'Eğitim' ? config.egitim.cap : config.antrenman.cap;
+      const cap = getGroupCap(g);
       
       const { data: users } = await supabaseClient.from('users').select('current_session');
       let counts = {};
@@ -607,7 +621,7 @@
         area.innerHTML = `<h3>Yoklama: ${w}. Hafta | ${s}</h3><div id="yoklamaList" style="display:flex; flex-direction:column; gap:10px;">Yükleniyor...</div>`;
       }
       
-      let usersQuery = supabaseClient.from('users').select('id, name, nickname, name_lower');
+      let usersQuery = supabaseClient.from('users').select('id, name, nickname, name_lower, payment');
       if (g === 'Antrenman') {
         usersQuery = usersQuery.eq('user_group', 'Antrenman').order('name');
       } else {
@@ -646,13 +660,17 @@
         const savedImp = impObj ? impObj.impression : null;
         userImpressions[u.id] = savedImp;
 
-        const weekBadge = (g === 'Antrenman' && userWeekAtts.length > 0) ? ` <span style="font-size:11px; color:var(--success-color); font-weight:bold;">[Bu hafta: ${userWeekAtts.length}]</span>` : "";
+        const isPaid = Boolean(u.payment);
         const safeName = escapeHTML(u.name);
+        const nameHtml = isPaid
+          ? `<b>${safeName}</b>`
+          : `<b style="color:var(--danger-color);">${safeName}</b> <span style="font-size:11px; color:var(--danger-color); font-weight:bold;">[Ödeme Yok]</span>`;
+        const weekBadge = (g === 'Antrenman' && userWeekAtts.length > 0) ? ` <span style="font-size:11px; color:var(--success-color); font-weight:bold;">[Bu hafta: ${userWeekAtts.length}]</span>` : "";
         const searchStr = escapeHTML(`${u.name} ${u.nickname || ''}`.toLocaleLowerCase('tr-TR'));
 
         listEl.innerHTML += `
           <div id="yoklama_row_${u.id}" class="yoklama-user-row" data-search="${searchStr}" data-has-week-att="${hasWeekAtt}" data-prev-week-count="${prevDaysCount}" style="display:flex; justify-content:space-between; background:var(--card-bg); padding:10px; border-radius:6px; border:1px solid var(--disabled-bg); align-items:center;">
-            <span style="font-size:14px; margin-right:5px;"><b>${safeName}</b><span id="week_badge_${u.id}">${weekBadge}</span></span>
+            <span style="font-size:14px; margin-right:5px;">${nameHtml}<span id="week_badge_${u.id}">${weekBadge}</span></span>
             <div style="display:flex; gap:6px; align-items:center;">
               <button id="like_${u.id}" class="imp-btn" style="${savedImp==='like' ? 'background:var(--success-color);' : ''}" onclick="toggleImp(this, '${u.id}', 'like', ${w}, '${s}')">👍</button>
               <button id="dislike_${u.id}" class="imp-btn" style="${savedImp==='dislike' ? 'background:var(--danger-color);' : ''}" onclick="toggleImp(this, '${u.id}', 'dislike', ${w}, '${s}')">👎</button>
@@ -772,7 +790,7 @@
         <div class="table-responsive" id="tabloIcerik">Yükleniyor...</div>
       `;
 
-      const { data: users } = await supabaseClient.from('users').select('id, name, nickname, bow_size, default_session').eq('user_group', type);
+      const { data: users } = await supabaseClient.from('users').select('id, name, nickname, bow_size, default_session, payment').eq('user_group', type);
       const { data: att } = await supabaseClient.from('attendance').select('user_id, week, impression');
       
       users.sort((a, b) => {
@@ -797,7 +815,7 @@
 
       let html = `<table><tr><th style="width:30px;">#</th><th>Yay</th><th style="text-align:left;">İsim Soyisim</th>`;
       for(let i=1; i<=10; i++) html += `<th>H${i}</th>`;
-      html += `<th>Oran</th></tr>`;
+      html += `<th>Oran</th><th style="width:38px;">₺</th></tr>`;
 
       let counter = 0;
       let currentSessGroup = "";
@@ -816,12 +834,14 @@
 
         const uAtt = att.filter(a => a.user_id === u.id);
         const count = uAtt.length;
+        const isPaid = Boolean(u.payment);
+        const rowUnpaidClass = isPaid ? '' : ' row-unpaid';
         const safeName = escapeHTML(u.name);
         const safeBow = escapeHTML(u.bow_size || '');
         const searchStr = escapeHTML(`${u.name} ${u.nickname || ''}`.toLocaleLowerCase('tr-TR'));
         const defText = (type === 'Eğitim' && u.default_session) ? ` <span style="font-size:11px; color:var(--disabled-color);">(${shortSess(u.default_session)})</span>` : '';
 
-        html += `<tr class="yoklama-tablo-row" data-search="${searchStr}">
+        html += `<tr class="yoklama-tablo-row${rowUnpaidClass}" data-search="${searchStr}">
           <td style="color:var(--disabled-color); font-size:12px;"><b>${counter}</b></td>
           <td><input type="text" class="bow-input" value="${safeBow}" onchange="adminUpdateBow('${u.id}', this.value)"></td>
           <td style="text-align:left; white-space:nowrap;">${safeName}${defText}</td>`;
@@ -845,10 +865,11 @@
         }
         if (type === 'Antrenman') {
           const distinctWeeks = new Set(uAtt.map(a => a.week)).size;
-          html += `<td style="white-space:nowrap;"><b>${count} - ${distinctWeeks}/10</b></td></tr>`;
+          html += `<td style="white-space:nowrap;"><b>${count} - ${distinctWeeks}/10</b></td>`;
         } else {
-          html += `<td><b>${count}/10</b></td></tr>`;
+          html += `<td><b>${count}/10</b></td>`;
         }
+        html += `<td><input type="checkbox" class="pay-checkbox" ${isPaid ? 'checked' : ''} onchange="adminUpdatePayment('${u.id}', this)"></td></tr>`;
       });
       html += `</table>`;
       document.getElementById('tabloIcerik').innerHTML = html;
@@ -860,12 +881,39 @@
       showToast("Yay güncellendi");
     }
 
+    async function adminUpdatePayment(uid, checkboxEl) {
+      const isPaid = checkboxEl.checked;
+      const tr = checkboxEl.closest('tr');
+      checkboxEl.disabled = true;
+
+      const { error } = await supabaseClient.from('users').update({ payment: isPaid }).eq('id', uid);
+      checkboxEl.disabled = false;
+
+      if (error) {
+        checkboxEl.checked = !isPaid;
+        showToast("Ödeme durumu güncellenemedi!", "error");
+        return;
+      }
+
+      if (tr) {
+        if (isPaid) tr.classList.remove('row-unpaid');
+        else tr.classList.add('row-unpaid');
+      }
+      showToast(isPaid ? "Ödeme alındı." : "Ödeme alınmadı olarak işaretlendi.", isPaid ? "success" : "info");
+    }
+
     async function loadAdminSeanslar(type) {
       const area = document.getElementById('adminContentArea');
       area.innerHTML = `<h3>${type} Seans Durumları</h3><div id="adminGrid">Yükleniyor...</div>`;
+
+      const { data: freshSettings } = await supabaseClient.from('settings').select('egitim_cap, antrenman_cap').single();
+      if (freshSettings) {
+        siteSettings.egitim_cap = freshSettings.egitim_cap;
+        siteSettings.antrenman_cap = freshSettings.antrenman_cap;
+      }
       
       const list = type === 'Eğitim' ? config.egitim.sessions : config.antrenman.sessions;
-      const cap = type === 'Eğitim' ? config.egitim.cap : config.antrenman.cap;
+      const cap = getGroupCap(type);
       
       const { data: users } = await supabaseClient.from('users').select('name, current_session, bow_size, default_session').eq('user_group', type);
       const grid = document.getElementById('adminGrid');
@@ -908,7 +956,8 @@
       
       const obj = {
         name: name, nickname: name, name_lower: name.toLocaleLowerCase('tr-TR'), no: no, role: 'user', user_group: grp,
-        default_session: grp === 'Eğitim' ? sess : null, current_session: sess || null
+        default_session: grp === 'Eğitim' ? sess : null, current_session: sess || null,
+        payment: false
       };
 
       const { error } = await supabaseClient.from('users').insert([obj]);
