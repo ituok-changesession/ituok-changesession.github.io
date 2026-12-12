@@ -61,7 +61,7 @@
     .btn-available { background: var(--success-color); color: white; }
 
     .admin-menu { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; }
-    .takim-menu { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+    .takim-menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
     .admin-btn { padding: 15px 5px; font-size: 13px; border-radius: 8px; border: none; color: white; font-weight: bold; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 6px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2; }
     .admin-btn:hover { transform: translateY(-2px); }
     .btn-grp1 { background: var(--primary-color); color: var(--btn-text); }
@@ -160,6 +160,7 @@
       .admin-menu { grid-template-columns: repeat(2, 1fr); gap: 10px; }
       .admin-menu .btn-grp3 { grid-column: span 2; }
       .takim-menu { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .takim-menu .btn-grp4 { grid-column: span 2; }
       .admin-btn { min-height: 50px; font-size: 13px; padding: 10px; }
       .days-wrapper { grid-template-columns: 1fr; gap: 15px; }
       th, td { padding: 5px; font-size: 12px; }
@@ -214,7 +215,6 @@
       <button class="admin-btn btn-grp1" onclick="openTakimPuanEkle()">🎯 Puan Ekle</button>
       <button class="admin-btn btn-grp2" onclick="loadTakimPuanlarim()">📋 Puanlarım</button>
       <button class="admin-btn btn-grp4" onclick="loadTakimSiralama()">🏆 Sıralama Tablosu</button>
-      <button class="admin-btn btn-grp3" onclick="openTakimYoklamaEkle()">✅ Yoklama Ekle</button>
     </div>
 
     <div id="takimContentArea">
@@ -352,7 +352,6 @@
     let currentYoklamaSort = 'alfabetik';
     let activeYoklamaGroup = 'Eğitim';
 
-    // Takım Puan Ekle & Düzenle durum değişkenleri
     let tpSelectedType = 'R';
     let tpSelectedDist = 18;
     let editSelectedType = 'R';
@@ -1230,7 +1229,7 @@
       showToast(`${uName} ve tüm kayıtları silindi.`);
     }
 
-    // ==================== TAKIM ÜYESİ PANELİ (PUANLAR & YOKLAMA) ====================
+    // ==================== TAKIM ÜYESİ PANELİ (PUANLAR) ====================
     function openTakimPuanEkle() {
       tpSelectedType = 'R';
       tpSelectedDist = 18;
@@ -1635,90 +1634,6 @@
           </div>
         `;
       });
-    }
-
-    // Takım Üyesi Yoklama Ekle
-    async function openTakimYoklamaEkle() {
-      const area = document.getElementById('takimContentArea');
-      area.innerHTML = `
-        <h3>Yoklama Ekle</h3>
-        <div class="takim-form-box">
-          <select id="takimAttWeek" onchange="refreshTakimAttStatus()">
-            <option value="1">1. Hafta</option><option value="2">2. Hafta</option><option value="3">3. Hafta</option>
-            <option value="4">4. Hafta</option><option value="5">5. Hafta</option><option value="6">6. Hafta</option>
-            <option value="7">7. Hafta</option><option value="8">8. Hafta</option><option value="9">9. Hafta</option>
-            <option value="10">10. Hafta</option>
-          </select>
-          <div id="takimAttStatus" style="text-align:center; font-size:13px; color:var(--disabled-color);">Kontrol ediliyor...</div>
-          <button type="button" id="takimAttBtn" class="btn" style="margin-top:5px;" onclick="submitTakimAttendance()">Yoklamaya Ekle</button>
-        </div>
-      `;
-      refreshTakimAttStatus();
-    }
-
-    async function refreshTakimAttStatus() {
-      const w = document.getElementById('takimAttWeek').value;
-      const statusEl = document.getElementById('takimAttStatus');
-      const { data: atts } = await supabaseClient
-        .from('attendance')
-        .select('id, created_at')
-        .eq('user_id', currentUser.id)
-        .eq('week', w);
-
-      const list = atts || [];
-      const todayRec = list.find(a => isSameLocalDay(a.created_at));
-      statusEl.innerHTML = `${w}. Hafta katılımınız: <b>${list.length} / 7</b>` + (todayRec ? `<br><span style="color:var(--success-color); font-weight:bold;">Bugün için yoklamanız kayıtlı.</span>` : '');
-    }
-
-    async function submitTakimAttendance() {
-      const w = document.getElementById('takimAttWeek').value;
-      const btn = document.getElementById('takimAttBtn');
-      btn.disabled = true;
-      btn.innerText = "Ekleniyor...";
-
-      const { data: atts, error: fetchErr } = await supabaseClient
-        .from('attendance')
-        .select('id, created_at')
-        .eq('user_id', currentUser.id)
-        .eq('week', w);
-
-      if (fetchErr) {
-        showToast("Bağlantı hatası!", "error");
-        btn.disabled = false;
-        btn.innerText = "Yoklamaya Ekle";
-        return;
-      }
-
-      const list = atts || [];
-      if (list.some(a => isSameLocalDay(a.created_at))) {
-        showToast("Bugün için yoklamanız zaten kayıtlı.", "info");
-        btn.disabled = false;
-        btn.innerText = "Yoklamaya Ekle";
-        refreshTakimAttStatus();
-        return;
-      }
-
-      if (list.length >= 7) {
-        showToast("Bir haftada en fazla 7 yoklama eklenebilir.", "error");
-        btn.disabled = false;
-        btn.innerText = "Yoklamaya Ekle";
-        return;
-      }
-
-      const { error } = await supabaseClient
-        .from('attendance')
-        .insert([{ user_id: currentUser.id, week: w, session_name: 'Takım', impression: null }]);
-
-      btn.disabled = false;
-      btn.innerText = "Yoklamaya Ekle";
-
-      if (error) {
-        showToast("Yoklama eklenemedi!", "error");
-        return;
-      }
-
-      showToast("Yoklamaya eklendi!");
-      refreshTakimAttStatus();
     }
   </script>
 </body>
