@@ -868,11 +868,24 @@
     const ARROW_ORDER_MAP = { 'X': 12, '10': 11, '9': 9, '8': 8, '7': 7, '6': 6, '5': 5, '4': 4, '3': 3, '2': 2, '1': 1, 'M': 0 };
     const ARROW_POINT_MAP = { 'X': 10, '10': 10, '9': 9, '8': 8, '7': 7, '6': 6, '5': 5, '4': 4, '3': 3, '2': 2, '1': 1, 'M': 0 };
 
+    function getGridKeypadKeys(type, distance){
+      const d = Number(distance);
+      if(d === 18){
+        return type === 'C'
+          ? ['10','9','8','7','6','M']
+          : ['X','10','9','8','7','6','M'];
+      }
+      if(d === 50){
+        return ['X','10','9','8','7','6','5','M'];
+      }
+      return ['X','10','9','8','7','6','5','4','3','2','1','M'];
+    }
+
     let ptSetupState = { type: 'R', distance: 18, mode: 'grid' };
-    let ptSession = null; // { type, distance, mode, date, seriesCount, arrowsPerSeries, activeSeries, selectedArrowIdx, series: [...] }
-    let ptCursor = null; // { nx, ny, label, points, active }
-    const TARGET_TOUCH_OFFSET_PX = 112; // ~3 cm yukari imlec kaydirma
-    const TARGET_OUTER_RATIO = 0.86; // Canvas yaricapinin %86'si hedef cemberi, disi M alani
+    let ptSession = null;
+    let ptCursor = null;
+    const TARGET_TOUCH_OFFSET_PX = 112;
+    const TARGET_OUTER_RATIO = 0.86;
 
     function getPtDraftKey(){ return currentUser ? `ituok_pt_draft_${currentUser.id}` : 'ituok_pt_draft'; }
     function savePtDraft(){
@@ -1054,12 +1067,10 @@
       row[aIdx] = val;
       sortGridSeriesIfComplete(row);
 
-      // Sonraki bos hucreyi bul
       let nextEmptyInRow = row.findIndex(x => x === null);
       if(nextEmptyInRow !== -1){
         ptSession.selectedArrowIdx = nextEmptyInRow;
       } else {
-        // Bu seri tamamlandi, siradaki eksik seriye gec
         let foundNext = false;
         for(let i = 0; i < ptSession.seriesCount; i++){
           const checkIdx = (sIdx + 1 + i) % ptSession.seriesCount;
@@ -1086,7 +1097,6 @@
       if(row[aIdx] !== null){
         row[aIdx] = null;
       } else {
-        // Geriye dogru dolu son oku bul ve sil
         for(let i = ptSession.seriesCount - 1; i >= 0; i--){
           for(let j = ptSession.arrowsPerSeries - 1; j >= 0; j--){
             if(ptSession.series[i][j] !== null){
@@ -1130,12 +1140,12 @@
       let arrowHeaders = '';
       for(let a = 1; a <= ptSession.arrowsPerSeries; a++) arrowHeaders += `<th>Ok ${a}</th>`;
 
-      const keys = hideX
-        ? ['10','9','8','7','6','5','4','3','2','1','M']
-        : ['X','10','9','8','7','6','5','4','3','2','1','M'];
+      const keys = getGridKeypadKeys(ptSession.type, ptSession.distance);
+      const remCols = (keys.length + 1) % 4;
+      const silSpan = remCols === 3 ? 'grid-column: span 2;' : (remCols === 1 ? 'grid-column: span 4;' : '');
 
       let kpHtml = keys.map(k => `<button type="button" class="kp-btn ${getArrowValueClass(k)}" onclick="handleGridKeypadInput('${k}')">${k}</button>`).join('');
-      kpHtml += `<button type="button" class="kp-btn" style="background:var(--disabled-bg); color:var(--text-color);" onclick="handleGridBackspace()">⌫ Sil</button>`;
+      kpHtml += `<button type="button" class="kp-btn" style="background:var(--disabled-bg); color:var(--text-color); ${silSpan}" onclick="handleGridBackspace()">⌫ Sil</button>`;
 
       const finishBtnHtml = tot.allComplete
         ? `<button type="button" class="btn" style="background:var(--success-color); color:#fff; margin-top:10px;" onclick="finishAndSavePuanTut()">✅ Puanı Bitir ve Kaydet (${tot.totalScore})</button>`
@@ -1171,7 +1181,6 @@
     function evaluateTargetHit(type, distance, nx, ny){
       const r = Math.hypot(nx, ny);
       if(distance === 18 && type === 'R'){
-        // 10-6 (5 esit halka), ic 10 = X
         if(r <= 0.10) return { label: 'X', points: 10 };
         if(r <= 0.20) return { label: '10', points: 10 };
         if(r <= 0.40) return { label: '9', points: 9 };
@@ -1181,7 +1190,6 @@
         return { label: 'M', points: 0 };
       }
       if(distance === 18 && type === 'C'){
-        // 10-6 Compound: kucuk 10 (r <= 0.10), sarida tek halka, 10 olarak gozukur
         if(r <= 0.10) return { label: '10', points: 10 };
         if(r <= 0.40) return { label: '9', points: 9 };
         if(r <= 0.60) return { label: '8', points: 8 };
@@ -1190,7 +1198,6 @@
         return { label: 'M', points: 0 };
       }
       if(distance === 50 && type === 'C'){
-        // 10-5 Compound (6 esit halka), ic 10 = X
         if(r <= 1/12) return { label: 'X', points: 10 };
         if(r <= 1/6) return { label: '10', points: 10 };
         if(r <= 2/6) return { label: '9', points: 9 };
@@ -1200,7 +1207,6 @@
         if(r <= 1.0) return { label: '5', points: 5 };
         return { label: 'M', points: 0 };
       }
-      // 70m Recurve (10-1, 10 esit halka)
       if(r <= 0.05) return { label: 'X', points: 10 };
       if(r <= 0.10) return { label: '10', points: 10 };
       if(r <= 0.20) return { label: '9', points: 9 };
@@ -1231,11 +1237,9 @@
       const cy = cssSize / 2;
       const outerR = (cssSize / 2) * TARGET_OUTER_RATIO;
 
-      // Arka plan (M - kacirma alani)
       ctx.fillStyle = '#e5e9ef';
       ctx.fillRect(0, 0, cssSize, cssSize);
 
-      // Dis M etiketi (buyuk hedeflerde)
       if(!options.mini){
         ctx.fillStyle = '#7a828e';
         ctx.font = 'bold 11px sans-serif';
@@ -1243,49 +1247,47 @@
         ctx.fillText('M (0)', 8, 16);
       }
 
-      // Halkalari dis halkadan merkeze dogru ciz
       let rings = [];
       if(distance === 18 && type === 'R'){
         rings = [
-          { r: 1.00, fill: '#00a8e8', stroke: '#111' }, // 6
-          { r: 0.80, fill: '#e31c25', stroke: '#111' }, // 7
-          { r: 0.60, fill: '#e31c25', stroke: '#111' }, // 8
-          { r: 0.40, fill: '#ffe600', stroke: '#111' }, // 9
-          { r: 0.20, fill: '#ffe600', stroke: '#111' }, // 10
-          { r: 0.10, fill: '#ffe600', stroke: '#111' }  // X
+          { r: 1.00, fill: '#00a8e8', stroke: '#111' },
+          { r: 0.80, fill: '#e31c25', stroke: '#111' },
+          { r: 0.60, fill: '#e31c25', stroke: '#111' },
+          { r: 0.40, fill: '#ffe600', stroke: '#111' },
+          { r: 0.20, fill: '#ffe600', stroke: '#111' },
+          { r: 0.10, fill: '#ffe600', stroke: '#111' }
         ];
       } else if(distance === 18 && type === 'C'){
         rings = [
-          { r: 1.00, fill: '#00a8e8', stroke: '#111' }, // 6
-          { r: 0.80, fill: '#e31c25', stroke: '#111' }, // 7
-          { r: 0.60, fill: '#e31c25', stroke: '#111' }, // 8
-          { r: 0.40, fill: '#ffe600', stroke: '#111' }, // 9
-          { r: 0.10, fill: '#ffe600', stroke: '#111' }  // Kucuk 10 (sarida tek halka)
+          { r: 1.00, fill: '#00a8e8', stroke: '#111' },
+          { r: 0.80, fill: '#e31c25', stroke: '#111' },
+          { r: 0.60, fill: '#e31c25', stroke: '#111' },
+          { r: 0.40, fill: '#ffe600', stroke: '#111' },
+          { r: 0.10, fill: '#ffe600', stroke: '#111' }
         ];
       } else if(distance === 50 && type === 'C'){
         rings = [
-          { r: 1.00, fill: '#00a8e8', stroke: '#111' }, // 5
-          { r: 5/6,  fill: '#00a8e8', stroke: '#111' }, // 6
-          { r: 4/6,  fill: '#e31c25', stroke: '#111' }, // 7
-          { r: 3/6,  fill: '#e31c25', stroke: '#111' }, // 8
-          { r: 2/6,  fill: '#ffe600', stroke: '#111' }, // 9
-          { r: 1/6,  fill: '#ffe600', stroke: '#111' }, // 10
-          { r: 1/12, fill: '#ffe600', stroke: '#111' }  // X
+          { r: 1.00, fill: '#00a8e8', stroke: '#111' },
+          { r: 5/6,  fill: '#00a8e8', stroke: '#111' },
+          { r: 4/6,  fill: '#e31c25', stroke: '#111' },
+          { r: 3/6,  fill: '#e31c25', stroke: '#111' },
+          { r: 2/6,  fill: '#ffe600', stroke: '#111' },
+          { r: 1/6,  fill: '#ffe600', stroke: '#111' },
+          { r: 1/12, fill: '#ffe600', stroke: '#111' }
         ];
       } else {
-        // 70m Recurve (10-1)
         rings = [
-          { r: 1.00, fill: '#ffffff', stroke: '#111' }, // 1
-          { r: 0.90, fill: '#ffffff', stroke: '#111' }, // 2
-          { r: 0.80, fill: '#1c1c1c', stroke: '#111' }, // 3
-          { r: 0.70, fill: '#1c1c1c', stroke: '#666' }, // 4 (siyah icinde ince cizgi)
-          { r: 0.60, fill: '#00a8e8', stroke: '#111' }, // 5
-          { r: 0.50, fill: '#00a8e8', stroke: '#111' }, // 6
-          { r: 0.40, fill: '#e31c25', stroke: '#111' }, // 7
-          { r: 0.30, fill: '#e31c25', stroke: '#111' }, // 8
-          { r: 0.20, fill: '#ffe600', stroke: '#111' }, // 9
-          { r: 0.10, fill: '#ffe600', stroke: '#111' }, // 10
-          { r: 0.05, fill: '#ffe600', stroke: '#111' }  // X
+          { r: 1.00, fill: '#ffffff', stroke: '#111' },
+          { r: 0.90, fill: '#ffffff', stroke: '#111' },
+          { r: 0.80, fill: '#1c1c1c', stroke: '#111' },
+          { r: 0.70, fill: '#1c1c1c', stroke: '#666' },
+          { r: 0.60, fill: '#00a8e8', stroke: '#111' },
+          { r: 0.50, fill: '#00a8e8', stroke: '#111' },
+          { r: 0.40, fill: '#e31c25', stroke: '#111' },
+          { r: 0.30, fill: '#e31c25', stroke: '#111' },
+          { r: 0.20, fill: '#ffe600', stroke: '#111' },
+          { r: 0.10, fill: '#ffe600', stroke: '#111' },
+          { r: 0.05, fill: '#ffe600', stroke: '#111' }
         ];
       }
 
@@ -1299,7 +1301,6 @@
         ctx.stroke();
       });
 
-      // Merkez arti (+) isareti
       const crossLen = options.mini ? 2 : 4;
       ctx.beginPath();
       ctx.moveTo(cx - crossLen, cy); ctx.lineTo(cx + crossLen, cy);
@@ -1308,7 +1309,6 @@
       ctx.lineWidth = options.mini ? 0.7 : 1.2;
       ctx.stroke();
 
-      // Ok noktalari
       const dotR = options.mini ? 3 : 8.5;
       (arrows || []).forEach((ar, idx) => {
         if(!ar) return;
@@ -1331,7 +1331,6 @@
         }
       });
 
-      // Aktif dokunma imleci (⊕)
       if(options.cursor && options.cursor.active){
         const ux = cx + options.cursor.nx * outerR;
         const uy = cy + options.cursor.ny * outerR;
@@ -1456,7 +1455,6 @@
         let px = clientX - rect.left;
         let py = (clientY - rect.top) - TARGET_TOUCH_OFFSET_PX;
 
-        // Canvas sinirlarina kelepcele
         px = Math.max(4, Math.min(rect.width - 4, px));
         py = Math.max(4, Math.min(rect.height - 4, py));
 
@@ -1503,7 +1501,6 @@
         isDragging = false;
         const curArrows = ptSession.series[ptSession.activeSeries];
 
-        // Eger kullanici parmagini kaydirmadan dogrudan mevcut bir ok noktasina dokunduysa o oku sil
         if(movedDist < 10 && curArrows.length > 0){
           const rect = canvas.getBoundingClientRect();
           const cx = rect.width / 2, cy = rect.height / 2, outerR = (rect.width / 2) * TARGET_OUTER_RATIO;
@@ -1667,7 +1664,6 @@
         <div class="mini-targets-grid">${cardsHtml}</div>
       `;
 
-      // Mini canvaslari ciz
       setTimeout(() => {
         drawTargetFace(document.getElementById('miniTargetCanvas_all'), det.type, det.distance, allArrows, { size: 84, mini: true });
         det.series.forEach((sArrows, idx) => {
@@ -1709,7 +1705,7 @@
     }
 
     /* ==================== KALEM (✏️) DETAYLI PUAN DÜZENLEME MODALI ==================== */
-    let editDetState = null; // { id, date, details, selSeries, selArrow, editTargetSeriesIdx, cursor }
+    let editDetState = null;
 
     function openEditDetailedScoreModal(scoreId){
       const item = myScoresCache.find(x => x.id === scoreId);
@@ -1753,7 +1749,6 @@
     function renderEditDetGrid(){
       const det = editDetState.details;
       const tot = calcDetailsTotals(det);
-      const hideX = (det.type === 'C' && det.distance === 18);
 
       let arrowHeaders = '';
       for(let a = 1; a <= det.arrowsPerSeries; a++) arrowHeaders += `<th>Ok ${a}</th>`;
@@ -1769,9 +1764,7 @@
         rowsHtml += `<tr><td><b>${sIdx+1}</b></td>${cells}<td><b>${sSum}</b></td><td style="color:var(--primary-color);"><b>${running}</b></td></tr>`;
       });
 
-      const keys = hideX
-        ? ['10','9','8','7','6','5','4','3','2','1','M']
-        : ['X','10','9','8','7','6','5','4','3','2','1','M'];
+      const keys = getGridKeypadKeys(det.type, det.distance);
       const kpHtml = keys.map(k => `<button type="button" class="kp-btn ${getArrowValueClass(k)}" style="padding:9px 2px; font-size:14px;" onclick="applyEditDetGridKey('${k}')">${k}</button>`).join('');
 
       document.getElementById('editDetBody').innerHTML = `
@@ -1924,7 +1917,6 @@
 
     async function saveEditedDetailedScore(){
       const det = editDetState.details;
-      // Target modunda eksik ok birakilmadigindan emin ol
       for(let i = 0; i < det.series.length; i++){
         if(det.series[i].length !== det.arrowsPerSeries){
           showToast(`${i+1}. seride eksik ok var!`, "error");
