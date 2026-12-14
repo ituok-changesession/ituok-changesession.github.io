@@ -87,6 +87,10 @@
     .btn-grp2 { background: #e67e22; }
     .btn-grp3 { background: var(--success-color); }
     .btn-grp4 { background: #17a2b8; }
+
+    @media (min-width: 769px) {
+      .mobile-only-btn { display: none !important; }
+    }
     
     #adminContentArea, #takimContentArea { margin-top: 10px; padding: 15px; border: 2px dashed var(--disabled-color); border-radius: 8px; overflow-x: auto; }
 
@@ -114,6 +118,7 @@
     .score-big small { font-size: 14px; font-weight: 600; color: var(--disabled-color); }
     .score-meta { font-size: 13px; color: var(--text-color); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .score-badge { padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; background: var(--disabled-bg); color: #333; }
+    .card-actions-wrap { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
     .edit-icon-btn { width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--disabled-color); background: var(--disabled-bg); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; transition: 0.2s; }
     .edit-icon-btn:hover { transform: scale(1.06); }
 
@@ -122,7 +127,59 @@
     .rank-num { font-size: 18px; font-weight: 800; min-width: 34px; color: var(--primary-color); }
     .rank-info { flex: 1; text-align: left; }
     .rank-val { font-size: 22px; font-weight: 800; color: var(--primary-color); text-align: right; }
-    
+
+    /* PUAN TUT - FULLSCREEN OVERLAY & GRID/TARGET UI */
+    .pt-overlay { display: none; position: fixed; inset: 0; background: var(--bg-color); color: var(--text-color); z-index: 250; flex-direction: column; overflow-y: auto; padding: 12px 12px 24px 12px; box-sizing: border-box; }
+    .pt-topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--card-bg); padding: 10px 12px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); margin-bottom: 10px; }
+    .pt-topbar-info { font-size: 13px; line-height: 1.3; }
+    .pt-topbar-info b { font-size: 15px; color: var(--primary-color); display: block; }
+    .pt-exit-btn { background: var(--danger-color); color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-weight: bold; font-size: 12px; cursor: pointer; flex-shrink: 0; }
+
+    .pt-summary-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--card-bg); padding: 8px; border-radius: 8px; text-align: center; font-size: 12px; margin-bottom: 10px; border: 1px solid var(--disabled-color); }
+    .pt-summary-bar b { display: block; font-size: 16px; color: var(--primary-color); }
+
+    /* GRID SCORECARD */
+    .grid-sheet-wrap { background: var(--card-bg); border-radius: 10px; padding: 8px; border: 1px solid var(--disabled-color); overflow-x: auto; margin-bottom: 12px; }
+    .grid-sheet-table { width: 100%; min-width: 0; margin-top: 0; font-size: 13px; border-collapse: collapse; }
+    .grid-sheet-table th, .grid-sheet-table td { padding: 6px 4px; border: 1px solid var(--disabled-color); text-align: center; }
+    .grid-row-active { background: rgba(11, 37, 89, 0.08); }
+    [data-theme="dark"] .grid-row-active { background: rgba(187, 134, 252, 0.14); }
+    .grid-cell-btn { width: 100%; min-height: 32px; border-radius: 5px; border: 1px solid var(--disabled-color); background: var(--bg-color); color: var(--text-color); font-weight: 800; font-size: 14px; cursor: pointer; padding: 2px; }
+    .grid-cell-btn.selected { border: 2px solid var(--danger-color); box-shadow: 0 0 0 2px rgba(220,53,69,0.25); }
+    .val-yellow { background: #ffe600 !important; color: #111 !important; border-color: #c7b300 !important; }
+    .val-red { background: #e31c25 !important; color: #fff !important; border-color: #a81017 !important; }
+    .val-blue { background: #00a8e8 !important; color: #fff !important; border-color: #0077a6 !important; }
+    .val-black { background: #222222 !important; color: #fff !important; border-color: #000 !important; }
+    .val-white { background: #ffffff !important; color: #111 !important; border-color: #999 !important; }
+    .val-miss { background: #6c757d !important; color: #fff !important; border-color: #495057 !important; }
+
+    .keypad-box { background: var(--card-bg); padding: 10px; border-radius: 10px; border: 1px solid var(--disabled-color); box-shadow: 0 -2px 10px rgba(0,0,0,0.1); }
+    .keypad-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .kp-btn { padding: 13px 4px; border-radius: 7px; border: 1px solid rgba(0,0,0,0.2); font-size: 16px; font-weight: 800; cursor: pointer; transition: transform 0.1s; }
+    .kp-btn:active { transform: scale(0.95); }
+    .kp-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* TARGET SCORING AREA */
+    .target-live-badge { text-align: center; padding: 8px 14px; border-radius: 20px; font-weight: 800; font-size: 15px; background: var(--card-bg); border: 2px solid var(--primary-color); margin: 0 auto 8px auto; min-width: 190px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    .target-touch-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--card-bg); border-radius: 12px; padding: 10px 8px 26px 8px; border: 1px solid var(--disabled-color); touch-action: none; user-select: none; -webkit-user-select: none; position: relative; margin-bottom: 10px; }
+    .target-canvas { display: block; border-radius: 10px; touch-action: none; }
+    .target-hint-sub { font-size: 11px; color: var(--disabled-color); margin-top: 6px; text-align: center; }
+
+    .target-arrows-strip { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .arrow-pill { min-width: 44px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--disabled-color); background: var(--card-bg); text-align: center; font-size: 12px; font-weight: bold; }
+    .arrow-pill b { display: block; font-size: 15px; }
+
+    .series-nav-bar { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .series-nav-label { font-weight: 800; font-size: 15px; color: var(--primary-color); text-align: center; padding: 0 6px; }
+
+    /* EYE & EDIT MODALS FOR DETAILED SCORES */
+    .mini-targets-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 62vh; overflow-y: auto; padding: 2px; }
+    .mini-target-card { background: var(--bg-color); border: 1px solid var(--disabled-color); border-radius: 8px; padding: 6px; display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: 0.15s; }
+    .mini-target-card:hover { border-color: var(--primary-color); transform: translateY(-1px); }
+    .mini-target-card.total-card { border: 2px solid var(--primary-color); }
+    .mini-card-title { font-size: 11px; font-weight: bold; color: var(--disabled-color); margin-bottom: 4px; }
+    .mini-card-score { font-size: 12px; font-weight: 800; color: var(--primary-color); margin-top: 4px; }
+
     .table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; text-align: center; min-width: 630px; }
     th, td { border: 1px solid var(--disabled-color); padding: 8px; }
@@ -147,12 +204,12 @@
     @keyframes shrinkBar { from { width: 100%; } to { width: 0%; } }
     @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
 
-    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 100; padding: 15px; box-sizing: border-box; }
-    .modal-content { background: var(--card-bg); padding: 25px; border-radius: 12px; width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); position: relative; }
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 300; padding: 15px; box-sizing: border-box; }
+    .modal-content { background: var(--card-bg); padding: 20px; border-radius: 12px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); position: relative; max-height: 92vh; overflow-y: auto; }
     .trash-corner-btn { position: absolute; top: 15px; right: 15px; width: 34px; height: 34px; background: var(--danger-color); color: white; border: none; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; transition: 0.2s; }
     .trash-corner-btn:hover { opacity: 0.85; transform: scale(1.05); }
     
-    #toast-container { position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%); z-index: 999; display: flex; flex-direction: column; gap: 10px; width: 90%; max-width: 350px; }
+    #toast-container { position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%); z-index: 999; display: flex; flex-direction: column; gap: 10px; width: 90%; max-width: 350px; pointer-events: none; }
     .toast { background: #333; color: #fff; padding: 12px 24px; border-radius: 8px; font-size: 14px; text-align: center; opacity: 0; animation: slideUp 0.3s forwards, fadeOut 0.3s 2.5s forwards; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
     .toast.success { background: var(--success-color); }
     .toast.error { background: var(--danger-color); }
@@ -178,7 +235,6 @@
       .admin-menu { grid-template-columns: repeat(2, 1fr); gap: 10px; }
       .admin-menu .btn-grp3 { grid-column: span 2; }
       .takim-menu { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-      .takim-menu .btn-grp4 { grid-column: span 2; }
       .admin-btn { min-height: 50px; font-size: 13px; padding: 10px; }
       .days-wrapper { grid-template-columns: 1fr; gap: 15px; }
       th, td { padding: 5px; font-size: 12px; }
@@ -232,6 +288,7 @@
 
       <div class="takim-menu">
         <button class="admin-btn btn-grp1" onclick="openTakimPuanEkle()">🎯 Puan Ekle</button>
+        <button class="admin-btn btn-grp3 mobile-only-btn" onclick="openPuanTutSetup()">🏹 Puan Tut</button>
         <button class="admin-btn btn-grp2" onclick="loadTakimPuanlarim()">📋 Puanlarım</button>
         <button class="admin-btn btn-grp4" onclick="loadTakimSiralama()">🏆 Sıralama Tablosu</button>
       </div>
@@ -257,6 +314,64 @@
       </div>
     </div>
   </main>
+
+  <!-- PUAN TUT KURULUM MODALI -->
+  <div id="modalPuanTutSetup" class="modal-overlay">
+    <div class="modal-content">
+      <h3>Puan Tut</h3>
+      <div id="ptResumeBox" style="display:none; background: var(--disabled-bg); padding: 12px; border-radius: 8px; border: 2px solid var(--primary-color); text-align: center;">
+        <div style="font-size: 13px; font-weight: bold; margin-bottom: 4px; color: var(--primary-color);">Yarım Kalan Oturum</div>
+        <div id="ptResumeDesc" style="font-size: 12px; margin-bottom: 10px;"></div>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="action-btn btn-available" style="padding: 9px;" onclick="resumePuanTutDraft()">▶️ Devam Et</button>
+          <button type="button" class="action-btn btn-current" style="padding: 9px; width: auto;" onclick="discardPuanTutDraft()">Sil</button>
+        </div>
+      </div>
+
+      <div class="toggle-pair">
+        <button type="button" id="ptSetupBtnR" class="toggle-choice active" onclick="selectPtSetupType('R')">Recurve</button>
+        <button type="button" id="ptSetupBtnC" class="toggle-choice" onclick="selectPtSetupType('C')">Compound</button>
+      </div>
+      <div class="toggle-pair">
+        <button type="button" id="ptSetupBtn18" class="toggle-choice active" onclick="selectPtSetupDist(18)">18m</button>
+        <button type="button" id="ptSetupBtnLong" class="toggle-choice" onclick="selectPtSetupDist(70)">70m</button>
+      </div>
+      <div class="toggle-pair">
+        <button type="button" id="ptSetupBtnGrid" class="toggle-choice active" onclick="selectPtSetupMode('grid')">Grid</button>
+        <button type="button" id="ptSetupBtnTarget" class="toggle-choice" onclick="selectPtSetupMode('target')">Target</button>
+      </div>
+      <div id="ptSetupInfo" style="text-align:center; font-size:12px; color:var(--disabled-color);">10 Seri × 3 Ok (Max 300) • Tarih: Bugün</div>
+      <button type="button" class="btn" style="margin-top:4px;" onclick="startPuanTutSession()">Puana Başla</button>
+      <button type="button" class="btn btn-full" style="margin-top:0;" onclick="closeModal('modalPuanTutSetup')">İptal</button>
+    </div>
+  </div>
+
+  <!-- PUAN TUT TAM EKRAN ARAYÜZÜ -->
+  <div id="puanTutOverlay" class="pt-overlay"></div>
+
+  <!-- DETAYLI PUAN GÖRÜNTÜLEME (GÖZ) MODALI -->
+  <div id="modalViewScore" class="modal-overlay">
+    <div class="modal-content" style="max-width: 460px;">
+      <h3 id="viewScoreTitle" style="margin-bottom: 2px;">Puan Detayı</h3>
+      <div id="viewScoreSub" style="text-align: center; font-size: 12px; color: var(--disabled-color);"></div>
+      <div id="viewScoreBody"></div>
+      <button type="button" class="btn btn-full" style="margin-top: 6px;" onclick="closeModal('modalViewScore')">Kapat</button>
+    </div>
+  </div>
+
+  <!-- DETAYLI PUAN DÜZENLEME (KALEM) MODALI -->
+  <div id="modalEditDetailedScore" class="modal-overlay">
+    <div class="modal-content" style="max-width: 460px;">
+      <h3 id="editDetTitle" style="margin-bottom: 2px;">Puanı Düzenle</h3>
+      <div id="editDetSub" style="text-align: center; font-size: 12px; color: var(--disabled-color);"></div>
+      <div id="editDetBody"></div>
+      <div class="btn-row" style="margin-top: 6px;">
+        <button type="button" class="btn" style="margin-top: 0;" onclick="saveEditedDetailedScore()">Kaydet</button>
+        <button type="button" class="btn btn-current" style="margin-top: 0;" onclick="deleteEditedDetailedScore()">Sil</button>
+      </div>
+      <button type="button" class="btn btn-full" style="margin-top: 0;" onclick="closeModal('modalEditDetailedScore')">İptal</button>
+    </div>
+  </div>
 
   <div id="modalYoklamaAl" class="modal-overlay">
     <div class="modal-content">
@@ -346,7 +461,1502 @@
   </div>
 
   <script>
-    const SUPABASE_URL='https://ionmdyvssqqtutmqsunr.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlvbm1keXZzc3FxdHV0bXFzdW5yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE5OTAyODgsImV4cCI6MjEwNzU2NjI4OH0.8N1UNStHF9_vwK5X7WBP1pPEfwioB4EYCoY2NnIsmuI';let supabaseClient=null;function initSupabase(){if(!supabaseClient&&window.supabase){supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false}})}return supabaseClient}document.addEventListener('DOMContentLoaded',initSupabase);const config={egitim:{cap:19,sessions:['Pazartesi 16.00-17.00','Pazartesi 17.10-18.10','Pazartesi 18.20-19.20','Çarşamba 16.00-17.00','Çarşamba 17.10-18.10','Çarşamba 18.20-19.20']},antrenman:{cap:12,sessions:['Cuma 13.30-15.00','Cuma 15.00-16.30','Cuma 16.30-18.00','Cumartesi 13.30-15.00','Cumartesi 15.00-16.30','Cumartesi 16.30-18.00']}};let currentUser=null,siteSettings={},userImpressions={},currentYoklamaType='Eğitim',currentYoklamaSort='alfabetik',activeYoklamaGroup='Eğitim',tpSelectedType='R',tpSelectedDist=18,editSelectedType='R',editSelectedDist=18,myScoresCache=[],allScoresCache=[];function getLocalTodayStr(){const n=new Date(),y=n.getFullYear(),m=String(n.getMonth()+1).padStart(2,'0'),d=String(n.getDate()).padStart(2,'0');return`${y}-${m}-${d}`}function setTodayDate(i){const e=document.getElementById(i);if(e)e.value=getLocalTodayStr()}function formatDisplayDate(s){if(!s)return'';const p=s.split('-');return p.length!==3?s:`${p[2]}.${p[1]}.${p[0]}`}function getPastCutoffDateStr(b){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-b);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}function getGroupCap(g){if(g==='Eğitim'){const v=parseInt(siteSettings.egitim_cap,10);return(!isNaN(v)&&v>0)?v:config.egitim.cap}const v=parseInt(siteSettings.antrenman_cap,10);return(!isNaN(v)&&v>0)?v:config.antrenman.cap}function escapeHTML(s){return s?s.toString().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;"):""}function parseSessions(s){return s?s.split(',').map(x=>x.trim()).filter(Boolean):[]}function formatSessionsDisplay(s){const l=parseSessions(s);return l.length>0?l.join(', '):"Atanmamış / İptal Edildi"}function shortSess(s){if(!s)return"";const p=s.split(' '),d=p[0].toLowerCase(),t=p[1].split('.')[0];let sd=d;if(d==='pazartesi')sd='pzt';else if(d==='çarşamba')sd='çrş';else if(d==='cuma')sd='cum';else if(d==='cumartesi')sd='cmt';return sd+t}function isSameLocalDay(i){if(!i)return false;const d=new Date(i),n=new Date();return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate()}function setTheme(t){document.documentElement.setAttribute('data-theme',t);localStorage.setItem('theme',t);if(window.innerWidth<=768&&(t==='minecraft'||t==='halloween'||t==='medieval')){document.documentElement.setAttribute('data-theme','default');localStorage.setItem('theme','default')}}const savedTheme=localStorage.getItem('theme');if(savedTheme)setTheme(savedTheme);window.addEventListener('resize',()=>{const c=localStorage.getItem('theme');if(window.innerWidth<=768&&(c==='minecraft'||c==='halloween'||c==='medieval'))setTheme('default')});function showToast(m,t='success'){const c=document.getElementById('toast-container'),e=document.createElement('div');e.className=`toast ${t}`;e.innerText=m;c.appendChild(e);setTimeout(()=>e.remove(),2800)}function showTopAlert(t,ti="",d=5){if(!t)return;const dur=d||5,c=document.getElementById('top-alerts-container'),e=document.createElement('div');e.className='top-alert';e.innerHTML=`${ti?`<div style="font-size:12px; color:var(--disabled-color); margin-bottom:5px;">${ti}</div>`:''}<div class="alert-text">${escapeHTML(t)}</div><button class="alert-btn" onclick="this.parentElement.remove()">Tamam</button><div class="progress-bar" style="animation: shrinkBar ${dur}s linear forwards;"></div>`;c.appendChild(e);setTimeout(()=>{if(e.parentElement)e.remove()},dur*1000)}function generateBowOpts(lId,bId){const l=document.getElementById(lId),b=document.getElementById(bId);l.innerHTML='<option value="">-</option>';b.innerHTML='<option value="">-</option>';for(let i=66;i<=70;i+=2)l.innerHTML+=`<option value="${i}">${i}</option>`;[16,20,22,24,26,28,30].forEach(w=>b.innerHTML+=`<option value="${w}">${w}</option>`)}generateBowOpts('uBowLen','uBowLbs');function fillYaSessions(){const g=document.getElementById('yaGroup').value,s=document.getElementById('yaSession');s.innerHTML='';if(g==='Antrenman'||g==='Takım'){s.style.display='none'}else{s.style.display='block';config.egitim.sessions.forEach(x=>s.innerHTML+=`<option value="${x}">${x}</option>`)}}function toggleNuSession(){const g=document.getElementById('nuGroup').value,s=document.getElementById('nuSession');if(g==='Eğitim'){s.style.display='block';s.innerHTML='<option value="">Atanmamış</option>';config.egitim.sessions.forEach(x=>s.innerHTML+=`<option value="${x}">${x}</option>`)}else{s.style.display='none';s.innerHTML='<option value=""></option>';s.value=''}}toggleNuSession();function openModal(i){document.getElementById(i).style.display='flex';if(i==='modalYoklamaAl')fillYaSessions()}function closeModal(i){document.getElementById(i).style.display='none'}async function appLogin(){if(!initSupabase()){showToast("Bağlantı hazırlanıyor, tekrar deneyin.","info");return}const name=document.getElementById('loginName').value.trim().toLocaleLowerCase('tr-TR'),no=document.getElementById('loginNo').value.trim(),btn=document.getElementById('loginBtn');if(!name||!no)return;btn.disabled=true;btn.innerText="Bağlanıyor...";const dummyEmail=`${no}@ituokculuk.internal`;let{error:authError}=await supabaseClient.auth.signInWithPassword({email:dummyEmail,password:no});if(authError){const{error:signUpError}=await supabaseClient.auth.signUp({email:dummyEmail,password:no});if(signUpError){showToast("Giriş Hatası: "+signUpError.message,"error");btn.disabled=false;btn.innerText="Giriş Yap";return}}const{data,error}=await supabaseClient.from('users').select('*').eq('no',no).single();if(error||!data){showToast("Veritabanı kaydı bulunamadı.","error");await supabaseClient.auth.signOut();btn.disabled=false;btn.innerText="Giriş Yap";return}const dbNameLower=data.name_lower||"",dbNickLower=data.nickname?data.nickname.toLocaleLowerCase('tr-TR'):dbNameLower;if(name!==dbNameLower&&name!==dbNickLower){showToast("İsim veya Nickname hatalı.","error");await supabaseClient.auth.signOut();btn.disabled=false;btn.innerText="Giriş Yap";return}currentUser=data;const{data:setD}=await supabaseClient.from('settings').select('*').single();if(setD)siteSettings=setD;if(currentUser.role==='admin'){if(siteSettings.egitim_alert)showTopAlert(siteSettings.egitim_alert,"EĞİTİM BİLDİRİMİ",siteSettings.egitim_alert_time);if(siteSettings.antrenman_alert)showTopAlert(siteSettings.antrenman_alert,"ANTRENMAN BİLDİRİMİ",siteSettings.antrenman_alert_time)}else{if(currentUser.user_group==='Eğitim'&&siteSettings.egitim_alert)showTopAlert(siteSettings.egitim_alert,"",siteSettings.egitim_alert_time);if(currentUser.user_group==='Antrenman'&&siteSettings.antrenman_alert)showTopAlert(siteSettings.antrenman_alert,"",siteSettings.antrenman_alert_time)}document.getElementById('loginPanel').style.display='none';if(currentUser.role==='admin'){document.getElementById('adminPanel').style.display='block'}else if(currentUser.user_group==='Takım'){document.getElementById('takimPanel').style.display='block';document.getElementById('takimUserSub').innerText=`${currentUser.nickname||currentUser.name} • Takım`;openTakimPuanEkle()}else{document.getElementById('userPanel').style.display='block';initUserPanel()}}async function initUserPanel(){document.getElementById('uName').innerText=currentUser.nickname||currentUser.name;document.getElementById('uGroup').innerText=currentUser.user_group;document.getElementById('uSession').innerText=formatSessionsDisplay(currentUser.current_session);if(currentUser.bow_size){const p=currentUser.bow_size.split('/');document.getElementById('uBowLen').value=p[0]||"";document.getElementById('uBowLbs').value=p[1]||""}const epInfo=document.getElementById('egitimPanelInfo');if(currentUser.user_group==='Eğitim'&&siteSettings.egitim_panel){epInfo.style.display='block';document.getElementById('egitimPanelInfoText').innerText=siteSettings.egitim_panel}else{epInfo.style.display='none'}loadUserSessions()}async function updateUserBow(){const l=document.getElementById('uBowLen').value,b=document.getElementById('uBowLbs').value,val=(l&&b)?`${l}/${b}`:"";const{error}=await supabaseClient.from('users').update({bow_size:val}).eq('id',currentUser.id);if(error)showToast("Hata!","error");else{currentUser.bow_size=val;showToast("Yay ölçüsü kaydedildi.")}}async function loadUserSessions(){const g=currentUser.user_group,list=g==='Eğitim'?config.egitim.sessions:config.antrenman.sessions,cap=getGroupCap(g),{data:users}=await supabaseClient.from('users').select('current_session');let counts={};list.forEach(s=>counts[s]=0);(users||[]).forEach(u=>{parseSessions(u.current_session).forEach(sess=>{if(counts[sess]!==undefined)counts[sess]++})});const userSessions=parseSessions(currentUser.current_session),grid=document.getElementById('userGrid'),daysObj={};list.forEach(s=>{const d=s.split(' ')[0];if(!daysObj[d])daysObj[d]=[];daysObj[d].push(s)});let html=`<div class="days-wrapper">`;for(let day in daysObj){html+=`<div class="day-column"><div class="day-title">${day}</div>`;daysObj[day].forEach(s=>{const count=counts[s],avail=cap-count,isCur=userSessions.includes(s),isFull=avail<=0;let btnH=`<button class="action-btn btn-available" onclick="enrollUserSession('${s}')">Seansa Kaydol</button>`;if(isCur)btnH=`<button class="action-btn btn-current" onclick="cancelUserSession('${s}')">Mevcut Seans (İptal Etmek İçin Tıkla)</button>`;else if(isFull)btnH=`<button class="action-btn btn-full" disabled>Dolu</button>`;const timeOnly=s.substring(s.indexOf(' ')+1);html+=`<div class="session-card"><div class="session-time">${timeOnly}</div><div class="session-stats">Dolu: ${count}/${cap} | Boş: ${avail}</div>${btnH}</div>`});html+=`</div>`}html+=`</div>`;grid.innerHTML=html}async function enrollUserSession(targetS){const g=currentUser.user_group,currentList=parseSessions(currentUser.current_session);if(currentList.includes(targetS))return;let newList=[],toastMsg="Seansa kaydolundu.";if(g==='Antrenman'){if(currentList.length>=2){showToast("En fazla 2 seans seçilebilir.","error");return}newList=[...currentList,targetS]}else{newList=[targetS];toastMsg=currentList.length>0?"Seans değiştirildi.":"Seansa kaydolundu."}const newVal=newList.join(', '),{error}=await supabaseClient.from('users').update({current_session:newVal}).eq('id',currentUser.id);if(error){showToast("Kapasite veya bağlantı hatası.","error");return}currentUser.current_session=newVal;document.getElementById('uSession').innerText=formatSessionsDisplay(newVal);showToast(toastMsg,"success");loadUserSessions()}async function cancelUserSession(targetS){const currentList=parseSessions(currentUser.current_session),updatedList=currentList.filter(s=>s!==targetS),newVal=updatedList.length>0?updatedList.join(', '):null,{error}=await supabaseClient.from('users').update({current_session:newVal}).eq('id',currentUser.id);if(error){showToast("Bağlantı hatası.","error");return}currentUser.current_session=newVal;document.getElementById('uSession').innerText=formatSessionsDisplay(newVal);showToast("Seans iptal edildi.","info");loadUserSessions()}async function toggleImp(btn,uid,type,w,s){const otherType=type==='like'?'dislike':'like',otherBtn=document.getElementById(otherType+'_'+uid),rowEl=document.getElementById('yoklama_row_'+uid);let newImp=null;if(userImpressions[uid]===type){newImp=null;userImpressions[uid]=null;btn.style.background='var(--disabled-bg)'}else{newImp=type;userImpressions[uid]=type;btn.style.background=type==='like'?'var(--success-color)':'var(--danger-color)';if(otherBtn)otherBtn.style.background='var(--disabled-bg)'}if(rowEl&&rowEl.getAttribute('data-has-week-att')==='true'){let query=supabaseClient.from('attendance').update({impression:newImp}).eq('user_id',uid).eq('week',w);if(activeYoklamaGroup==='Eğitim'){query=query.eq('session_name',s)}const{error}=await query;if(error){showToast("İzlenim güncellenemedi.","error")}else{showToast(newImp?"İzlenim kaydedildi.":"İzlenim kaldırıldı.","info")}}}function filterYoklamaList(){const input=document.getElementById('yoklamaSearchInput');if(!input)return;const q=input.value.trim().toLocaleLowerCase('tr-TR');document.querySelectorAll('.yoklama-user-row').forEach(row=>{const searchData=row.getAttribute('data-search')||'';row.style.display=searchData.includes(q)?'flex':'none'})}async function startYoklama(){const w=document.getElementById('yaWeek').value,g=document.getElementById('yaGroup').value,s=document.getElementById('yaSession').value;activeYoklamaGroup=g;closeModal('modalYoklamaAl');userImpressions={};const area=document.getElementById('adminContentArea');if(g==='Antrenman'||g==='Takım'){area.innerHTML=`<h3>Yoklama: ${w}. Hafta | ${g}</h3><input type="text" id="yoklamaSearchInput" placeholder="Üye ismi yazarak filtrele..." oninput="filterYoklamaList()" style="margin-top:0; margin-bottom:12px;"><div id="yoklamaList" style="display:flex; flex-direction:column; gap:10px;">Yükleniyor...</div>`}else{area.innerHTML=`<h3>Yoklama: ${w}. Hafta | ${s}</h3><div id="yoklamaList" style="display:flex; flex-direction:column; gap:10px;">Yükleniyor...</div>`}let usersQuery=supabaseClient.from('users').select('id, name, nickname, name_lower, payment');if(g==='Antrenman'||g==='Takım'){usersQuery=usersQuery.eq('user_group',g).order('name')}else{usersQuery=usersQuery.eq('current_session',s).order('name')}const{data:users}=await usersQuery;let attQuery=supabaseClient.from('attendance').select('id, user_id, impression, created_at').eq('week',w);if(g==='Eğitim'){attQuery=attQuery.eq('session_name',s)}const{data:att}=await attQuery,listEl=document.getElementById('yoklamaList');listEl.innerHTML='';if(!users||users.length===0){listEl.innerHTML=`<div style='text-align:center;'>${g==='Eğitim'?'Bu seansta kayıtlı üye yok.':`${g} grubunda kayıtlı üye yok.`}</div>`;return}const isMultiDayGroup=(g==='Antrenman'||g==='Takım');users.forEach(u=>{const userWeekAtts=(att||[]).filter(a=>a.user_id===u.id);let todayAtt=null;if(isMultiDayGroup){todayAtt=userWeekAtts.find(a=>isSameLocalDay(a.created_at))||null}else{todayAtt=userWeekAtts[0]||null}const isHereToday=!!todayAtt,hasWeekAtt=userWeekAtts.length>0,prevDaysCount=isHereToday?userWeekAtts.length-1:userWeekAtts.length,impObj=userWeekAtts.find(a=>a.impression==='like'||a.impression==='dislike'),savedImp=impObj?impObj.impression:null;userImpressions[u.id]=savedImp;const safeName=escapeHTML(u.name);let nameHtml=`<b>${safeName}</b>`;if(g!=='Takım'){const isPaid=Boolean(u.payment);if(!isPaid){nameHtml=`<b style="color:var(--danger-color);">${safeName}</b> <span style="font-size:11px; color:var(--danger-color); font-weight:bold;">[Ödeme Yok]</span>`}}const weekBadge=(isMultiDayGroup&&userWeekAtts.length>0)?` <span style="font-size:11px; color:var(--success-color); font-weight:bold;">[Bu hafta: ${userWeekAtts.length}]</span>`:"",searchStr=escapeHTML(`${u.name} ${u.nickname||''}`.toLocaleLowerCase('tr-TR')),impButtonsHtml=(g==='Takım')?'':`<button id="like_${u.id}" class="imp-btn" style="${savedImp==='like'?'background:var(--success-color);':''}" onclick="toggleImp(this, '${u.id}', 'like', ${w}, '${s}')">👍</button><button id="dislike_${u.id}" class="imp-btn" style="${savedImp==='dislike'?'background:var(--danger-color);':''}" onclick="toggleImp(this, '${u.id}', 'dislike', ${w}, '${s}')">👎</button>`;listEl.innerHTML+=`<div id="yoklama_row_${u.id}" class="yoklama-user-row" data-search="${searchStr}" data-has-week-att="${hasWeekAtt}" data-prev-week-count="${prevDaysCount}" style="display:flex; justify-content:space-between; background:var(--card-bg); padding:10px; border-radius:6px; border:1px solid var(--disabled-bg); align-items:center;"><span style="font-size:14px; margin-right:5px;">${nameHtml}<span id="week_badge_${u.id}">${weekBadge}</span></span><div style="display:flex; gap:6px; align-items:center;">${impButtonsHtml}<button class="action-btn ${isHereToday?'btn-current':'btn-available'}" style="width:85px; padding:8px 5px;" data-ishere="${isHereToday}" data-today-att-id="${todayAtt?todayAtt.id:''}" onclick="toggleAttendance('${u.id}', ${w}, '${s}', this)">${isHereToday?'Geri Al':'Burada'}</button></div></div>`})}async function toggleAttendance(uid,w,s,btn){btn.disabled=true;const isHere=btn.getAttribute('data-ishere')==='true',rowEl=document.getElementById('yoklama_row_'+uid),badgeEl=document.getElementById('week_badge_'+uid),prevCount=parseInt(rowEl.getAttribute('data-prev-week-count')||'0',10),isMultiDayGroup=(activeYoklamaGroup==='Antrenman'||activeYoklamaGroup==='Takım');if(isHere){const attId=btn.getAttribute('data-today-att-id');let delQuery=supabaseClient.from('attendance').delete();if(attId){delQuery=delQuery.eq('id',attId)}else{delQuery=delQuery.eq('user_id',uid).eq('week',w);if(activeYoklamaGroup==='Eğitim'){delQuery=delQuery.eq('session_name',s)}}const{error}=await delQuery;if(error){showToast("Hata!","error");btn.disabled=false}else{btn.setAttribute('data-ishere','false');btn.setAttribute('data-today-att-id','');btn.className="action-btn btn-available";btn.innerText="Burada";if(prevCount===0){rowEl.setAttribute('data-has-week-att','false');userImpressions[uid]=null;const likeEl=document.getElementById('like_'+uid),dislikeEl=document.getElementById('dislike_'+uid);if(likeEl)likeEl.style.background='var(--disabled-bg)';if(dislikeEl)dislikeEl.style.background='var(--disabled-bg)';if(badgeEl)badgeEl.innerHTML=''}else{rowEl.setAttribute('data-has-week-att','true');if(badgeEl&&isMultiDayGroup){badgeEl.innerHTML=` <span style="font-size:11px; color:var(--success-color); font-weight:bold;">[Bu hafta: ${prevCount}]</span>`}}showToast("Yoklama geri alındı.","info");btn.disabled=false}}else{if(isMultiDayGroup&&prevCount>=7){showToast("Bir haftada en fazla 7 yoklama girilebilir.","error");btn.disabled=false;return}const imp=activeYoklamaGroup==='Takım'?null:(userImpressions[uid]||null),sessVal=(activeYoklamaGroup==='Antrenman'||activeYoklamaGroup==='Takım')?activeYoklamaGroup:s,{data:inserted,error}=await supabaseClient.from('attendance').insert([{user_id:uid,week:w,session_name:sessVal,impression:imp}]).select('id').single();if(error){showToast("Hata!","error");btn.disabled=false}else{if(activeYoklamaGroup==='Antrenman'&&prevCount>0){await supabaseClient.from('attendance').update({impression:imp}).eq('user_id',uid).eq('week',w)}btn.setAttribute('data-ishere','true');btn.setAttribute('data-today-att-id',inserted?inserted.id:'');btn.className="action-btn btn-current";btn.innerText="Geri Al";rowEl.setAttribute('data-has-week-att','true');if(badgeEl&&isMultiDayGroup){badgeEl.innerHTML=` <span style="font-size:11px; color:var(--success-color); font-weight:bold;">[Bu hafta: ${prevCount+1}]</span>`}showToast("Eklendi!");btn.disabled=false}}}function filterYoklamaTablosu(){const input=document.getElementById('yoklamaTabloSearchInput');if(!input)return;const q=input.value.trim().toLocaleLowerCase('tr-TR');document.querySelectorAll('.yoklama-tablo-row').forEach(row=>{const searchData=row.getAttribute('data-search')||'';row.style.display=searchData.includes(q)?'':'none'})}async function loadAdminYoklamaTablosu(type=currentYoklamaType,sortOverride=null){const prevSearchInput=document.getElementById('yoklamaTabloSearchInput'),prevSearchVal=(type===currentYoklamaType&&prevSearchInput)?prevSearchInput.value:'';if(type!==currentYoklamaType)currentYoklamaSort='alfabetik';currentYoklamaType=type;if(sortOverride)currentYoklamaSort=sortOverride;const area=document.getElementById('adminContentArea');area.innerHTML=`<div style="display:flex; gap:10px; margin-bottom:12px; align-items:center; flex-wrap:wrap; justify-content:center;"><select id="yoklamaSortSelect" class="bow-input" style="width:auto; height:38px; padding:4px 10px; font-size:14px; margin:0;" onchange="loadAdminYoklamaTablosu('${type}', this.value)"><option value="alfabetik" ${currentYoklamaSort==='alfabetik'?'selected':''}>Sırala: Alfabetik</option><option value="yoklama" ${currentYoklamaSort==='yoklama'?'selected':''}>Sırala: Katılım</option>${type==='Eğitim'?`<option value="seans" ${currentYoklamaSort==='seans'?'selected':''}>Sırala: Seans</option>`:''}</select><button class="action-btn" style="width:auto; padding:8px 18px; background:${type==='Eğitim'?'var(--primary-color)':'var(--disabled-color)'}; color:white;" onclick="loadAdminYoklamaTablosu('Eğitim')">Eğitim</button><button class="action-btn" style="width:auto; padding:8px 18px; background:${type==='Antrenman'?'var(--primary-color)':'var(--disabled-color)'}; color:white;" onclick="loadAdminYoklamaTablosu('Antrenman')">Antrenman</button><button class="action-btn" style="width:auto; padding:8px 18px; background:${type==='Takım'?'var(--primary-color)':'var(--disabled-color)'}; color:white;" onclick="loadAdminYoklamaTablosu('Takım')">Takım</button></div><input type="text" id="yoklamaTabloSearchInput" placeholder="Üye ismi yazarak filtrele..." oninput="filterYoklamaTablosu()" value="${escapeHTML(prevSearchVal)}" style="margin-top:0; margin-bottom:12px;"><div class="table-responsive" id="tabloIcerik">Yükleniyor...</div>`;const{data:users}=await supabaseClient.from('users').select('id, name, nickname, bow_size, default_session, payment').eq('user_group',type),{data:att}=await supabaseClient.from('attendance').select('user_id, week, impression'),isMultiWeekGroup=(type==='Antrenman'||type==='Takım'),isTakim=(type==='Takım');(users||[]).sort((a,b)=>{if(currentYoklamaSort==='yoklama'){const aAtts=(att||[]).filter(x=>x.user_id===a.id),bAtts=(att||[]).filter(x=>x.user_id===b.id);if(isMultiWeekGroup){const aWeeks=new Set(aAtts.map(x=>x.week)).size,bWeeks=new Set(bAtts.map(x=>x.week)).size;return bAtts.length-aAtts.length||bWeeks-aWeeks||a.name.localeCompare(b.name,'tr-TR')}return bAtts.length-aAtts.length||a.name.localeCompare(b.name,'tr-TR')}if(currentYoklamaSort==='seans'&&type==='Eğitim'){const sList=config.egitim.sessions,aIdx=sList.indexOf(a.default_session),bIdx=sList.indexOf(b.default_session);return(aIdx===-1?99:aIdx)-(bIdx===-1?99:bIdx)||a.name.localeCompare(b.name,'tr-TR')}return a.name.localeCompare(b.name,'tr-TR')});let html=`<table><tr><th style="width:30px;">#</th>`;if(!isTakim)html+=`<th>Yay</th>`;html+=`<th style="text-align:left;">İsim Soyisim</th>`;for(let i=1;i<=10;i++)html+=`<th>H${i}</th>`;html+=`<th>Oran</th>`;if(!isTakim)html+=`<th style="width:38px;">₺</th>`;html+=`</tr>`;let counter=0,currentSessGroup="";(users||[]).forEach(u=>{if(currentYoklamaSort==='seans'&&type==='Eğitim'){if(u.default_session!==currentSessGroup){counter=1;currentSessGroup=u.default_session}else{counter++}}else{counter++}const uAtt=(att||[]).filter(a=>a.user_id===u.id),count=uAtt.length,isPaid=Boolean(u.payment),rowUnpaidClass=(!isTakim&&!isPaid)?' row-unpaid':'',safeName=escapeHTML(u.name),safeBow=escapeHTML(u.bow_size||''),searchStr=escapeHTML(`${u.name} ${u.nickname||''}`.toLocaleLowerCase('tr-TR')),defText=(type==='Eğitim'&&u.default_session)?` <span style="font-size:11px; color:var(--disabled-color);">(${shortSess(u.default_session)})</span>`:'';html+=`<tr class="yoklama-tablo-row${rowUnpaidClass}" data-search="${searchStr}"><td style="color:var(--disabled-color); font-size:12px;"><b>${counter}</b></td>`;if(!isTakim){html+=`<td><input type="text" class="bow-input" value="${safeBow}" onchange="adminUpdateBow('${u.id}', this.value)"></td>`}html+=`<td style="text-align:left; white-space:nowrap;">${safeName}${defText}</td>`;for(let i=1;i<=10;i++){const weekAtts=uAtt.filter(a=>a.week==i),wCount=weekAtts.length;if(wCount===0){html+=`<td><div class="att-box att-no"></div></td>`}else{const impObj=weekAtts.find(a=>a.impression==='like'||a.impression==='dislike'),imp=impObj?impObj.impression:null,sign=(!isTakim&&imp==='like')?'+':(!isTakim&&imp==='dislike')?'-':'';let boxText='';if(wCount===1){boxText=sign}else{boxText=sign?`${sign} ${wCount}`:`${wCount}`}html+=`<td><div class="att-box att-yes">${boxText}</div></td>`}}if(isMultiWeekGroup){const distinctWeeks=new Set(uAtt.map(a=>a.week)).size;html+=`<td style="white-space:nowrap;"><b>${count} - ${distinctWeeks}/10</b></td>`}else{html+=`<td><b>${count}/10</b></td>`}if(!isTakim){html+=`<td><input type="checkbox" class="pay-checkbox" ${isPaid?'checked':''} onchange="adminUpdatePayment('${u.id}', this)"></td>`}html+=`</tr>`});html+=`</table>`;document.getElementById('tabloIcerik').innerHTML=html;if(prevSearchVal)filterYoklamaTablosu()}async function adminUpdateBow(uid,val){await supabaseClient.from('users').update({bow_size:val}).eq('id',uid);showToast("Yay güncellendi")}async function adminUpdatePayment(uid,checkboxEl){const isPaid=checkboxEl.checked,tr=checkboxEl.closest('tr');checkboxEl.disabled=true;const{error}=await supabaseClient.from('users').update({payment:isPaid}).eq('id',uid);checkboxEl.disabled=false;if(error){checkboxEl.checked=!isPaid;showToast("Ödeme durumu güncellenemedi!","error");return}if(tr){if(isPaid)tr.classList.remove('row-unpaid');else tr.classList.add('row-unpaid')}showToast(isPaid?"Ödeme alındı.":"Ödeme alınmadı olarak işaretlendi.",isPaid?"success":"info")}async function loadAdminSeanslar(type){const area=document.getElementById('adminContentArea');area.innerHTML=`<h3>${type} Seans Durumları</h3><div id="adminGrid">Yükleniyor...</div>`;const{data:freshSettings}=await supabaseClient.from('settings').select('egitim_cap, antrenman_cap').single();if(freshSettings){siteSettings.egitim_cap=freshSettings.egitim_cap;siteSettings.antrenman_cap=freshSettings.antrenman_cap}const list=type==='Eğitim'?config.egitim.sessions:config.antrenman.sessions,cap=getGroupCap(type),{data:users}=await supabaseClient.from('users').select('name, current_session, bow_size, default_session').eq('user_group',type),grid=document.getElementById('adminGrid'),daysObj={};list.forEach(s=>{const d=s.split(' ')[0];if(!daysObj[d])daysObj[d]=[];daysObj[d].push(s)});let html=`<div class="days-wrapper">`;for(let day in daysObj){html+=`<div class="day-column"><div class="day-title">${day}</div>`;daysObj[day].forEach(s=>{const inThis=(users||[]).filter(u=>parseSessions(u.current_session).includes(s));let namesHtml=inThis.length?inThis.map(u=>{const safeName=escapeHTML(u.name),safeBow=escapeHTML(u.bow_size||'-'),defInfo=(type==='Eğitim'&&u.default_session&&u.default_session!==s)?` <span style="font-weight:bold; color:var(--danger-color);">(${shortSess(u.default_session)})</span>`:(type==='Eğitim'&&u.default_session?` (${shortSess(u.default_session)})`:"");return`<div style="font-size:13px; text-align:left; border-bottom:1px solid var(--disabled-bg); padding:5px 0;">${safeName} <span style="color:var(--disabled-color);">(${safeBow})${defInfo}</span></div>`}).join(''):'<div style="font-size:13px; padding:5px 0;">Kimse yok.</div>';const timeOnly=s.substring(s.indexOf(' ')+1);html+=`<div class="session-card"><div class="session-time">${timeOnly}</div><div class="session-stats"><b>${inThis.length}/${cap}</b></div><div style="max-height:150px; overflow-y:auto; border:1px solid var(--disabled-color); padding:5px; border-radius:4px;">${namesHtml}</div></div>`});html+=`</div>`}html+=`</div>`;grid.innerHTML=html}async function addNewUser(){const name=document.getElementById('nuName').value.trim(),no=document.getElementById('nuNo').value.trim(),grp=document.getElementById('nuGroup').value,sess=document.getElementById('nuSession').value;if(!name||!no)return;const obj={name:name,nickname:name,name_lower:name.toLocaleLowerCase('tr-TR'),no:no,role:'user',user_group:grp,bow_size:null,default_session:grp==='Eğitim'?(sess||null):null,current_session:grp==='Eğitim'?(sess||null):null,payment:grp==='Takım'?null:false},{error}=await supabaseClient.from('users').insert([obj]);if(error)showToast("Hata oluştu.","error");else{showToast("Üye eklendi!");closeModal('modalYeniUye');document.getElementById('nuName').value='';document.getElementById('nuNo').value=''}}async function openUyeSilModal(){closeModal('modalYeniUye');openModal('modalUyeSil');const searchEl=document.getElementById('deleteUserSearchInput');if(searchEl)searchEl.value='';const listEl=document.getElementById('deleteUserList');listEl.innerHTML="<div style='text-align:center; padding:10px;'>Yükleniyor...</div>";const{data:users,error}=await supabaseClient.from('users').select('id, name, nickname, no, user_group, role').neq('role','admin').order('name');if(error){listEl.innerHTML="<div style='text-align:center; color:var(--danger-color);'>Üyeler yüklenemedi.</div>";return}if(!users||users.length===0){listEl.innerHTML="<div style='text-align:center;'>Silinecek üye bulunamadı.</div>";return}listEl.innerHTML='';users.forEach(u=>{const safeName=escapeHTML(u.name),safeNo=escapeHTML(u.no),safeGrp=escapeHTML(u.user_group||''),searchStr=escapeHTML(`${u.name} ${u.nickname||''} ${u.no}`.toLocaleLowerCase('tr-TR'));listEl.innerHTML+=`<div id="del_user_row_${u.id}" class="delete-user-row" data-search="${searchStr}" style="display:flex; justify-content:space-between; align-items:center; padding:10px; border:1px solid var(--disabled-color); border-radius:6px; gap:10px;"><span style="font-size:13px; text-align:left; word-break:break-word;"><b>${safeName}</b> - ${safeNo} <span style="color:var(--disabled-color);">(${safeGrp})</span></span><button class="action-btn btn-current" style="width:auto; padding:6px 14px; font-size:12px; flex-shrink:0;" data-uid="${u.id}" data-uname="${safeName}" onclick="deleteUserFull(this)">Sil</button></div>`})}function filterDeleteUsers(){const input=document.getElementById('deleteUserSearchInput');if(!input)return;const q=input.value.trim().toLocaleLowerCase('tr-TR');document.querySelectorAll('.delete-user-row').forEach(row=>{const searchData=row.getAttribute('data-search')||'';row.style.display=searchData.includes(q)?'flex':'none'})}async function deleteUserFull(btn){const uid=btn.getAttribute('data-uid'),uName=btn.getAttribute('data-uname');if(!confirm(`${uName} adlı üyeyi ve tüm yoklama kayıtlarını kalıcı olarak silmek istediğinize emin misiniz?`))return;btn.disabled=true;btn.innerText="...";await supabaseClient.from('scores').delete().eq('user_id',uid);const{error:attError}=await supabaseClient.from('attendance').delete().eq('user_id',uid);if(attError){showToast("Yoklama kayıtları silinemedi.","error");btn.disabled=false;btn.innerText="Sil";return}const{error:userError}=await supabaseClient.from('users').delete().eq('id',uid);if(userError){showToast("Üye silinemedi (RLS yetkisi eksik olabilir).","error");btn.disabled=false;btn.innerText="Sil";return}const row=document.getElementById('del_user_row_'+uid);if(row)row.remove();showToast(`${uName} ve tüm kayıtları silindi.`)}function openTakimPuanEkle(){tpSelectedType='R';tpSelectedDist=18;document.getElementById('takimContentArea').innerHTML=`<h3>Puan Ekle</h3><div class="takim-form-box"><div class="inline-row"><input type="date" id="tpDate" value="${getLocalTodayStr()}" style="margin-top:0;"><button type="button" class="action-btn btn-available" style="width:auto; padding:12px 18px; flex-shrink:0;" onclick="setTodayDate('tpDate')">Bugün</button></div><div class="toggle-pair"><button type="button" id="tpBtnR" class="toggle-choice active" onclick="selectTpType('R')">Recurve</button><button type="button" id="tpBtnC" class="toggle-choice" onclick="selectTpType('C')">Compound</button></div><div class="toggle-pair"><button type="button" id="tpBtn18" class="toggle-choice active" onclick="selectTpDist(18)">18m</button><button type="button" id="tpBtnLong" class="toggle-choice" onclick="selectTpDist(70)">70m</button></div><div class="score-input-wrap"><input type="number" id="tpScore" inputmode="numeric" placeholder="Puan"><span id="tpMaxLabel" class="score-max-tag">/ 300</span></div><button type="button" id="tpSubmitBtn" class="btn" style="margin-top:5px;" onclick="submitTakimScore()">Puan Ekle</button></div>`}function selectTpType(t){tpSelectedType=t;document.getElementById('tpBtnR').classList.toggle('active',t==='R');document.getElementById('tpBtnC').classList.toggle('active',t==='C');const longDist=(t==='R')?70:50,longBtn=document.getElementById('tpBtnLong');longBtn.innerText=`${longDist}m`;longBtn.setAttribute('onclick',`selectTpDist(${longDist})`);if(tpSelectedDist!==18){tpSelectedDist=longDist}updateTpMaxLabel()}function selectTpDist(d){tpSelectedDist=d;document.getElementById('tpBtn18').classList.toggle('active',d===18);document.getElementById('tpBtnLong').classList.toggle('active',d!==18);updateTpMaxLabel()}function updateTpMaxLabel(){const lbl=document.getElementById('tpMaxLabel');if(lbl)lbl.innerText=(tpSelectedDist===18)?'/ 300':'/ 360'}async function submitTakimScore(){const dateVal=document.getElementById('tpDate').value,rawScore=document.getElementById('tpScore').value.trim(),scoreInt=parseInt(rawScore,10);if(!dateVal){showToast("Lütfen tarih seçin.","error");return}if(rawScore===''||isNaN(scoreInt)||scoreInt<0){showToast("Geçerli bir puan girin.","error");return}const btn=document.getElementById('tpSubmitBtn');btn.disabled=true;btn.innerText="Kaydediliyor...";const payload={user_id:currentUser.id,user:currentUser.name,date:dateVal,type:tpSelectedType,distance:tpSelectedDist,score:scoreInt},{error}=await supabaseClient.from('scores').insert([payload]);btn.disabled=false;btn.innerText="Puan Ekle";if(error){showToast("Puan eklenemedi!","error");return}document.getElementById('tpScore').value='';showToast("Puan eklendi!")}async function loadTakimPuanlarim(){document.getElementById('takimContentArea').innerHTML=`<h3>Puanlarım</h3><div class="filter-bar"><select id="myFilterDist" onchange="renderMyScores()"><option value="all">Mesafe: Hepsi</option><option value="18">18m</option><option value="50_70">50/70m</option></select><select id="myFilterType" onchange="renderMyScores()"><option value="all">Kategori: Hepsi</option><option value="R">Olimpik</option><option value="C">Makaralı</option></select><select id="myFilterDate" onchange="renderMyScores()"><option value="all">Tarih: Tümü</option><option value="180">Son 6 Ay</option><option value="30">Son 1 Ay</option><option value="14">Son 2 Hafta</option><option value="7">Son 1 Hafta</option><option value="1">Son 1 Gün</option></select></div><div id="myScoresStats" class="stats-strip"><div>Toplam<b>-</b></div><div>Ortalama<b>-</b></div><div>En Yüksek<b>-</b></div></div><div id="myScoresList" class="score-cards-list">Yükleniyor...</div>`;const{data,error}=await supabaseClient.from('scores').select('*').eq('user_id',currentUser.id).order('date',{ascending:false}).order('created_at',{ascending:false});if(error){document.getElementById('myScoresList').innerHTML="<div style='text-align:center; color:var(--danger-color);'>Puanlar yüklenemedi.</div>";return}myScoresCache=data||[];renderMyScores()}function renderMyScores(){const fDist=document.getElementById('myFilterDist').value,fType=document.getElementById('myFilterType').value,fDate=document.getElementById('myFilterDate').value,cutoff=(fDate!=='all')?getPastCutoffDateStr(parseInt(fDate,10)):null,filtered=myScoresCache.filter(item=>{if(fDist==='18'&&Number(item.distance)!==18)return false;if(fDist==='50_70'&&Number(item.distance)===18)return false;if(fType!=='all'&&item.type!==fType)return false;if(cutoff&&item.date<cutoff)return false;return true}),statsEl=document.getElementById('myScoresStats');if(filtered.length>0){const sum=filtered.reduce((acc,x)=>acc+Number(x.score),0),avg=Number((sum/filtered.length).toFixed(1)),max=Math.max(...filtered.map(x=>Number(x.score)));statsEl.innerHTML=`<div>Toplam (${filtered.length} atış)<b>${sum}</b></div><div>Ortalama<b>${avg}</b></div><div>En Yüksek<b>${max}</b></div>`}else{statsEl.innerHTML=`<div>Toplam<b>-</b></div><div>Ortalama<b>-</b></div><div>En Yüksek<b>-</b></div>`}const listEl=document.getElementById('myScoresList');if(filtered.length===0){listEl.innerHTML="<div style='text-align:center; color:var(--disabled-color); padding:15px;'>Seçili filtrelere ait puan kaydı bulunamadı.</div>";return}listEl.innerHTML='';filtered.forEach(item=>{const maxP=Number(item.distance)===18?300:360,catLabel=item.type==='R'?'Olimpik':'Makaralı';listEl.innerHTML+=`<div class="score-card"><div class="score-card-left"><div class="score-big">${item.score} <small>/ ${maxP}</small></div><div class="score-meta"><span>📅 ${formatDisplayDate(item.date)}</span><span class="score-badge">${catLabel}</span><span class="score-badge">${item.distance}m</span></div></div><button type="button" class="edit-icon-btn" onclick="openEditScoreModal('${item.id}')" title="Düzenle">✏️</button></div>`})}function openEditScoreModal(scoreId){const item=myScoresCache.find(x=>x.id===scoreId);if(!item)return;document.getElementById('editScoreId').value=item.id;document.getElementById('editScoreDate').value=item.date;document.getElementById('editScoreVal').value=item.score;editSelectedType=item.type;editSelectedDist=Number(item.distance);document.getElementById('editBtnR').classList.toggle('active',editSelectedType==='R');document.getElementById('editBtnC').classList.toggle('active',editSelectedType==='C');const longDist=(editSelectedType==='R')?70:50,longBtn=document.getElementById('editBtnLong');longBtn.innerText=`${longDist}m`;longBtn.setAttribute('onclick',`selectEditDist(${longDist})`);document.getElementById('editBtn18').classList.toggle('active',editSelectedDist===18);longBtn.classList.toggle('active',editSelectedDist!==18);document.getElementById('editScoreMax').innerText=(editSelectedDist===18)?'/ 300':'/ 360';openModal('modalEditScore')}function selectEditType(t){editSelectedType=t;document.getElementById('editBtnR').classList.toggle('active',t==='R');document.getElementById('editBtnC').classList.toggle('active',t==='C');const longDist=(t==='R')?70:50,longBtn=document.getElementById('editBtnLong');longBtn.innerText=`${longDist}m`;longBtn.setAttribute('onclick',`selectEditDist(${longDist})`);if(editSelectedDist!==18){editSelectedDist=longDist}document.getElementById('editScoreMax').innerText=(editSelectedDist===18)?'/ 300':'/ 360'}function selectEditDist(d){editSelectedDist=d;document.getElementById('editBtn18').classList.toggle('active',d===18);document.getElementById('editBtnLong').classList.toggle('active',d!==18);document.getElementById('editScoreMax').innerText=(d===18)?'/ 300':'/ 360'}async function saveEditedScore(){const id=document.getElementById('editScoreId').value,dateVal=document.getElementById('editScoreDate').value,rawScore=document.getElementById('editScoreVal').value.trim(),scoreInt=parseInt(rawScore,10);if(!dateVal||rawScore===''||isNaN(scoreInt)||scoreInt<0){showToast("Geçerli değerler girin.","error");return}const{error}=await supabaseClient.from('scores').update({date:dateVal,type:editSelectedType,distance:editSelectedDist,score:scoreInt}).eq('id',id);if(error){showToast("Güncelleme hatası!","error");return}closeModal('modalEditScore');showToast("Puan güncellendi!");loadTakimPuanlarim()}async function deleteEditedScore(){const id=document.getElementById('editScoreId').value;if(!confirm("Bu puan kaydını silmek istediğinize emin misiniz?"))return;const{error}=await supabaseClient.from('scores').delete().eq('id',id);if(error){showToast("Silme hatası!","error");return}closeModal('modalEditScore');showToast("Puan silindi.","info");loadTakimPuanlarim()}async function loadTakimSiralama(){document.getElementById('takimContentArea').innerHTML=`<h3>Sıralama Tablosu</h3><div class="filter-bar"><select id="lbFilterDist" onchange="renderTakimSiralama()"><option value="all" selected>Hepsi</option><option value="18">18m</option><option value="50_70">50/70m</option></select><select id="lbFilterType" onchange="renderTakimSiralama()"><option value="all" selected>Hepsi</option><option value="R">Olimpik</option><option value="C">Makaralı</option></select><select id="lbFilterDate" onchange="renderTakimSiralama()"><option value="all">Tümü</option><option value="180">Son 6 Ay</option><option value="30">Son 1 Ay</option><option value="14">Son 2 Hafta</option><option value="7" selected>Son 1 Hafta</option><option value="1">Son 1 Gün</option></select><select id="lbFilterMetric" onchange="renderTakimSiralama()"><option value="total" selected>Toplam Puan</option><option value="avg">Ortalama Puan</option><option value="max">En Yüksek Puan</option></select></div><div id="leaderboardList" class="score-cards-list">Yükleniyor...</div>`;const{data,error}=await supabaseClient.from('scores').select('*');if(error){document.getElementById('leaderboardList').innerHTML="<div style='text-align:center; color:var(--danger-color);'>Sıralama yüklenemedi.</div>";return}allScoresCache=data||[];renderTakimSiralama()}function renderTakimSiralama(){const fDist=document.getElementById('lbFilterDist').value,fType=document.getElementById('lbFilterType').value,fDate=document.getElementById('lbFilterDate').value,fMetric=document.getElementById('lbFilterMetric').value,cutoff=(fDate!=='all')?getPastCutoffDateStr(parseInt(fDate,10)):null,filtered=allScoresCache.filter(item=>{if(fDist==='18'&&Number(item.distance)!==18)return false;if(fDist==='50_70'&&Number(item.distance)===18)return false;if(fType!=='all'&&item.type!==fType)return false;if(cutoff&&item.date<cutoff)return false;return true}),grouped={};filtered.forEach(item=>{const key=item.user_id||item.user;if(!grouped[key]){grouped[key]={name:item.user,scores:[]}}grouped[key].scores.push(Number(item.score))});const rows=Object.values(grouped).map(entry=>{const count=entry.scores.length,total=entry.scores.reduce((a,b)=>a+b,0),avg=Number((total/count).toFixed(1)),max=Math.max(...entry.scores);let displayVal=total;if(fMetric==='avg')displayVal=avg;else if(fMetric==='max')displayVal=max;return{name:entry.name,count,total,avg,max,displayVal}});rows.sort((a,b)=>b.displayVal-a.displayVal||b.count-a.count||a.name.localeCompare(b.name,'tr-TR'));const listEl=document.getElementById('leaderboardList');if(rows.length===0){listEl.innerHTML="<div style='text-align:center; color:var(--disabled-color); padding:15px;'>Bu filtrelere uyan puan kaydı bulunamadı.</div>";return}listEl.innerHTML='';rows.forEach((r,idx)=>{const rank=idx+1,medal=rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':`${rank}.`;listEl.innerHTML+=`<div class="rank-row ${rank===1?'top-1':''}"><div class="rank-num">${medal}</div><div class="rank-info"><div style="font-weight:bold; font-size:15px;">${escapeHTML(r.name)}</div><div style="font-size:12px; color:var(--disabled-color);">${r.count} atış</div></div><div class="rank-val">${r.displayVal}</div></div>`})}
+    const SUPABASE_URL='https://ionmdyvssqqtutmqsunr.supabase.co';
+    const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlvbm1keXZzc3FxdHV0bXFzdW5yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE5OTAyODgsImV4cCI6MjEwNzU2NjI4OH0.8N1UNStHF9_vwK5X7WBP1pPEfwioB4EYCoY2NnIsmuI';
+    let supabaseClient=null;
+    function initSupabase(){if(!supabaseClient&&window.supabase){supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false}})}return supabaseClient}
+    document.addEventListener('DOMContentLoaded',initSupabase);
+
+    const config={
+      egitim:{cap:19,sessions:['Pazartesi 16.00-17.00','Pazartesi 17.10-18.10','Pazartesi 18.20-19.20','Çarşamba 16.00-17.00','Çarşamba 17.10-18.10','Çarşamba 18.20-19.20']},
+      antrenman:{cap:12,sessions:['Cuma 13.30-15.00','Cuma 15.00-16.30','Cuma 16.30-18.00','Cumartesi 13.30-15.00','Cumartesi 15.00-16.30','Cumartesi 16.30-18.00']}
+    };
+    let currentUser=null,siteSettings={},userImpressions={},currentYoklamaType='Eğitim',currentYoklamaSort='alfabetik',activeYoklamaGroup='Eğitim',tpSelectedType='R',tpSelectedDist=18,editSelectedType='R',editSelectedDist=18,myScoresCache=[],allScoresCache=[];
+
+    function getLocalTodayStr(){const n=new Date(),y=n.getFullYear(),m=String(n.getMonth()+1).padStart(2,'0'),d=String(n.getDate()).padStart(2,'0');return`${y}-${m}-${d}`}
+    function setTodayDate(i){const e=document.getElementById(i);if(e)e.value=getLocalTodayStr()}
+    function formatDisplayDate(s){if(!s)return'';const p=s.split('-');return p.length!==3?s:`${p[2]}.${p[1]}.${p[0]}`}
+    function getPastCutoffDateStr(b){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-b);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+    function getGroupCap(g){if(g==='Eğitim'){const v=parseInt(siteSettings.egitim_cap,10);return(!isNaN(v)&&v>0)?v:config.egitim.cap}const v=parseInt(siteSettings.antrenman_cap,10);return(!isNaN(v)&&v>0)?v:config.antrenman.cap}
+    function escapeHTML(s){return s?s.toString().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;"):""}
+    function parseSessions(s){return s?s.split(',').map(x=>x.trim()).filter(Boolean):[]}
+    function formatSessionsDisplay(s){const l=parseSessions(s);return l.length>0?l.join(', '):"Atanmamış / İptal Edildi"}
+    function shortSess(s){if(!s)return"";const p=s.split(' '),d=p[0].toLowerCase(),t=p[1].split('.')[0];let sd=d;if(d==='pazartesi')sd='pzt';else if(d==='çarşamba')sd='çrş';else if(d==='cuma')sd='cum';else if(d==='cumartesi')sd='cmt';return sd+t}
+    function isSameLocalDay(i){if(!i)return false;const d=new Date(i),n=new Date();return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate()}
+
+    function setTheme(t){document.documentElement.setAttribute('data-theme',t);localStorage.setItem('theme',t);if(window.innerWidth<=768&&(t==='minecraft'||t==='halloween'||t==='medieval')){document.documentElement.setAttribute('data-theme','default');localStorage.setItem('theme','default')}}
+    const savedTheme=localStorage.getItem('theme');if(savedTheme)setTheme(savedTheme);
+    window.addEventListener('resize',()=>{const c=localStorage.getItem('theme');if(window.innerWidth<=768&&(c==='minecraft'||c==='halloween'||c==='medieval'))setTheme('default')});
+
+    function showToast(m,t='success'){const c=document.getElementById('toast-container'),e=document.createElement('div');e.className=`toast ${t}`;e.innerText=m;c.appendChild(e);setTimeout(()=>e.remove(),2800)}
+    function showTopAlert(t,ti="",d=5){if(!t)return;const dur=d||5,c=document.getElementById('top-alerts-container'),e=document.createElement('div');e.className='top-alert';e.innerHTML=`${ti?`<div style="font-size:12px; color:var(--disabled-color); margin-bottom:5px;">${ti}</div>`:''}<div class="alert-text">${escapeHTML(t)}</div><button class="alert-btn" onclick="this.parentElement.remove()">Tamam</button><div class="progress-bar" style="animation: shrinkBar ${dur}s linear forwards;"></div>`;c.appendChild(e);setTimeout(()=>{if(e.parentElement)e.remove()},dur*1000)}
+
+    function generateBowOpts(lId,bId){const l=document.getElementById(lId),b=document.getElementById(bId);l.innerHTML='<option value="">-</option>';b.innerHTML='<option value="">-</option>';for(let i=66;i<=70;i+=2)l.innerHTML+=`<option value="${i}">${i}</option>`;[16,20,22,24,26,28,30].forEach(w=>b.innerHTML+=`<option value="${w}">${w}</option>`)}
+    generateBowOpts('uBowLen','uBowLbs');
+
+    function fillYaSessions(){const g=document.getElementById('yaGroup').value,s=document.getElementById('yaSession');s.innerHTML='';if(g==='Antrenman'||g==='Takım'){s.style.display='none'}else{s.style.display='block';config.egitim.sessions.forEach(x=>s.innerHTML+=`<option value="${x}">${x}</option>`)}}
+    function toggleNuSession(){const g=document.getElementById('nuGroup').value,s=document.getElementById('nuSession');if(g==='Eğitim'){s.style.display='block';s.innerHTML='<option value="">Atanmamış</option>';config.egitim.sessions.forEach(x=>s.innerHTML+=`<option value="${x}">${x}</option>`)}else{s.style.display='none';s.innerHTML='<option value=""></option>';s.value=''}}
+    toggleNuSession();
+
+    function openModal(i){document.getElementById(i).style.display='flex';if(i==='modalYoklamaAl')fillYaSessions()}
+    function closeModal(i){document.getElementById(i).style.display='none'}
+
+    async function appLogin(){
+      if(!initSupabase()){showToast("Bağlantı hazırlanıyor, tekrar deneyin.","info");return}
+      const name=document.getElementById('loginName').value.trim().toLocaleLowerCase('tr-TR'),no=document.getElementById('loginNo').value.trim(),btn=document.getElementById('loginBtn');
+      if(!name||!no)return;
+      btn.disabled=true;btn.innerText="Bağlanıyor...";
+      const dummyEmail=`${no}@ituokculuk.internal`;
+      let{error:authError}=await supabaseClient.auth.signInWithPassword({email:dummyEmail,password:no});
+      if(authError){
+        const{error:signUpError}=await supabaseClient.auth.signUp({email:dummyEmail,password:no});
+        if(signUpError){showToast("Giriş Hatası: "+signUpError.message,"error");btn.disabled=false;btn.innerText="Giriş Yap";return}
+      }
+      const{data,error}=await supabaseClient.from('users').select('*').eq('no',no).single();
+      if(error||!data){showToast("Veritabanı kaydı bulunamadı.","error");await supabaseClient.auth.signOut();btn.disabled=false;btn.innerText="Giriş Yap";return}
+      const dbNameLower=data.name_lower||"",dbNickLower=data.nickname?data.nickname.toLocaleLowerCase('tr-TR'):dbNameLower;
+      if(name!==dbNameLower&&name!==dbNickLower){showToast("İsim veya Nickname hatalı.","error");await supabaseClient.auth.signOut();btn.disabled=false;btn.innerText="Giriş Yap";return}
+      currentUser=data;
+      const{data:setD}=await supabaseClient.from('settings').select('*').single();
+      if(setD)siteSettings=setD;
+      if(currentUser.role==='admin'){
+        if(siteSettings.egitim_alert)showTopAlert(siteSettings.egitim_alert,"EĞİTİM BİLDİRİMİ",siteSettings.egitim_alert_time);
+        if(siteSettings.antrenman_alert)showTopAlert(siteSettings.antrenman_alert,"ANTRENMAN BİLDİRİMİ",siteSettings.antrenman_alert_time);
+      }else{
+        if(currentUser.user_group==='Eğitim'&&siteSettings.egitim_alert)showTopAlert(siteSettings.egitim_alert,"",siteSettings.egitim_alert_time);
+        if(currentUser.user_group==='Antrenman'&&siteSettings.antrenman_alert)showTopAlert(siteSettings.antrenman_alert,"",siteSettings.antrenman_alert_time);
+      }
+      document.getElementById('loginPanel').style.display='none';
+      if(currentUser.role==='admin'){
+        document.getElementById('adminPanel').style.display='block';
+      }else if(currentUser.user_group==='Takım'){
+        document.getElementById('takimPanel').style.display='block';
+        document.getElementById('takimUserSub').innerText=`${currentUser.nickname||currentUser.name} • Takım`;
+        openTakimPuanEkle();
+      }else{
+        document.getElementById('userPanel').style.display='block';
+        initUserPanel();
+      }
+    }
+
+    async function initUserPanel(){
+      document.getElementById('uName').innerText=currentUser.nickname||currentUser.name;
+      document.getElementById('uGroup').innerText=currentUser.user_group;
+      document.getElementById('uSession').innerText=formatSessionsDisplay(currentUser.current_session);
+      if(currentUser.bow_size){const p=currentUser.bow_size.split('/');document.getElementById('uBowLen').value=p[0]||"";document.getElementById('uBowLbs').value=p[1]||""}
+      const epInfo=document.getElementById('egitimPanelInfo');
+      if(currentUser.user_group==='Eğitim'&&siteSettings.egitim_panel){epInfo.style.display='block';document.getElementById('egitimPanelInfoText').innerText=siteSettings.egitim_panel}else{epInfo.style.display='none'}
+      loadUserSessions();
+    }
+
+    async function updateUserBow(){
+      const l=document.getElementById('uBowLen').value,b=document.getElementById('uBowLbs').value,val=(l&&b)?`${l}/${b}`:"";
+      const{error}=await supabaseClient.from('users').update({bow_size:val}).eq('id',currentUser.id);
+      if(error)showToast("Hata!","error");else{currentUser.bow_size=val;showToast("Yay ölçüsü kaydedildi.")}
+    }
+
+    async function loadUserSessions(){
+      const g=currentUser.user_group,list=g==='Eğitim'?config.egitim.sessions:config.antrenman.sessions,cap=getGroupCap(g),{data:users}=await supabaseClient.from('users').select('current_session');
+      let counts={};list.forEach(s=>counts[s]=0);
+      (users||[]).forEach(u=>{parseSessions(u.current_session).forEach(sess=>{if(counts[sess]!==undefined)counts[sess]++})});
+      const userSessions=parseSessions(currentUser.current_session),grid=document.getElementById('userGrid'),daysObj={};
+      list.forEach(s=>{const d=s.split(' ')[0];if(!daysObj[d])daysObj[d]=[];daysObj[d].push(s)});
+      let html=`<div class="days-wrapper">`;
+      for(let day in daysObj){
+        html+=`<div class="day-column"><div class="day-title">${day}</div>`;
+        daysObj[day].forEach(s=>{
+          const count=counts[s],avail=cap-count,isCur=userSessions.includes(s),isFull=avail<=0;
+          let btnH=`<button class="action-btn btn-available" onclick="enrollUserSession('${s}')">Seansa Kaydol</button>`;
+          if(isCur)btnH=`<button class="action-btn btn-current" onclick="cancelUserSession('${s}')">Mevcut Seans (İptal Etmek İçin Tıkla)</button>`;
+          else if(isFull)btnH=`<button class="action-btn btn-full" disabled>Dolu</button>`;
+          const timeOnly=s.substring(s.indexOf(' ')+1);
+          html+=`<div class="session-card"><div class="session-time">${timeOnly}</div><div class="session-stats">Dolu: ${count}/${cap} | Boş: ${avail}</div>${btnH}</div>`;
+        });
+        html+=`</div>`;
+      }
+      html+=`</div>`;
+      grid.innerHTML=html;
+    }
+
+    async function enrollUserSession(targetS){
+      const g=currentUser.user_group,currentList=parseSessions(currentUser.current_session);
+      if(currentList.includes(targetS))return;
+      let newList=[],toastMsg="Seansa kaydolundu.";
+      if(g==='Antrenman'){if(currentList.length>=2){showToast("En fazla 2 seans seçilebilir.","error");return}newList=[...currentList,targetS]}
+      else{newList=[targetS];toastMsg=currentList.length>0?"Seans değiştirildi.":"Seansa kaydolundu."}
+      const newVal=newList.join(', '),{error}=await supabaseClient.from('users').update({current_session:newVal}).eq('id',currentUser.id);
+      if(error){showToast("Kapasite veya bağlantı hatası.","error");return}
+      currentUser.current_session=newVal;document.getElementById('uSession').innerText=formatSessionsDisplay(newVal);showToast(toastMsg,"success");loadUserSessions();
+    }
+
+    async function cancelUserSession(targetS){
+      const currentList=parseSessions(currentUser.current_session),updatedList=currentList.filter(s=>s!==targetS),newVal=updatedList.length>0?updatedList.join(', '):null,{error}=await supabaseClient.from('users').update({current_session:newVal}).eq('id',currentUser.id);
+      if(error){showToast("Bağlantı hatası.","error");return}
+      currentUser.current_session=newVal;document.getElementById('uSession').innerText=formatSessionsDisplay(newVal);showToast("Seans iptal edildi.","info");loadUserSessions();
+    }
+
+    async function toggleImp(btn,uid,type,w,s){
+      const otherType=type==='like'?'dislike':'like',otherBtn=document.getElementById(otherType+'_'+uid),rowEl=document.getElementById('yoklama_row_'+uid);
+      let newImp=null;
+      if(userImpressions[uid]===type){newImp=null;userImpressions[uid]=null;btn.style.background='var(--disabled-bg)'}
+      else{newImp=type;userImpressions[uid]=type;btn.style.background=type==='like'?'var(--success-color)':'var(--danger-color)';if(otherBtn)otherBtn.style.background='var(--disabled-bg)'}
+      if(rowEl&&rowEl.getAttribute('data-has-week-att')==='true'){
+        let query=supabaseClient.from('attendance').update({impression:newImp}).eq('user_id',uid).eq('week',w);
+        if(activeYoklamaGroup==='Eğitim')query=query.eq('session_name',s);
+        const{error}=await query;
+        if(error)showToast("İzlenim güncellenemedi.","error");else showToast(newImp?"İzlenim kaydedildi.":"İzlenim kaldırıldı.","info");
+      }
+    }
+
+    function filterYoklamaList(){const input=document.getElementById('yoklamaSearchInput');if(!input)return;const q=input.value.trim().toLocaleLowerCase('tr-TR');document.querySelectorAll('.yoklama-user-row').forEach(row=>{const searchData=row.getAttribute('data-search')||'';row.style.display=searchData.includes(q)?'flex':'none'})}
+
+    async function startYoklama(){
+      const w=document.getElementById('yaWeek').value,g=document.getElementById('yaGroup').value,s=document.getElementById('yaSession').value;
+      activeYoklamaGroup=g;closeModal('modalYoklamaAl');userImpressions={};
+      const area=document.getElementById('adminContentArea');
+      if(g==='Antrenman'||g==='Takım'){area.innerHTML=`<h3>Yoklama: ${w}. Hafta | ${g}</h3><input type="text" id="yoklamaSearchInput" placeholder="Üye ismi yazarak filtrele..." oninput="filterYoklamaList()" style="margin-top:0; margin-bottom:12px;"><div id="yoklamaList" style="display:flex; flex-direction:column; gap:10px;">Yükleniyor...</div>`}
+      else{area.innerHTML=`<h3>Yoklama: ${w}. Hafta | ${s}</h3><div id="yoklamaList" style="display:flex; flex-direction:column; gap:10px;">Yükleniyor...</div>`}
+      let usersQuery=supabaseClient.from('users').select('id, name, nickname, name_lower, payment');
+      if(g==='Antrenman'||g==='Takım')usersQuery=usersQuery.eq('user_group',g).order('name');else usersQuery=usersQuery.eq('current_session',s).order('name');
+      const{data:users}=await usersQuery;
+      let attQuery=supabaseClient.from('attendance').select('id, user_id, impression, created_at').eq('week',w);
+      if(g==='Eğitim')attQuery=attQuery.eq('session_name',s);
+      const{data:att}=await attQuery,listEl=document.getElementById('yoklamaList');listEl.innerHTML='';
+      if(!users||users.length===0){listEl.innerHTML=`<div style='text-align:center;'>${g==='Eğitim'?'Bu seansta kayıtlı üye yok.':`${g} grubunda kayıtlı üye yok.`}</div>`;return}
+      const isMultiDayGroup=(g==='Antrenman'||g==='Takım');
+      users.forEach(u=>{
+        const userWeekAtts=(att||[]).filter(a=>a.user_id===u.id);
+        let todayAtt=isMultiDayGroup?(userWeekAtts.find(a=>isSameLocalDay(a.created_at))||null):(userWeekAtts[0]||null);
+        const isHereToday=!!todayAtt,hasWeekAtt=userWeekAtts.length>0,prevDaysCount=isHereToday?userWeekAtts.length-1:userWeekAtts.length,impObj=userWeekAtts.find(a=>a.impression==='like'||a.impression==='dislike'),savedImp=impObj?impObj.impression:null;
+        userImpressions[u.id]=savedImp;
+        const safeName=escapeHTML(u.name);let nameHtml=`<b>${safeName}</b>`;
+        if(g!=='Takım'&&!Boolean(u.payment))nameHtml=`<b style="color:var(--danger-color);">${safeName}</b> <span style="font-size:11px; color:var(--danger-color); font-weight:bold;">[Ödeme Yok]</span>`;
+        const weekBadge=(isMultiDayGroup&&userWeekAtts.length>0)?` <span style="font-size:11px; color:var(--success-color); font-weight:bold;">[Bu hafta: ${userWeekAtts.length}]</span>`:"",searchStr=escapeHTML(`${u.name} ${u.nickname||''}`.toLocaleLowerCase('tr-TR')),impButtonsHtml=(g==='Takım')?'':`<button id="like_${u.id}" class="imp-btn" style="${savedImp==='like'?'background:var(--success-color);':''}" onclick="toggleImp(this, '${u.id}', 'like', ${w}, '${s}')">👍</button><button id="dislike_${u.id}" class="imp-btn" style="${savedImp==='dislike'?'background:var(--danger-color);':''}" onclick="toggleImp(this, '${u.id}', 'dislike', ${w}, '${s}')">👎</button>`;
+        listEl.innerHTML+=`<div id="yoklama_row_${u.id}" class="yoklama-user-row" data-search="${searchStr}" data-has-week-att="${hasWeekAtt}" data-prev-week-count="${prevDaysCount}" style="display:flex; justify-content:space-between; background:var(--card-bg); padding:10px; border-radius:6px; border:1px solid var(--disabled-bg); align-items:center;"><span style="font-size:14px; margin-right:5px;">${nameHtml}<span id="week_badge_${u.id}">${weekBadge}</span></span><div style="display:flex; gap:6px; align-items:center;">${impButtonsHtml}<button class="action-btn ${isHereToday?'btn-current':'btn-available'}" style="width:85px; padding:8px 5px;" data-ishere="${isHereToday}" data-today-att-id="${todayAtt?todayAtt.id:''}" onclick="toggleAttendance('${u.id}', ${w}, '${s}', this)">${isHereToday?'Geri Al':'Burada'}</button></div></div>`;
+      });
+    }
+
+    async function toggleAttendance(uid,w,s,btn){
+      btn.disabled=true;
+      const isHere=btn.getAttribute('data-ishere')==='true',rowEl=document.getElementById('yoklama_row_'+uid),badgeEl=document.getElementById('week_badge_'+uid),prevCount=parseInt(rowEl.getAttribute('data-prev-week-count')||'0',10),isMultiDayGroup=(activeYoklamaGroup==='Antrenman'||activeYoklamaGroup==='Takım');
+      if(isHere){
+        const attId=btn.getAttribute('data-today-att-id');
+        let delQuery=supabaseClient.from('attendance').delete();
+        if(attId)delQuery=delQuery.eq('id',attId);else{delQuery=delQuery.eq('user_id',uid).eq('week',w);if(activeYoklamaGroup==='Eğitim')delQuery=delQuery.eq('session_name',s)}
+        const{error}=await delQuery;
+        if(error){showToast("Hata!","error");btn.disabled=false}else{
+          btn.setAttribute('data-ishere','false');btn.setAttribute('data-today-att-id','');btn.className="action-btn btn-available";btn.innerText="Burada";
+          if(prevCount===0){rowEl.setAttribute('data-has-week-att','false');userImpressions[uid]=null;const likeEl=document.getElementById('like_'+uid),dislikeEl=document.getElementById('dislike_'+uid);if(likeEl)likeEl.style.background='var(--disabled-bg)';if(dislikeEl)dislikeEl.style.background='var(--disabled-bg)';if(badgeEl)badgeEl.innerHTML=''}
+          else{rowEl.setAttribute('data-has-week-att','true');if(badgeEl&&isMultiDayGroup)badgeEl.innerHTML=` <span style="font-size:11px; color:var(--success-color); font-weight:bold;">[Bu hafta: ${prevCount}]</span>`}
+          showToast("Yoklama geri alındı.","info");btn.disabled=false;
+        }
+      }else{
+        if(isMultiDayGroup&&prevCount>=7){showToast("Bir haftada en fazla 7 yoklama girilebilir.","error");btn.disabled=false;return}
+        const imp=activeYoklamaGroup==='Takım'?null:(userImpressions[uid]||null),sessVal=(activeYoklamaGroup==='Antrenman'||activeYoklamaGroup==='Takım')?activeYoklamaGroup:s,{data:inserted,error}=await supabaseClient.from('attendance').insert([{user_id:uid,week:w,session_name:sessVal,impression:imp}]).select('id').single();
+        if(error){showToast("Hata!","error");btn.disabled=false}else{
+          if(activeYoklamaGroup==='Antrenman'&&prevCount>0)await supabaseClient.from('attendance').update({impression:imp}).eq('user_id',uid).eq('week',w);
+          btn.setAttribute('data-ishere','true');btn.setAttribute('data-today-att-id',inserted?inserted.id:'');btn.className="action-btn btn-current";btn.innerText="Geri Al";rowEl.setAttribute('data-has-week-att','true');
+          if(badgeEl&&isMultiDayGroup)badgeEl.innerHTML=` <span style="font-size:11px; color:var(--success-color); font-weight:bold;">[Bu hafta: ${prevCount+1}]</span>`;
+          showToast("Eklendi!");btn.disabled=false;
+        }
+      }
+    }
+
+    function filterYoklamaTablosu(){const input=document.getElementById('yoklamaTabloSearchInput');if(!input)return;const q=input.value.trim().toLocaleLowerCase('tr-TR');document.querySelectorAll('.yoklama-tablo-row').forEach(row=>{const searchData=row.getAttribute('data-search')||'';row.style.display=searchData.includes(q)?'':'none'})}
+
+    async function loadAdminYoklamaTablosu(type=currentYoklamaType,sortOverride=null){
+      const prevSearchInput=document.getElementById('yoklamaTabloSearchInput'),prevSearchVal=(type===currentYoklamaType&&prevSearchInput)?prevSearchInput.value:'';
+      if(type!==currentYoklamaType)currentYoklamaSort='alfabetik';currentYoklamaType=type;if(sortOverride)currentYoklamaSort=sortOverride;
+      const area=document.getElementById('adminContentArea');
+      area.innerHTML=`<div style="display:flex; gap:10px; margin-bottom:12px; align-items:center; flex-wrap:wrap; justify-content:center;"><select id="yoklamaSortSelect" class="bow-input" style="width:auto; height:38px; padding:4px 10px; font-size:14px; margin:0;" onchange="loadAdminYoklamaTablosu('${type}', this.value)"><option value="alfabetik" ${currentYoklamaSort==='alfabetik'?'selected':''}>Sırala: Alfabetik</option><option value="yoklama" ${currentYoklamaSort==='yoklama'?'selected':''}>Sırala: Katılım</option>${type==='Eğitim'?`<option value="seans" ${currentYoklamaSort==='seans'?'selected':''}>Sırala: Seans</option>`:''}</select><button class="action-btn" style="width:auto; padding:8px 18px; background:${type==='Eğitim'?'var(--primary-color)':'var(--disabled-color)'}; color:white;" onclick="loadAdminYoklamaTablosu('Eğitim')">Eğitim</button><button class="action-btn" style="width:auto; padding:8px 18px; background:${type==='Antrenman'?'var(--primary-color)':'var(--disabled-color)'}; color:white;" onclick="loadAdminYoklamaTablosu('Antrenman')">Antrenman</button><button class="action-btn" style="width:auto; padding:8px 18px; background:${type==='Takım'?'var(--primary-color)':'var(--disabled-color)'}; color:white;" onclick="loadAdminYoklamaTablosu('Takım')">Takım</button></div><input type="text" id="yoklamaTabloSearchInput" placeholder="Üye ismi yazarak filtrele..." oninput="filterYoklamaTablosu()" value="${escapeHTML(prevSearchVal)}" style="margin-top:0; margin-bottom:12px;"><div class="table-responsive" id="tabloIcerik">Yükleniyor...</div>`;
+      const{data:users}=await supabaseClient.from('users').select('id, name, nickname, bow_size, default_session, payment').eq('user_group',type),{data:att}=await supabaseClient.from('attendance').select('user_id, week, impression'),isMultiWeekGroup=(type==='Antrenman'||type==='Takım'),isTakim=(type==='Takım');
+      (users||[]).sort((a,b)=>{
+        if(currentYoklamaSort==='yoklama'){
+          const aAtts=(att||[]).filter(x=>x.user_id===a.id),bAtts=(att||[]).filter(x=>x.user_id===b.id);
+          if(isMultiWeekGroup){const aWeeks=new Set(aAtts.map(x=>x.week)).size,bWeeks=new Set(bAtts.map(x=>x.week)).size;return bAtts.length-aAtts.length||bWeeks-aWeeks||a.name.localeCompare(b.name,'tr-TR')}
+          return bAtts.length-aAtts.length||a.name.localeCompare(b.name,'tr-TR');
+        }
+        if(currentYoklamaSort==='seans'&&type==='Eğitim'){const sList=config.egitim.sessions,aIdx=sList.indexOf(a.default_session),bIdx=sList.indexOf(b.default_session);return(aIdx===-1?99:aIdx)-(bIdx===-1?99:bIdx)||a.name.localeCompare(b.name,'tr-TR')}
+        return a.name.localeCompare(b.name,'tr-TR');
+      });
+      let html=`<table><tr><th style="width:30px;">#</th>`;if(!isTakim)html+=`<th>Yay</th>`;html+=`<th style="text-align:left;">İsim Soyisim</th>`;for(let i=1;i<=10;i++)html+=`<th>H${i}</th>`;html+=`<th>Oran</th>`;if(!isTakim)html+=`<th style="width:38px;">₺</th>`;html+=`</tr>`;
+      let counter=0,currentSessGroup="";
+      (users||[]).forEach(u=>{
+        if(currentYoklamaSort==='seans'&&type==='Eğitim'){if(u.default_session!==currentSessGroup){counter=1;currentSessGroup=u.default_session}else counter++}else counter++;
+        const uAtt=(att||[]).filter(a=>a.user_id===u.id),count=uAtt.length,isPaid=Boolean(u.payment),rowUnpaidClass=(!isTakim&&!isPaid)?' row-unpaid':'',safeName=escapeHTML(u.name),safeBow=escapeHTML(u.bow_size||''),searchStr=escapeHTML(`${u.name} ${u.nickname||''}`.toLocaleLowerCase('tr-TR')),defText=(type==='Eğitim'&&u.default_session)?` <span style="font-size:11px; color:var(--disabled-color);">(${shortSess(u.default_session)})</span>`:'';
+        html+=`<tr class="yoklama-tablo-row${rowUnpaidClass}" data-search="${searchStr}"><td style="color:var(--disabled-color); font-size:12px;"><b>${counter}</b></td>`;
+        if(!isTakim)html+=`<td><input type="text" class="bow-input" value="${safeBow}" onchange="adminUpdateBow('${u.id}', this.value)"></td>`;
+        html+=`<td style="text-align:left; white-space:nowrap;">${safeName}${defText}</td>`;
+        for(let i=1;i<=10;i++){
+          const weekAtts=uAtt.filter(a=>a.week==i),wCount=weekAtts.length;
+          if(wCount===0)html+=`<td><div class="att-box att-no"></div></td>`;
+          else{const impObj=weekAtts.find(a=>a.impression==='like'||a.impression==='dislike'),imp=impObj?impObj.impression:null,sign=(!isTakim&&imp==='like')?'+':(!isTakim&&imp==='dislike')?'-':'';let boxText=wCount===1?sign:(sign?`${sign} ${wCount}`:`${wCount}`);html+=`<td><div class="att-box att-yes">${boxText}</div></td>`}
+        }
+        if(isMultiWeekGroup){const distinctWeeks=new Set(uAtt.map(a=>a.week)).size;html+=`<td style="white-space:nowrap;"><b>${count} - ${distinctWeeks}/10</b></td>`}else html+=`<td><b>${count}/10</b></td>`;
+        if(!isTakim)html+=`<td><input type="checkbox" class="pay-checkbox" ${isPaid?'checked':''} onchange="adminUpdatePayment('${u.id}', this)"></td>`;
+        html+=`</tr>`;
+      });
+      html+=`</table>`;document.getElementById('tabloIcerik').innerHTML=html;if(prevSearchVal)filterYoklamaTablosu();
+    }
+
+    async function adminUpdateBow(uid,val){await supabaseClient.from('users').update({bow_size:val}).eq('id',uid);showToast("Yay güncellendi")}
+    async function adminUpdatePayment(uid,checkboxEl){const isPaid=checkboxEl.checked,tr=checkboxEl.closest('tr');checkboxEl.disabled=true;const{error}=await supabaseClient.from('users').update({payment:isPaid}).eq('id',uid);checkboxEl.disabled=false;if(error){checkboxEl.checked=!isPaid;showToast("Ödeme durumu güncellenemedi!","error");return}if(tr){if(isPaid)tr.classList.remove('row-unpaid');else tr.classList.add('row-unpaid')}showToast(isPaid?"Ödeme alındı.":"Ödeme alınmadı olarak işaretlendi.",isPaid?"success":"info")}
+
+    async function loadAdminSeanslar(type){
+      const area=document.getElementById('adminContentArea');area.innerHTML=`<h3>${type} Seans Durumları</h3><div id="adminGrid">Yükleniyor...</div>`;
+      const{data:freshSettings}=await supabaseClient.from('settings').select('egitim_cap, antrenman_cap').single();
+      if(freshSettings){siteSettings.egitim_cap=freshSettings.egitim_cap;siteSettings.antrenman_cap=freshSettings.antrenman_cap}
+      const list=type==='Eğitim'?config.egitim.sessions:config.antrenman.sessions,cap=getGroupCap(type),{data:users}=await supabaseClient.from('users').select('name, current_session, bow_size, default_session').eq('user_group',type),grid=document.getElementById('adminGrid'),daysObj={};
+      list.forEach(s=>{const d=s.split(' ')[0];if(!daysObj[d])daysObj[d]=[];daysObj[d].push(s)});
+      let html=`<div class="days-wrapper">`;
+      for(let day in daysObj){
+        html+=`<div class="day-column"><div class="day-title">${day}</div>`;
+        daysObj[day].forEach(s=>{
+          const inThis=(users||[]).filter(u=>parseSessions(u.current_session).includes(s));
+          let namesHtml=inThis.length?inThis.map(u=>{const safeName=escapeHTML(u.name),safeBow=escapeHTML(u.bow_size||'-'),defInfo=(type==='Eğitim'&&u.default_session&&u.default_session!==s)?` <span style="font-weight:bold; color:var(--danger-color);">(${shortSess(u.default_session)})</span>`:(type==='Eğitim'&&u.default_session?` (${shortSess(u.default_session)})`:"");return`<div style="font-size:13px; text-align:left; border-bottom:1px solid var(--disabled-bg); padding:5px 0;">${safeName} <span style="color:var(--disabled-color);">(${safeBow})${defInfo}</span></div>`}).join(''):'<div style="font-size:13px; padding:5px 0;">Kimse yok.</div>';
+          const timeOnly=s.substring(s.indexOf(' ')+1);
+          html+=`<div class="session-card"><div class="session-time">${timeOnly}</div><div class="session-stats"><b>${inThis.length}/${cap}</b></div><div style="max-height:150px; overflow-y:auto; border:1px solid var(--disabled-color); padding:5px; border-radius:4px;">${namesHtml}</div></div>`;
+        });
+        html+=`</div>`;
+      }
+      html+=`</div>`;grid.innerHTML=html;
+    }
+
+    async function addNewUser(){
+      const name=document.getElementById('nuName').value.trim(),no=document.getElementById('nuNo').value.trim(),grp=document.getElementById('nuGroup').value,sess=document.getElementById('nuSession').value;
+      if(!name||!no)return;
+      const obj={name:name,nickname:name,name_lower:name.toLocaleLowerCase('tr-TR'),no:no,role:'user',user_group:grp,bow_size:null,default_session:grp==='Eğitim'?(sess||null):null,current_session:grp==='Eğitim'?(sess||null):null,payment:grp==='Takım'?null:false},{error}=await supabaseClient.from('users').insert([obj]);
+      if(error)showToast("Hata oluştu.","error");else{showToast("Üye eklendi!");closeModal('modalYeniUye');document.getElementById('nuName').value='';document.getElementById('nuNo').value=''}
+    }
+
+    async function openUyeSilModal(){
+      closeModal('modalYeniUye');openModal('modalUyeSil');
+      const searchEl=document.getElementById('deleteUserSearchInput');if(searchEl)searchEl.value='';
+      const listEl=document.getElementById('deleteUserList');listEl.innerHTML="<div style='text-align:center; padding:10px;'>Yükleniyor...</div>";
+      const{data:users,error}=await supabaseClient.from('users').select('id, name, nickname, no, user_group, role').neq('role','admin').order('name');
+      if(error){listEl.innerHTML="<div style='text-align:center; color:var(--danger-color);'>Üyeler yüklenemedi.</div>";return}
+      if(!users||users.length===0){listEl.innerHTML="<div style='text-align:center;'>Silinecek üye bulunamadı.</div>";return}
+      listEl.innerHTML='';
+      users.forEach(u=>{
+        const safeName=escapeHTML(u.name),safeNo=escapeHTML(u.no),safeGrp=escapeHTML(u.user_group||''),searchStr=escapeHTML(`${u.name} ${u.nickname||''} ${u.no}`.toLocaleLowerCase('tr-TR'));
+        listEl.innerHTML+=`<div id="del_user_row_${u.id}" class="delete-user-row" data-search="${searchStr}" style="display:flex; justify-content:space-between; align-items:center; padding:10px; border:1px solid var(--disabled-color); border-radius:6px; gap:10px;"><span style="font-size:13px; text-align:left; word-break:break-word;"><b>${safeName}</b> - ${safeNo} <span style="color:var(--disabled-color);">(${safeGrp})</span></span><button class="action-btn btn-current" style="width:auto; padding:6px 14px; font-size:12px; flex-shrink:0;" data-uid="${u.id}" data-uname="${safeName}" onclick="deleteUserFull(this)">Sil</button></div>`;
+      });
+    }
+
+    function filterDeleteUsers(){const input=document.getElementById('deleteUserSearchInput');if(!input)return;const q=input.value.trim().toLocaleLowerCase('tr-TR');document.querySelectorAll('.delete-user-row').forEach(row=>{const searchData=row.getAttribute('data-search')||'';row.style.display=searchData.includes(q)?'flex':'none'})}
+
+    async function deleteUserFull(btn){
+      const uid=btn.getAttribute('data-uid'),uName=btn.getAttribute('data-uname');
+      if(!confirm(`${uName} adlı üyeyi ve tüm yoklama kayıtlarını kalıcı olarak silmek istediğinize emin misiniz?`))return;
+      btn.disabled=true;btn.innerText="...";
+      await supabaseClient.from('scores').delete().eq('user_id',uid);
+      const{error:attError}=await supabaseClient.from('attendance').delete().eq('user_id',uid);
+      if(attError){showToast("Yoklama kayıtları silinemedi.","error");btn.disabled=false;btn.innerText="Sil";return}
+      const{error:userError}=await supabaseClient.from('users').delete().eq('id',uid);
+      if(userError){showToast("Üye silinemedi (RLS yetkisi eksik olabilir).","error");btn.disabled=false;btn.innerText="Sil";return}
+      const row=document.getElementById('del_user_row_'+uid);if(row)row.remove();showToast(`${uName} ve tüm kayıtları silindi.`);
+    }
+
+    /* ==================== TAKIM PUAN EKLE / PUANLARIM / SIRALAMA ==================== */
+    function openTakimPuanEkle(){
+      tpSelectedType='R';tpSelectedDist=18;
+      document.getElementById('takimContentArea').innerHTML=`<h3>Puan Ekle</h3><div class="takim-form-box"><div class="inline-row"><input type="date" id="tpDate" value="${getLocalTodayStr()}" style="margin-top:0;"><button type="button" class="action-btn btn-available" style="width:auto; padding:12px 18px; flex-shrink:0;" onclick="setTodayDate('tpDate')">Bugün</button></div><div class="toggle-pair"><button type="button" id="tpBtnR" class="toggle-choice active" onclick="selectTpType('R')">Recurve</button><button type="button" id="tpBtnC" class="toggle-choice" onclick="selectTpType('C')">Compound</button></div><div class="toggle-pair"><button type="button" id="tpBtn18" class="toggle-choice active" onclick="selectTpDist(18)">18m</button><button type="button" id="tpBtnLong" class="toggle-choice" onclick="selectTpDist(70)">70m</button></div><div class="score-input-wrap"><input type="number" id="tpScore" inputmode="numeric" placeholder="Puan"><span id="tpMaxLabel" class="score-max-tag">/ 300</span></div><button type="button" id="tpSubmitBtn" class="btn" style="margin-top:5px;" onclick="submitTakimScore()">Puan Ekle</button></div>`;
+    }
+
+    function selectTpType(t){tpSelectedType=t;document.getElementById('tpBtnR').classList.toggle('active',t==='R');document.getElementById('tpBtnC').classList.toggle('active',t==='C');const longDist=(t==='R')?70:50,longBtn=document.getElementById('tpBtnLong');longBtn.innerText=`${longDist}m`;longBtn.setAttribute('onclick',`selectTpDist(${longDist})`);if(tpSelectedDist!==18)tpSelectedDist=longDist;updateTpMaxLabel()}
+    function selectTpDist(d){tpSelectedDist=d;document.getElementById('tpBtn18').classList.toggle('active',d===18);document.getElementById('tpBtnLong').classList.toggle('active',d!==18);updateTpMaxLabel()}
+    function updateTpMaxLabel(){const lbl=document.getElementById('tpMaxLabel');if(lbl)lbl.innerText=(tpSelectedDist===18)?'/ 300':'/ 360'}
+
+    async function submitTakimScore(){
+      const dateVal=document.getElementById('tpDate').value,rawScore=document.getElementById('tpScore').value.trim(),scoreInt=parseInt(rawScore,10);
+      if(!dateVal){showToast("Lütfen tarih seçin.","error");return}
+      if(rawScore===''||isNaN(scoreInt)||scoreInt<0){showToast("Geçerli bir puan girin.","error");return}
+      const btn=document.getElementById('tpSubmitBtn');btn.disabled=true;btn.innerText="Kaydediliyor...";
+      const payload={user_id:currentUser.id,user:currentUser.name,date:dateVal,type:tpSelectedType,distance:tpSelectedDist,score:scoreInt,entry_mode:'manual',score_details:null},{error}=await supabaseClient.from('scores').insert([payload]);
+      btn.disabled=false;btn.innerText="Puan Ekle";
+      if(error){showToast("Puan eklenemedi!","error");return}
+      document.getElementById('tpScore').value='';showToast("Puan eklendi!");
+    }
+
+    async function loadTakimPuanlarim(){
+      document.getElementById('takimContentArea').innerHTML=`<h3>Puanlarım</h3><div class="filter-bar"><select id="myFilterDist" onchange="renderMyScores()"><option value="all">Mesafe: Hepsi</option><option value="18">18m</option><option value="50_70">50/70m</option></select><select id="myFilterType" onchange="renderMyScores()"><option value="all">Kategori: Hepsi</option><option value="R">Olimpik</option><option value="C">Makaralı</option></select><select id="myFilterDate" onchange="renderMyScores()"><option value="all">Tarih: Tümü</option><option value="180">Son 6 Ay</option><option value="30">Son 1 Ay</option><option value="14">Son 2 Hafta</option><option value="7">Son 1 Hafta</option><option value="1">Son 1 Gün</option></select></div><div id="myScoresStats" class="stats-strip"><div>Toplam<b>-</b></div><div>Ortalama<b>-</b></div><div>En Yüksek<b>-</b></div></div><div id="myScoresList" class="score-cards-list">Yükleniyor...</div>`;
+      const{data,error}=await supabaseClient.from('scores').select('*').eq('user_id',currentUser.id).order('date',{ascending:false}).order('created_at',{ascending:false});
+      if(error){document.getElementById('myScoresList').innerHTML="<div style='text-align:center; color:var(--danger-color);'>Puanlar yüklenemedi.</div>";return}
+      myScoresCache=data||[];renderMyScores();
+    }
+
+    function renderMyScores(){
+      const fDist=document.getElementById('myFilterDist').value,fType=document.getElementById('myFilterType').value,fDate=document.getElementById('myFilterDate').value,cutoff=(fDate!=='all')?getPastCutoffDateStr(parseInt(fDate,10)):null;
+      const filtered=myScoresCache.filter(item=>{if(fDist==='18'&&Number(item.distance)!==18)return false;if(fDist==='50_70'&&Number(item.distance)===18)return false;if(fType!=='all'&&item.type!==fType)return false;if(cutoff&&item.date<cutoff)return false;return true});
+      const statsEl=document.getElementById('myScoresStats');
+      if(filtered.length>0){
+        const sum=filtered.reduce((acc,x)=>acc+Number(x.score),0),avg=Number((sum/filtered.length).toFixed(1)),max=Math.max(...filtered.map(x=>Number(x.score)));
+        statsEl.innerHTML=`<div>Toplam (${filtered.length} atış)<b>${sum}</b></div><div>Ortalama<b>${avg}</b></div><div>En Yüksek<b>${max}</b></div>`;
+      }else statsEl.innerHTML=`<div>Toplam<b>-</b></div><div>Ortalama<b>-</b></div><div>En Yüksek<b>-</b></div>`;
+      const listEl=document.getElementById('myScoresList');
+      if(filtered.length===0){listEl.innerHTML="<div style='text-align:center; color:var(--disabled-color); padding:15px;'>Seçili filtrelere ait puan kaydı bulunamadı.</div>";return}
+      listEl.innerHTML='';
+      filtered.forEach(item=>{
+        const maxP=Number(item.distance)===18?300:360,catLabel=item.type==='R'?'Olimpik':'Makaralı';
+        const isDetailed=(item.entry_mode==='grid'||item.entry_mode==='target')&&item.score_details;
+        const modeTag=isDetailed?(item.entry_mode==='grid'?'Grid':'Target'):'';
+        const xTag=(isDetailed&&item.score_details.xCount>0)?` • ${item.score_details.xCount}X`:'';
+        const eyeBtnHtml=isDetailed?`<button type="button" class="edit-icon-btn" onclick="openViewScoreModal('${item.id}')" title="Detayları Gör">👁️</button>`:'';
+        const editClick=isDetailed?`openEditDetailedScoreModal('${item.id}')`:`openEditScoreModal('${item.id}')`;
+        listEl.innerHTML+=`<div class="score-card"><div class="score-card-left"><div class="score-big">${item.score} <small>/ ${maxP}</small></div><div class="score-meta"><span>📅 ${formatDisplayDate(item.date)}</span><span class="score-badge">${catLabel}</span><span class="score-badge">${item.distance}m</span>${modeTag?`<span class="score-badge">${modeTag}${xTag}</span>`:''}</div></div><div class="card-actions-wrap">${eyeBtnHtml}<button type="button" class="edit-icon-btn" onclick="${editClick}" title="Düzenle">✏️</button></div></div>`;
+      });
+    }
+
+    function openEditScoreModal(scoreId){
+      const item=myScoresCache.find(x=>x.id===scoreId);if(!item)return;
+      document.getElementById('editScoreId').value=item.id;document.getElementById('editScoreDate').value=item.date;document.getElementById('editScoreVal').value=item.score;
+      editSelectedType=item.type;editSelectedDist=Number(item.distance);
+      document.getElementById('editBtnR').classList.toggle('active',editSelectedType==='R');document.getElementById('editBtnC').classList.toggle('active',editSelectedType==='C');
+      const longDist=(editSelectedType==='R')?70:50,longBtn=document.getElementById('editBtnLong');longBtn.innerText=`${longDist}m`;longBtn.setAttribute('onclick',`selectEditDist(${longDist})`);
+      document.getElementById('editBtn18').classList.toggle('active',editSelectedDist===18);longBtn.classList.toggle('active',editSelectedDist!==18);
+      document.getElementById('editScoreMax').innerText=(editSelectedDist===18)?'/ 300':'/ 360';
+      openModal('modalEditScore');
+    }
+
+    function selectEditType(t){editSelectedType=t;document.getElementById('editBtnR').classList.toggle('active',t==='R');document.getElementById('editBtnC').classList.toggle('active',t==='C');const longDist=(t==='R')?70:50,longBtn=document.getElementById('editBtnLong');longBtn.innerText=`${longDist}m`;longBtn.setAttribute('onclick',`selectEditDist(${longDist})`);if(editSelectedDist!==18)editSelectedDist=longDist;document.getElementById('editScoreMax').innerText=(editSelectedDist===18)?'/ 300':'/ 360'}
+    function selectEditDist(d){editSelectedDist=d;document.getElementById('editBtn18').classList.toggle('active',d===18);document.getElementById('editBtnLong').classList.toggle('active',d!==18);document.getElementById('editScoreMax').innerText=(d===18)?'/ 300':'/ 360'}
+
+    async function saveEditedScore(){
+      const id=document.getElementById('editScoreId').value,dateVal=document.getElementById('editScoreDate').value,rawScore=document.getElementById('editScoreVal').value.trim(),scoreInt=parseInt(rawScore,10);
+      if(!dateVal||rawScore===''||isNaN(scoreInt)||scoreInt<0){showToast("Geçerli değerler girin.","error");return}
+      const{error}=await supabaseClient.from('scores').update({date:dateVal,type:editSelectedType,distance:editSelectedDist,score:scoreInt}).eq('id',id);
+      if(error){showToast("Güncelleme hatası!","error");return}
+      closeModal('modalEditScore');showToast("Puan güncellendi!");loadTakimPuanlarim();
+    }
+
+    async function deleteEditedScore(){
+      const id=document.getElementById('editScoreId').value;
+      if(!confirm("Bu puan kaydını silmek istediğinize emin misiniz?"))return;
+      const{error}=await supabaseClient.from('scores').delete().eq('id',id);
+      if(error){showToast("Silme hatası!","error");return}
+      closeModal('modalEditScore');showToast("Puan silindi.","info");loadTakimPuanlarim();
+    }
+
+    async function loadTakimSiralama(){
+      document.getElementById('takimContentArea').innerHTML=`<h3>Sıralama Tablosu</h3><div class="filter-bar"><select id="lbFilterDist" onchange="renderTakimSiralama()"><option value="all" selected>Hepsi</option><option value="18">18m</option><option value="50_70">50/70m</option></select><select id="lbFilterType" onchange="renderTakimSiralama()"><option value="all" selected>Hepsi</option><option value="R">Olimpik</option><option value="C">Makaralı</option></select><select id="lbFilterDate" onchange="renderTakimSiralama()"><option value="all">Tümü</option><option value="180">Son 6 Ay</option><option value="30">Son 1 Ay</option><option value="14">Son 2 Hafta</option><option value="7" selected>Son 1 Hafta</option><option value="1">Son 1 Gün</option></select><select id="lbFilterMetric" onchange="renderTakimSiralama()"><option value="total" selected>Toplam Puan</option><option value="avg">Ortalama Puan</option><option value="max">En Yüksek Puan</option></select></div><div id="leaderboardList" class="score-cards-list">Yükleniyor...</div>`;
+      const{data,error}=await supabaseClient.from('scores').select('*');
+      if(error){document.getElementById('leaderboardList').innerHTML="<div style='text-align:center; color:var(--danger-color);'>Sıralama yüklenemedi.</div>";return}
+      allScoresCache=data||[];renderTakimSiralama();
+    }
+
+    function renderTakimSiralama(){
+      const fDist=document.getElementById('lbFilterDist').value,fType=document.getElementById('lbFilterType').value,fDate=document.getElementById('lbFilterDate').value,fMetric=document.getElementById('lbFilterMetric').value,cutoff=(fDate!=='all')?getPastCutoffDateStr(parseInt(fDate,10)):null;
+      const filtered=allScoresCache.filter(item=>{if(fDist==='18'&&Number(item.distance)!==18)return false;if(fDist==='50_70'&&Number(item.distance)===18)return false;if(fType!=='all'&&item.type!==fType)return false;if(cutoff&&item.date<cutoff)return false;return true});
+      const grouped={};
+      filtered.forEach(item=>{const key=item.user_id||item.user;if(!grouped[key])grouped[key]={name:item.user,scores:[]};grouped[key].scores.push(Number(item.score))});
+      const rows=Object.values(grouped).map(entry=>{
+        const count=entry.scores.length,total=entry.scores.reduce((a,b)=>a+b,0),avg=Number((total/count).toFixed(1)),max=Math.max(...entry.scores);
+        let displayVal=total;if(fMetric==='avg')displayVal=avg;else if(fMetric==='max')displayVal=max;
+        return{name:entry.name,count,total,avg,max,displayVal};
+      });
+      rows.sort((a,b)=>b.displayVal-a.displayVal||b.count-a.count||a.name.localeCompare(b.name,'tr-TR'));
+      const listEl=document.getElementById('leaderboardList');
+      if(rows.length===0){listEl.innerHTML="<div style='text-align:center; color:var(--disabled-color); padding:15px;'>Bu filtrelere uyan puan kaydı bulunamadı.</div>";return}
+      listEl.innerHTML='';
+      rows.forEach((r,idx)=>{
+        const rank=idx+1,medal=rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':`${rank}.`;
+        listEl.innerHTML+=`<div class="rank-row ${rank===1?'top-1':''}"><div class="rank-num">${medal}</div><div class="rank-info"><div style="font-weight:bold; font-size:15px;">${escapeHTML(r.name)}</div><div style="font-size:12px; color:var(--disabled-color);">${r.count} atış</div></div><div class="rank-val">${r.displayVal}</div></div>`;
+      });
+    }
+
+    /* ==================== PUAN TUT (GRID & TARGET) MOTORU ==================== */
+    const ARROW_ORDER_MAP = { 'X': 12, '10': 11, '9': 9, '8': 8, '7': 7, '6': 6, '5': 5, '4': 4, '3': 3, '2': 2, '1': 1, 'M': 0 };
+    const ARROW_POINT_MAP = { 'X': 10, '10': 10, '9': 9, '8': 8, '7': 7, '6': 6, '5': 5, '4': 4, '3': 3, '2': 2, '1': 1, 'M': 0 };
+
+    let ptSetupState = { type: 'R', distance: 18, mode: 'grid' };
+    let ptSession = null; // { type, distance, mode, date, seriesCount, arrowsPerSeries, activeSeries, selectedArrowIdx, series: [...] }
+    let ptCursor = null; // { nx, ny, label, points, active }
+    const TARGET_TOUCH_OFFSET_PX = 112; // ~3 cm yukari imlec kaydirma
+    const TARGET_OUTER_RATIO = 0.86; // Canvas yaricapinin %86'si hedef cemberi, disi M alani
+
+    function getPtDraftKey(){ return currentUser ? `ituok_pt_draft_${currentUser.id}` : 'ituok_pt_draft'; }
+    function savePtDraft(){
+      if(!ptSession) return;
+      try { localStorage.setItem(getPtDraftKey(), JSON.stringify(ptSession)); } catch(e) {}
+    }
+    function clearPtDraft(){
+      try { localStorage.removeItem(getPtDraftKey()); } catch(e) {}
+    }
+    function loadPtDraft(){
+      try {
+        const raw = localStorage.getItem(getPtDraftKey());
+        return raw ? JSON.parse(raw) : null;
+      } catch(e) { return null; }
+    }
+
+    function openPuanTutSetup(){
+      ptSetupState = { type: 'R', distance: 18, mode: 'grid' };
+      syncPtSetupUI();
+      const draft = loadPtDraft();
+      const resumeBox = document.getElementById('ptResumeBox');
+      if(draft && draft.series){
+        const typeTxt = draft.type === 'R' ? 'Recurve' : 'Compound';
+        const modeTxt = draft.mode === 'grid' ? 'Grid' : 'Target';
+        const tot = calcSessionTotals(draft);
+        document.getElementById('ptResumeDesc').innerText = `${typeTxt} • ${draft.distance}m • ${modeTxt} • ${tot.filledArrows}/${draft.seriesCount*draft.arrowsPerSeries} Ok (${tot.totalScore} Puan)`;
+        resumeBox.style.display = 'block';
+      } else {
+        resumeBox.style.display = 'none';
+      }
+      openModal('modalPuanTutSetup');
+    }
+
+    function selectPtSetupType(t){
+      ptSetupState.type = t;
+      const longDist = t === 'R' ? 70 : 50;
+      const longBtn = document.getElementById('ptSetupBtnLong');
+      longBtn.innerText = `${longDist}m`;
+      longBtn.setAttribute('onclick', `selectPtSetupDist(${longDist})`);
+      if(ptSetupState.distance !== 18) ptSetupState.distance = longDist;
+      syncPtSetupUI();
+    }
+
+    function selectPtSetupDist(d){
+      ptSetupState.distance = d;
+      syncPtSetupUI();
+    }
+
+    function selectPtSetupMode(m){
+      ptSetupState.mode = m;
+      syncPtSetupUI();
+    }
+
+    function syncPtSetupUI(){
+      document.getElementById('ptSetupBtnR').classList.toggle('active', ptSetupState.type === 'R');
+      document.getElementById('ptSetupBtnC').classList.toggle('active', ptSetupState.type === 'C');
+      document.getElementById('ptSetupBtn18').classList.toggle('active', ptSetupState.distance === 18);
+      document.getElementById('ptSetupBtnLong').classList.toggle('active', ptSetupState.distance !== 18);
+      document.getElementById('ptSetupBtnGrid').classList.toggle('active', ptSetupState.mode === 'grid');
+      document.getElementById('ptSetupBtnTarget').classList.toggle('active', ptSetupState.mode === 'target');
+      const sCount = ptSetupState.distance === 18 ? 10 : 6;
+      const aCount = ptSetupState.distance === 18 ? 3 : 6;
+      const maxP = ptSetupState.distance === 18 ? 300 : 360;
+      document.getElementById('ptSetupInfo').innerText = `${sCount} Seri × ${aCount} Ok (Max ${maxP}) • Tarih: Bugün (${formatDisplayDate(getLocalTodayStr())})`;
+    }
+
+    function discardPuanTutDraft(){
+      clearPtDraft();
+      document.getElementById('ptResumeBox').style.display = 'none';
+      showToast("Yarım kalan oturum silindi.", "info");
+    }
+
+    function resumePuanTutDraft(){
+      const draft = loadPtDraft();
+      if(!draft) return;
+      ptSession = draft;
+      closeModal('modalPuanTutSetup');
+      openPuanTutScreen();
+    }
+
+    function startPuanTutSession(){
+      const sCount = ptSetupState.distance === 18 ? 10 : 6;
+      const aCount = ptSetupState.distance === 18 ? 3 : 6;
+      const series = [];
+      for(let i = 0; i < sCount; i++){
+        series.push(ptSetupState.mode === 'grid' ? Array(aCount).fill(null) : []);
+      }
+      ptSession = {
+        type: ptSetupState.type,
+        distance: ptSetupState.distance,
+        mode: ptSetupState.mode,
+        date: getLocalTodayStr(),
+        seriesCount: sCount,
+        arrowsPerSeries: aCount,
+        activeSeries: 0,
+        selectedArrowIdx: 0,
+        series: series
+      };
+      savePtDraft();
+      closeModal('modalPuanTutSetup');
+      openPuanTutScreen();
+    }
+
+    function openPuanTutScreen(){
+      const ov = document.getElementById('puanTutOverlay');
+      ov.style.display = 'flex';
+      if(ptSession.mode === 'grid') renderGridPuanTut();
+      else renderTargetPuanTut();
+    }
+
+    function exitPuanTutScreen(){
+      savePtDraft();
+      document.getElementById('puanTutOverlay').style.display = 'none';
+      showToast("Oturum taslak olarak kaydedildi.", "info");
+    }
+
+    function getArrowValueClass(lbl){
+      if(!lbl) return '';
+      if(lbl === 'X' || lbl === '10' || lbl === '9') return 'val-yellow';
+      if(lbl === '8' || lbl === '7') return 'val-red';
+      if(lbl === '6' || lbl === '5') return 'val-blue';
+      if(lbl === '4' || lbl === '3') return 'val-black';
+      if(lbl === '2' || lbl === '1') return 'val-white';
+      return 'val-miss';
+    }
+
+    function calcSessionTotals(sess){
+      let totalScore = 0, xCount = 0, filledArrows = 0, completeSeries = 0;
+      const seriesTotals = [];
+      sess.series.forEach(arrList => {
+        let sSum = 0, sFilled = 0;
+        arrList.forEach(item => {
+          if(sess.mode === 'grid'){
+            if(item !== null && item !== undefined){
+              sSum += (ARROW_POINT_MAP[item] || 0);
+              if(item === 'X') xCount++;
+              sFilled++;
+            }
+          } else {
+            if(item && item.label){
+              sSum += (item.points || 0);
+              if(item.label === 'X') xCount++;
+              sFilled++;
+            }
+          }
+        });
+        totalScore += sSum;
+        filledArrows += sFilled;
+        if(sFilled === sess.arrowsPerSeries) completeSeries++;
+        seriesTotals.push({ sum: sSum, filled: sFilled });
+      });
+      return {
+        totalScore,
+        xCount,
+        filledArrows,
+        completeSeries,
+        allComplete: completeSeries === sess.seriesCount,
+        seriesTotals
+      };
+    }
+
+    /* -------------------- GRID PUAN TUTMA -------------------- */
+    function sortGridSeriesIfComplete(arr){
+      if(arr.every(v => v !== null)){
+        arr.sort((a, b) => (ARROW_ORDER_MAP[b] || 0) - (ARROW_ORDER_MAP[a] || 0));
+      }
+    }
+
+    function selectGridCell(sIdx, aIdx){
+      ptSession.activeSeries = sIdx;
+      ptSession.selectedArrowIdx = aIdx;
+      renderGridPuanTut();
+    }
+
+    function handleGridKeypadInput(val){
+      const sIdx = ptSession.activeSeries;
+      const aIdx = ptSession.selectedArrowIdx;
+      const row = ptSession.series[sIdx];
+      row[aIdx] = val;
+      sortGridSeriesIfComplete(row);
+
+      // Sonraki bos hucreyi bul
+      let nextEmptyInRow = row.findIndex(x => x === null);
+      if(nextEmptyInRow !== -1){
+        ptSession.selectedArrowIdx = nextEmptyInRow;
+      } else {
+        // Bu seri tamamlandi, siradaki eksik seriye gec
+        let foundNext = false;
+        for(let i = 0; i < ptSession.seriesCount; i++){
+          const checkIdx = (sIdx + 1 + i) % ptSession.seriesCount;
+          const emp = ptSession.series[checkIdx].findIndex(x => x === null);
+          if(emp !== -1){
+            ptSession.activeSeries = checkIdx;
+            ptSession.selectedArrowIdx = emp;
+            foundNext = true;
+            break;
+          }
+        }
+        if(!foundNext && aIdx + 1 < ptSession.arrowsPerSeries){
+          ptSession.selectedArrowIdx = aIdx + 1;
+        }
+      }
+      savePtDraft();
+      renderGridPuanTut();
+    }
+
+    function handleGridBackspace(){
+      const sIdx = ptSession.activeSeries;
+      const aIdx = ptSession.selectedArrowIdx;
+      const row = ptSession.series[sIdx];
+      if(row[aIdx] !== null){
+        row[aIdx] = null;
+      } else {
+        // Geriye dogru dolu son oku bul ve sil
+        for(let i = ptSession.seriesCount - 1; i >= 0; i--){
+          for(let j = ptSession.arrowsPerSeries - 1; j >= 0; j--){
+            if(ptSession.series[i][j] !== null){
+              ptSession.series[i][j] = null;
+              ptSession.activeSeries = i;
+              ptSession.selectedArrowIdx = j;
+              savePtDraft();
+              renderGridPuanTut();
+              return;
+            }
+          }
+        }
+      }
+      savePtDraft();
+      renderGridPuanTut();
+    }
+
+    function renderGridPuanTut(){
+      const ov = document.getElementById('puanTutOverlay');
+      const tot = calcSessionTotals(ptSession);
+      const maxP = ptSession.distance === 18 ? 300 : 360;
+      const typeLabel = ptSession.type === 'R' ? 'Recurve' : 'Compound';
+      const hideX = (ptSession.type === 'C' && ptSession.distance === 18);
+
+      let runningSum = 0;
+      let rowsHtml = '';
+      for(let s = 0; s < ptSession.seriesCount; s++){
+        const st = tot.seriesTotals[s];
+        runningSum += st.sum;
+        const isActiveRow = (s === ptSession.activeSeries);
+        let cellsHtml = '';
+        for(let a = 0; a < ptSession.arrowsPerSeries; a++){
+          const val = ptSession.series[s][a];
+          const isSel = isActiveRow && (a === ptSession.selectedArrowIdx);
+          const cls = getArrowValueClass(val);
+          cellsHtml += `<td><button type="button" class="grid-cell-btn ${cls} ${isSel?'selected':''}" onclick="selectGridCell(${s},${a})">${val || '-'}</button></td>`;
+        }
+        rowsHtml += `<tr class="${isActiveRow?'grid-row-active':''}"><td><b>${s+1}</b></td>${cellsHtml}<td><b>${st.filled>0?st.sum:'-'}</b></td><td style="color:var(--primary-color);"><b>${st.filled>0?runningSum:'-'}</b></td></tr>`;
+      }
+
+      let arrowHeaders = '';
+      for(let a = 1; a <= ptSession.arrowsPerSeries; a++) arrowHeaders += `<th>Ok ${a}</th>`;
+
+      const keys = hideX
+        ? ['10','9','8','7','6','5','4','3','2','1','M']
+        : ['X','10','9','8','7','6','5','4','3','2','1','M'];
+
+      let kpHtml = keys.map(k => `<button type="button" class="kp-btn ${getArrowValueClass(k)}" onclick="handleGridKeypadInput('${k}')">${k}</button>`).join('');
+      kpHtml += `<button type="button" class="kp-btn" style="background:var(--disabled-bg); color:var(--text-color);" onclick="handleGridBackspace()">⌫ Sil</button>`;
+
+      const finishBtnHtml = tot.allComplete
+        ? `<button type="button" class="btn" style="background:var(--success-color); color:#fff; margin-top:10px;" onclick="finishAndSavePuanTut()">✅ Puanı Bitir ve Kaydet (${tot.totalScore})</button>`
+        : '';
+
+      ov.innerHTML = `
+        <div class="pt-topbar">
+          <div class="pt-topbar-info">
+            <b>Grid Puan Tutma</b>
+            <span>${typeLabel} • ${ptSession.distance}m • ${formatDisplayDate(ptSession.date)}</span>
+          </div>
+          <button type="button" class="pt-exit-btn" onclick="exitPuanTutScreen()">✕ Çıkış</button>
+        </div>
+        <div class="pt-summary-bar">
+          <div>Toplam Puan<b>${tot.totalScore} / ${maxP}</b></div>
+          <div>${hideX ? 'Tamamlanan' : 'X Sayısı'}<b>${hideX ? `${tot.completeSeries}/${ptSession.seriesCount}` : `${tot.xCount} X`}</b></div>
+          <div>Aktif Seri<b>${ptSession.activeSeries + 1}. Seri</b></div>
+        </div>
+        <div class="grid-sheet-wrap">
+          <table class="grid-sheet-table">
+            <tr><th style="width:32px;">#</th>${arrowHeaders}<th>Seri</th><th>Top.</th></tr>
+            ${rowsHtml}
+          </table>
+        </div>
+        <div class="keypad-box">
+          <div class="keypad-grid">${kpHtml}</div>
+          ${finishBtnHtml}
+        </div>
+      `;
+    }
+
+    /* -------------------- TARGET CİZİM VE PUANLAMA MOTORU -------------------- */
+    function evaluateTargetHit(type, distance, nx, ny){
+      const r = Math.hypot(nx, ny);
+      if(distance === 18 && type === 'R'){
+        // 10-6 (5 esit halka), ic 10 = X
+        if(r <= 0.10) return { label: 'X', points: 10 };
+        if(r <= 0.20) return { label: '10', points: 10 };
+        if(r <= 0.40) return { label: '9', points: 9 };
+        if(r <= 0.60) return { label: '8', points: 8 };
+        if(r <= 0.80) return { label: '7', points: 7 };
+        if(r <= 1.00) return { label: '6', points: 6 };
+        return { label: 'M', points: 0 };
+      }
+      if(distance === 18 && type === 'C'){
+        // 10-6 Compound: kucuk 10 (r <= 0.10), sarida tek halka, 10 olarak gozukur
+        if(r <= 0.10) return { label: '10', points: 10 };
+        if(r <= 0.40) return { label: '9', points: 9 };
+        if(r <= 0.60) return { label: '8', points: 8 };
+        if(r <= 0.80) return { label: '7', points: 7 };
+        if(r <= 1.00) return { label: '6', points: 6 };
+        return { label: 'M', points: 0 };
+      }
+      if(distance === 50 && type === 'C'){
+        // 10-5 Compound (6 esit halka), ic 10 = X
+        if(r <= 1/12) return { label: 'X', points: 10 };
+        if(r <= 1/6) return { label: '10', points: 10 };
+        if(r <= 2/6) return { label: '9', points: 9 };
+        if(r <= 3/6) return { label: '8', points: 8 };
+        if(r <= 4/6) return { label: '7', points: 7 };
+        if(r <= 5/6) return { label: '6', points: 6 };
+        if(r <= 1.0) return { label: '5', points: 5 };
+        return { label: 'M', points: 0 };
+      }
+      // 70m Recurve (10-1, 10 esit halka)
+      if(r <= 0.05) return { label: 'X', points: 10 };
+      if(r <= 0.10) return { label: '10', points: 10 };
+      if(r <= 0.20) return { label: '9', points: 9 };
+      if(r <= 0.30) return { label: '8', points: 8 };
+      if(r <= 0.40) return { label: '7', points: 7 };
+      if(r <= 0.50) return { label: '6', points: 6 };
+      if(r <= 0.60) return { label: '5', points: 5 };
+      if(r <= 0.70) return { label: '4', points: 4 };
+      if(r <= 0.80) return { label: '3', points: 3 };
+      if(r <= 0.90) return { label: '2', points: 2 };
+      if(r <= 1.00) return { label: '1', points: 1 };
+      return { label: 'M', points: 0 };
+    }
+
+    function drawTargetFace(canvas, type, distance, arrows, options = {}){
+      if(!canvas) return;
+      const cssSize = options.size || 300;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.style.width = cssSize + 'px';
+      canvas.style.height = cssSize + 'px';
+      canvas.width = Math.round(cssSize * dpr);
+      canvas.height = Math.round(cssSize * dpr);
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const cx = cssSize / 2;
+      const cy = cssSize / 2;
+      const outerR = (cssSize / 2) * TARGET_OUTER_RATIO;
+
+      // Arka plan (M - kacirma alani)
+      ctx.fillStyle = '#e5e9ef';
+      ctx.fillRect(0, 0, cssSize, cssSize);
+
+      // Dis M etiketi (buyuk hedeflerde)
+      if(!options.mini){
+        ctx.fillStyle = '#7a828e';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('M (0)', 8, 16);
+      }
+
+      // Halkalari dis halkadan merkeze dogru ciz
+      let rings = [];
+      if(distance === 18 && type === 'R'){
+        rings = [
+          { r: 1.00, fill: '#00a8e8', stroke: '#111' }, // 6
+          { r: 0.80, fill: '#e31c25', stroke: '#111' }, // 7
+          { r: 0.60, fill: '#e31c25', stroke: '#111' }, // 8
+          { r: 0.40, fill: '#ffe600', stroke: '#111' }, // 9
+          { r: 0.20, fill: '#ffe600', stroke: '#111' }, // 10
+          { r: 0.10, fill: '#ffe600', stroke: '#111' }  // X
+        ];
+      } else if(distance === 18 && type === 'C'){
+        rings = [
+          { r: 1.00, fill: '#00a8e8', stroke: '#111' }, // 6
+          { r: 0.80, fill: '#e31c25', stroke: '#111' }, // 7
+          { r: 0.60, fill: '#e31c25', stroke: '#111' }, // 8
+          { r: 0.40, fill: '#ffe600', stroke: '#111' }, // 9
+          { r: 0.10, fill: '#ffe600', stroke: '#111' }  // Kucuk 10 (sarida tek halka)
+        ];
+      } else if(distance === 50 && type === 'C'){
+        rings = [
+          { r: 1.00, fill: '#00a8e8', stroke: '#111' }, // 5
+          { r: 5/6,  fill: '#00a8e8', stroke: '#111' }, // 6
+          { r: 4/6,  fill: '#e31c25', stroke: '#111' }, // 7
+          { r: 3/6,  fill: '#e31c25', stroke: '#111' }, // 8
+          { r: 2/6,  fill: '#ffe600', stroke: '#111' }, // 9
+          { r: 1/6,  fill: '#ffe600', stroke: '#111' }, // 10
+          { r: 1/12, fill: '#ffe600', stroke: '#111' }  // X
+        ];
+      } else {
+        // 70m Recurve (10-1)
+        rings = [
+          { r: 1.00, fill: '#ffffff', stroke: '#111' }, // 1
+          { r: 0.90, fill: '#ffffff', stroke: '#111' }, // 2
+          { r: 0.80, fill: '#1c1c1c', stroke: '#111' }, // 3
+          { r: 0.70, fill: '#1c1c1c', stroke: '#666' }, // 4 (siyah icinde ince cizgi)
+          { r: 0.60, fill: '#00a8e8', stroke: '#111' }, // 5
+          { r: 0.50, fill: '#00a8e8', stroke: '#111' }, // 6
+          { r: 0.40, fill: '#e31c25', stroke: '#111' }, // 7
+          { r: 0.30, fill: '#e31c25', stroke: '#111' }, // 8
+          { r: 0.20, fill: '#ffe600', stroke: '#111' }, // 9
+          { r: 0.10, fill: '#ffe600', stroke: '#111' }, // 10
+          { r: 0.05, fill: '#ffe600', stroke: '#111' }  // X
+        ];
+      }
+
+      rings.forEach(ring => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR * ring.r, 0, Math.PI * 2);
+        ctx.fillStyle = ring.fill;
+        ctx.fill();
+        ctx.lineWidth = options.mini ? 0.6 : 1.1;
+        ctx.strokeStyle = ring.stroke;
+        ctx.stroke();
+      });
+
+      // Merkez arti (+) isareti
+      const crossLen = options.mini ? 2 : 4;
+      ctx.beginPath();
+      ctx.moveTo(cx - crossLen, cy); ctx.lineTo(cx + crossLen, cy);
+      ctx.moveTo(cx, cy - crossLen); ctx.lineTo(cx, cy + crossLen);
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = options.mini ? 0.7 : 1.2;
+      ctx.stroke();
+
+      // Ok noktalari
+      const dotR = options.mini ? 3 : 8.5;
+      (arrows || []).forEach((ar, idx) => {
+        if(!ar) return;
+        const px = cx + ar.x * outerR;
+        const py = cy + ar.y * outerR;
+        ctx.beginPath();
+        ctx.arc(px, py, dotR, 0, Math.PI * 2);
+        ctx.fillStyle = '#10b981';
+        ctx.fill();
+        ctx.lineWidth = options.mini ? 1 : 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        if(!options.mini && !options.hideNumbers){
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(idx + 1), px, py + 0.5);
+        }
+      });
+
+      // Aktif dokunma imleci (⊕)
+      if(options.cursor && options.cursor.active){
+        const ux = cx + options.cursor.nx * outerR;
+        const uy = cy + options.cursor.ny * outerR;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(ux, uy, 13, 0, Math.PI * 2);
+        ctx.strokeStyle = '#111';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(ux, uy, 13, 0, Math.PI * 2);
+        ctx.strokeStyle = '#00ffcc';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(ux - 18, uy); ctx.lineTo(ux + 18, uy);
+        ctx.moveTo(ux, uy - 18); ctx.lineTo(ux, uy + 18);
+        ctx.strokeStyle = '#111';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(ux - 18, uy); ctx.lineTo(ux + 18, uy);
+        ctx.moveTo(ux, uy - 18); ctx.lineTo(ux, uy + 18);
+        ctx.strokeStyle = '#00ffcc';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    /* -------------------- TARGET CANLI PUAN TUTMA -------------------- */
+    function renderTargetPuanTut(){
+      const ov = document.getElementById('puanTutOverlay');
+      const tot = calcSessionTotals(ptSession);
+      const maxP = ptSession.distance === 18 ? 300 : 360;
+      const typeLabel = ptSession.type === 'R' ? 'Recurve' : 'Compound';
+      const sIdx = ptSession.activeSeries;
+      const curArrows = ptSession.series[sIdx];
+      const sSum = tot.seriesTotals[sIdx].sum;
+
+      let pillsHtml = '';
+      for(let i = 0; i < ptSession.arrowsPerSeries; i++){
+        const ar = curArrows[i];
+        const cls = ar ? getArrowValueClass(ar.label) : '';
+        pillsHtml += `<div class="arrow-pill ${cls}">${i+1}. Ok<b>${ar ? ar.label : '-'}</b></div>`;
+      }
+
+      const isSeriesFull = curArrows.length >= ptSession.arrowsPerSeries;
+      const hasPrev = sIdx > 0;
+      const hasNext = sIdx < ptSession.seriesCount - 1;
+
+      const finishBtnHtml = tot.allComplete
+        ? `<button type="button" class="btn" style="background:var(--success-color); color:#fff; margin-top:8px;" onclick="finishAndSavePuanTut()">✅ Puanı Bitir ve Kaydet (${tot.totalScore})</button>`
+        : '';
+
+      ov.innerHTML = `
+        <div class="pt-topbar">
+          <div class="pt-topbar-info">
+            <b>Target Puan Tutma</b>
+            <span>${typeLabel} • ${ptSession.distance}m • ${formatDisplayDate(ptSession.date)}</span>
+          </div>
+          <button type="button" class="pt-exit-btn" onclick="exitPuanTutScreen()">✕ Çıkış</button>
+        </div>
+
+        <div id="targetLiveBadge" class="target-live-badge">Hedefe dokunup sürükleyin</div>
+
+        <div id="targetTouchStage" class="target-touch-stage">
+          <canvas id="liveTargetCanvas" class="target-canvas"></canvas>
+          <div class="target-hint-sub">Parmağınızı hedefe basıp kaydırın; 3 cm üstteki ⊕ imleci noktayı gösterir. Mevcut oka dokunarak silebilirsiniz.</div>
+        </div>
+
+        <div class="target-arrows-strip">${pillsHtml}</div>
+
+        <div class="pt-summary-bar">
+          <div>Bu Seri<b>${sSum} Puan</b></div>
+          <div>Toplam Puan<b>${tot.totalScore} / ${maxP}</b></div>
+          <div>Tamamlanan<b>${tot.completeSeries} / ${ptSession.seriesCount} Seri</b></div>
+        </div>
+
+        <div class="series-nav-bar">
+          <button type="button" class="action-btn btn-available" style="padding:10px 6px; font-size:13px;" ${!hasPrev?'disabled':''} onclick="changeTargetSeries(-1)">◀ Önceki</button>
+          <div class="series-nav-label">${sIdx + 1}. Seri / ${ptSession.seriesCount}</div>
+          <button type="button" class="action-btn ${isSeriesFull && hasNext ? 'btn-available' : 'btn-full'}" style="padding:10px 6px; font-size:13px; ${hasNext?'background:var(--primary-color); color:var(--btn-text); cursor:pointer;':''}" ${!hasNext?'disabled':''} onclick="changeTargetSeries(1)">Sonraki Seri ▶</button>
+        </div>
+
+        <button type="button" class="action-btn btn-current" style="padding:10px; font-size:13px;" ${curArrows.length===0?'disabled':''} onclick="undoLastTargetArrow()">↩ Son Oku Geri Al</button>
+        ${finishBtnHtml}
+      `;
+
+      const canvas = document.getElementById('liveTargetCanvas');
+      const stage = document.getElementById('targetTouchStage');
+      const canvasSize = Math.min(310, Math.max(250, window.innerWidth - 56));
+      drawTargetFace(canvas, ptSession.type, ptSession.distance, curArrows, { size: canvasSize, cursor: ptCursor });
+
+      bindLiveTargetTouch(stage, canvas, canvasSize);
+    }
+
+    function updateLiveBadge(cursor){
+      const badge = document.getElementById('targetLiveBadge');
+      if(!badge) return;
+      if(!cursor || !cursor.active){
+        badge.className = 'target-live-badge';
+        badge.innerText = 'Hedefe dokunup sürükleyin';
+        return;
+      }
+      badge.className = `target-live-badge ${getArrowValueClass(cursor.label)}`;
+      badge.innerText = `İmleç: ${cursor.label} (${cursor.points} Puan)`;
+    }
+
+    function bindLiveTargetTouch(stage, canvas, canvasSize){
+      let isDragging = false;
+      let startClientX = 0, startClientY = 0;
+      let movedDist = 0;
+
+      function computeCursorFromTouch(clientX, clientY){
+        const rect = canvas.getBoundingClientRect();
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        const outerR = (rect.width / 2) * TARGET_OUTER_RATIO;
+
+        let px = clientX - rect.left;
+        let py = (clientY - rect.top) - TARGET_TOUCH_OFFSET_PX;
+
+        // Canvas sinirlarina kelepcele
+        px = Math.max(4, Math.min(rect.width - 4, px));
+        py = Math.max(4, Math.min(rect.height - 4, py));
+
+        const nx = (px - cx) / outerR;
+        const ny = (py - cy) / outerR;
+        const hit = evaluateTargetHit(ptSession.type, ptSession.distance, nx, ny);
+        return { nx, ny, label: hit.label, points: hit.points, active: true };
+      }
+
+      stage.addEventListener('touchstart', (e) => {
+        if(!e.touches || e.touches.length === 0) return;
+        e.preventDefault();
+        const t = e.touches[0];
+        startClientX = t.clientX;
+        startClientY = t.clientY;
+        movedDist = 0;
+        isDragging = true;
+
+        const curArrows = ptSession.series[ptSession.activeSeries];
+        if(curArrows.length < ptSession.arrowsPerSeries){
+          ptCursor = computeCursorFromTouch(t.clientX, t.clientY);
+          updateLiveBadge(ptCursor);
+          drawTargetFace(canvas, ptSession.type, ptSession.distance, curArrows, { size: canvasSize, cursor: ptCursor });
+        }
+      }, { passive: false });
+
+      stage.addEventListener('touchmove', (e) => {
+        if(!isDragging || !e.touches || e.touches.length === 0) return;
+        e.preventDefault();
+        const t = e.touches[0];
+        movedDist = Math.max(movedDist, Math.hypot(t.clientX - startClientX, t.clientY - startClientY));
+
+        const curArrows = ptSession.series[ptSession.activeSeries];
+        if(curArrows.length < ptSession.arrowsPerSeries){
+          ptCursor = computeCursorFromTouch(t.clientX, t.clientY);
+          updateLiveBadge(ptCursor);
+          drawTargetFace(canvas, ptSession.type, ptSession.distance, curArrows, { size: canvasSize, cursor: ptCursor });
+        }
+      }, { passive: false });
+
+      stage.addEventListener('touchend', (e) => {
+        if(!isDragging) return;
+        e.preventDefault();
+        isDragging = false;
+        const curArrows = ptSession.series[ptSession.activeSeries];
+
+        // Eger kullanici parmagini kaydirmadan dogrudan mevcut bir ok noktasina dokunduysa o oku sil
+        if(movedDist < 10 && curArrows.length > 0){
+          const rect = canvas.getBoundingClientRect();
+          const cx = rect.width / 2, cy = rect.height / 2, outerR = (rect.width / 2) * TARGET_OUTER_RATIO;
+          const tapX = startClientX - rect.left, tapY = startClientY - rect.top;
+          const hitIdx = curArrows.findIndex(ar => Math.hypot((cx + ar.x * outerR) - tapX, (cy + ar.y * outerR) - tapY) <= 18);
+          if(hitIdx !== -1){
+            curArrows.splice(hitIdx, 1);
+            ptCursor = null;
+            savePtDraft();
+            showToast("Ok kaldırıldı.", "info");
+            renderTargetPuanTut();
+            return;
+          }
+        }
+
+        if(curArrows.length >= ptSession.arrowsPerSeries){
+          ptCursor = null;
+          showToast("Bu serideki tüm oklar yerleştirildi. Silmek için oka veya 'Son Oku Geri Al'a basın.", "info");
+          renderTargetPuanTut();
+          return;
+        }
+
+        if(ptCursor && ptCursor.active){
+          curArrows.push({
+            x: Number(ptCursor.nx.toFixed(4)),
+            y: Number(ptCursor.ny.toFixed(4)),
+            label: ptCursor.label,
+            points: ptCursor.points
+          });
+          ptCursor = null;
+          savePtDraft();
+          renderTargetPuanTut();
+        }
+      }, { passive: false });
+    }
+
+    function changeTargetSeries(delta){
+      const next = ptSession.activeSeries + delta;
+      if(next < 0 || next >= ptSession.seriesCount) return;
+      ptSession.activeSeries = next;
+      ptCursor = null;
+      savePtDraft();
+      renderTargetPuanTut();
+    }
+
+    function undoLastTargetArrow(){
+      const curArrows = ptSession.series[ptSession.activeSeries];
+      if(curArrows.length === 0) return;
+      curArrows.pop();
+      ptCursor = null;
+      savePtDraft();
+      renderTargetPuanTut();
+    }
+
+    async function finishAndSavePuanTut(){
+      const tot = calcSessionTotals(ptSession);
+      if(!tot.allComplete){
+        showToast("Tüm seriler tamamlanmadan kaydedilemez.", "error");
+        return;
+      }
+      const detailsPayload = {
+        mode: ptSession.mode,
+        type: ptSession.type,
+        distance: ptSession.distance,
+        seriesCount: ptSession.seriesCount,
+        arrowsPerSeries: ptSession.arrowsPerSeries,
+        xCount: tot.xCount,
+        series: ptSession.series
+      };
+      const rowPayload = {
+        user_id: currentUser.id,
+        user: currentUser.name,
+        date: ptSession.date,
+        type: ptSession.type,
+        distance: ptSession.distance,
+        score: tot.totalScore,
+        entry_mode: ptSession.mode,
+        score_details: detailsPayload
+      };
+
+      const{error} = await supabaseClient.from('scores').insert([rowPayload]);
+      if(error){
+        showToast("Puan kaydedilemedi! Veritabanı sütunlarını kontrol edin.", "error");
+        return;
+      }
+      clearPtDraft();
+      ptSession = null;
+      document.getElementById('puanTutOverlay').style.display = 'none';
+      showToast("Puan başarıyla kaydedildi!");
+      loadTakimPuanlarim();
+    }
+
+    /* ==================== GÖZ (👁️) READ-ONLY DETAY MODALI ==================== */
+    let activeViewScoreItem = null;
+
+    function openViewScoreModal(scoreId){
+      const item = myScoresCache.find(x => x.id === scoreId);
+      if(!item || !item.score_details) return;
+      activeViewScoreItem = item;
+      const det = item.score_details;
+      const catLabel = item.type === 'R' ? 'Olimpik' : 'Makaralı';
+      const maxP = Number(item.distance) === 18 ? 300 : 360;
+      const xTxt = det.xCount > 0 ? ` • ${det.xCount}X` : '';
+
+      document.getElementById('viewScoreTitle').innerText = `${item.score} / ${maxP} Puan`;
+      document.getElementById('viewScoreSub').innerText = `📅 ${formatDisplayDate(item.date)} • ${catLabel} • ${item.distance}m • ${det.mode === 'grid' ? 'Grid' : 'Target'}${xTxt}`;
+
+      if(det.mode === 'grid'){
+        renderViewGridBody(det);
+      } else {
+        renderViewTargetCardsGrid(det);
+      }
+      openModal('modalViewScore');
+    }
+
+    function renderViewGridBody(det){
+      let arrowHeaders = '';
+      for(let a = 1; a <= det.arrowsPerSeries; a++) arrowHeaders += `<th>Ok ${a}</th>`;
+      let rowsHtml = '', running = 0;
+      det.series.forEach((row, idx) => {
+        const sSum = row.reduce((acc, v) => acc + (ARROW_POINT_MAP[v] || 0), 0);
+        running += sSum;
+        const cells = row.map(v => `<td><span class="att-box ${getArrowValueClass(v)}" style="min-width:28px;">${v || '-'}</span></td>`).join('');
+        rowsHtml += `<tr><td><b>${idx+1}</b></td>${cells}<td><b>${sSum}</b></td><td style="color:var(--primary-color);"><b>${running}</b></td></tr>`;
+      });
+      document.getElementById('viewScoreBody').innerHTML = `
+        <div class="table-responsive" style="margin-top:8px;">
+          <table class="grid-sheet-table">
+            <tr><th>#</th>${arrowHeaders}<th>Seri</th><th>Top.</th></tr>
+            ${rowsHtml}
+          </table>
+        </div>
+      `;
+    }
+
+    function renderViewTargetCardsGrid(det){
+      const allArrows = det.series.flat();
+      const totalPts = allArrows.reduce((a, b) => a + (b ? (b.points || 0) : 0), 0);
+
+      let cardsHtml = `
+        <div class="mini-target-card total-card" onclick="renderViewTargetSingleCard('all')">
+          <div class="mini-card-title">Toplam (${allArrows.length} Ok)</div>
+          <canvas id="miniTargetCanvas_all"></canvas>
+          <div class="mini-card-score">${totalPts} Puan</div>
+        </div>
+      `;
+
+      det.series.forEach((sArrows, idx) => {
+        const sSum = sArrows.reduce((a, b) => a + (b ? (b.points || 0) : 0), 0);
+        cardsHtml += `
+          <div class="mini-target-card" onclick="renderViewTargetSingleCard(${idx})">
+            <div class="mini-card-title">${idx + 1}. Seri</div>
+            <canvas id="miniTargetCanvas_${idx}"></canvas>
+            <div class="mini-card-score">${sSum} Puan</div>
+          </div>
+        `;
+      });
+
+      document.getElementById('viewScoreBody').innerHTML = `
+        <div style="text-align:center; font-size:11px; color:var(--disabled-color); margin-bottom:6px;">Detaylı incelemek için bir karta dokunun</div>
+        <div class="mini-targets-grid">${cardsHtml}</div>
+      `;
+
+      // Mini canvaslari ciz
+      setTimeout(() => {
+        drawTargetFace(document.getElementById('miniTargetCanvas_all'), det.type, det.distance, allArrows, { size: 84, mini: true });
+        det.series.forEach((sArrows, idx) => {
+          drawTargetFace(document.getElementById(`miniTargetCanvas_${idx}`), det.type, det.distance, sArrows, { size: 84, mini: true });
+        });
+      }, 0);
+    }
+
+    function renderViewTargetSingleCard(selection){
+      const det = activeViewScoreItem.score_details;
+      const isAll = selection === 'all';
+      const arrows = isAll ? det.series.flat() : det.series[selection];
+      const sum = arrows.reduce((a, b) => a + (b ? (b.points || 0) : 0), 0);
+      const title = isAll ? `Toplam Atış Dağılımı (${arrows.length} Ok)` : `${selection + 1}. Seri Atışları`;
+
+      let breakdownHtml = '';
+      if(isAll){
+        breakdownHtml = det.series.map((sArr, idx) => {
+          const sSum = sArr.reduce((a, b) => a + (b ? (b.points || 0) : 0), 0);
+          const labels = sArr.map(x => x.label).join(' - ');
+          return `<div style="display:flex; justify-content:space-between; font-size:12px; padding:4px 6px; border-bottom:1px solid var(--disabled-bg);"><span><b>${idx+1}. Seri:</b> ${labels}</span><b>${sSum}</b></div>`;
+        }).join('');
+        breakdownHtml = `<div style="max-height:130px; overflow-y:auto; border:1px solid var(--disabled-color); border-radius:6px; margin-top:8px;">${breakdownHtml}</div>`;
+      } else {
+        const pills = arrows.map((ar, i) => `<div class="arrow-pill ${getArrowValueClass(ar.label)}">${i+1}. Ok<b>${ar.label}</b></div>`).join('');
+        breakdownHtml = `<div class="target-arrows-strip" style="margin-top:8px;">${pills}</div>`;
+      }
+
+      document.getElementById('viewScoreBody').innerHTML = `
+        <button type="button" class="action-btn btn-available" style="padding:8px; font-size:12px; margin-bottom:8px;" onclick="renderViewTargetCardsGrid(activeViewScoreItem.score_details)">← Kartlara Dön</button>
+        <div style="text-align:center; font-weight:bold; font-size:14px; margin-bottom:6px; color:var(--primary-color);">${title} • ${sum} Puan</div>
+        <div style="display:flex; justify-content:center;"><canvas id="zoomedViewTargetCanvas" class="target-canvas"></canvas></div>
+        ${breakdownHtml}
+      `;
+
+      setTimeout(() => {
+        drawTargetFace(document.getElementById('zoomedViewTargetCanvas'), det.type, det.distance, arrows, { size: 250, hideNumbers: isAll });
+      }, 0);
+    }
+
+    /* ==================== KALEM (✏️) DETAYLI PUAN DÜZENLEME MODALI ==================== */
+    let editDetState = null; // { id, date, details, selSeries, selArrow, editTargetSeriesIdx, cursor }
+
+    function openEditDetailedScoreModal(scoreId){
+      const item = myScoresCache.find(x => x.id === scoreId);
+      if(!item || !item.score_details) return;
+      const clonedDetails = JSON.parse(JSON.stringify(item.score_details));
+      editDetState = {
+        id: item.id,
+        date: item.date,
+        details: clonedDetails,
+        selSeries: 0,
+        selArrow: 0,
+        editTargetSeriesIdx: null,
+        cursor: null
+      };
+      const catLabel = item.type === 'R' ? 'Olimpik' : 'Makaralı';
+      document.getElementById('editDetTitle').innerText = 'Detaylı Puanı Düzenle';
+      document.getElementById('editDetSub').innerText = `📅 ${formatDisplayDate(item.date)} • ${catLabel} • ${item.distance}m`;
+
+      if(clonedDetails.mode === 'grid') renderEditDetGrid();
+      else renderEditDetTargetList();
+      openModal('modalEditDetailedScore');
+    }
+
+    function calcDetailsTotals(det){
+      let totalScore = 0, xCount = 0;
+      det.series.forEach(arr => {
+        arr.forEach(item => {
+          if(det.mode === 'grid'){
+            totalScore += (ARROW_POINT_MAP[item] || 0);
+            if(item === 'X') xCount++;
+          } else if(item){
+            totalScore += (item.points || 0);
+            if(item.label === 'X') xCount++;
+          }
+        });
+      });
+      det.xCount = xCount;
+      return { totalScore, xCount };
+    }
+
+    function renderEditDetGrid(){
+      const det = editDetState.details;
+      const tot = calcDetailsTotals(det);
+      const hideX = (det.type === 'C' && det.distance === 18);
+
+      let arrowHeaders = '';
+      for(let a = 1; a <= det.arrowsPerSeries; a++) arrowHeaders += `<th>Ok ${a}</th>`;
+
+      let rowsHtml = '', running = 0;
+      det.series.forEach((row, sIdx) => {
+        const sSum = row.reduce((acc, v) => acc + (ARROW_POINT_MAP[v] || 0), 0);
+        running += sSum;
+        const cells = row.map((v, aIdx) => {
+          const isSel = (sIdx === editDetState.selSeries && aIdx === editDetState.selArrow);
+          return `<td><button type="button" class="grid-cell-btn ${getArrowValueClass(v)} ${isSel?'selected':''}" onclick="selectEditDetGridCell(${sIdx},${aIdx})">${v}</button></td>`;
+        }).join('');
+        rowsHtml += `<tr><td><b>${sIdx+1}</b></td>${cells}<td><b>${sSum}</b></td><td style="color:var(--primary-color);"><b>${running}</b></td></tr>`;
+      });
+
+      const keys = hideX
+        ? ['10','9','8','7','6','5','4','3','2','1','M']
+        : ['X','10','9','8','7','6','5','4','3','2','1','M'];
+      const kpHtml = keys.map(k => `<button type="button" class="kp-btn ${getArrowValueClass(k)}" style="padding:9px 2px; font-size:14px;" onclick="applyEditDetGridKey('${k}')">${k}</button>`).join('');
+
+      document.getElementById('editDetBody').innerHTML = `
+        <div style="text-align:center; font-weight:800; font-size:15px; color:var(--primary-color); margin-bottom:6px;">Yeni Toplam: ${tot.totalScore} Puan ${tot.xCount>0?`(${tot.xCount}X)`:''}</div>
+        <div class="table-responsive" style="max-height:220px; overflow-y:auto; margin-bottom:8px;">
+          <table class="grid-sheet-table">
+            <tr><th>#</th>${arrowHeaders}<th>Seri</th><th>Top.</th></tr>
+            ${rowsHtml}
+          </table>
+        </div>
+        <div class="keypad-grid">${kpHtml}</div>
+      `;
+    }
+
+    function selectEditDetGridCell(sIdx, aIdx){
+      editDetState.selSeries = sIdx;
+      editDetState.selArrow = aIdx;
+      renderEditDetGrid();
+    }
+
+    function applyEditDetGridKey(val){
+      const row = editDetState.details.series[editDetState.selSeries];
+      row[editDetState.selArrow] = val;
+      row.sort((a, b) => (ARROW_ORDER_MAP[b] || 0) - (ARROW_ORDER_MAP[a] || 0));
+      renderEditDetGrid();
+    }
+
+    function renderEditDetTargetList(){
+      editDetState.editTargetSeriesIdx = null;
+      editDetState.cursor = null;
+      const det = editDetState.details;
+      const tot = calcDetailsTotals(det);
+
+      let listHtml = det.series.map((sArr, idx) => {
+        const sSum = sArr.reduce((a, b) => a + (b ? (b.points || 0) : 0), 0);
+        const labels = sArr.map(x => x.label).join(' - ');
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border:1px solid var(--disabled-color); border-radius:8px; background:var(--bg-color); cursor:pointer;" onclick="openEditDetTargetSeries(${idx})">
+            <span style="font-size:13px;"><b>${idx+1}. Seri:</b> ${labels}</span>
+            <span style="font-weight:800; color:var(--primary-color); font-size:14px;">${sSum} Puan ✏️</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('editDetBody').innerHTML = `
+        <div style="text-align:center; font-weight:800; font-size:15px; color:var(--primary-color); margin-bottom:6px;">Toplam: ${tot.totalScore} Puan ${tot.xCount>0?`(${tot.xCount}X)`:''}</div>
+        <div style="font-size:11px; text-align:center; color:var(--disabled-color); margin-bottom:6px;">Ok yerini değiştirmek istediğiniz seriye dokunun</div>
+        <div style="display:flex; flex-direction:column; gap:6px; max-height:48vh; overflow-y:auto;">${listHtml}</div>
+      `;
+    }
+
+    function openEditDetTargetSeries(sIdx){
+      editDetState.editTargetSeriesIdx = sIdx;
+      editDetState.cursor = null;
+      const det = editDetState.details;
+      const sArr = det.series[sIdx];
+      const sSum = sArr.reduce((a, b) => a + (b ? (b.points || 0) : 0), 0);
+
+      let pills = '';
+      for(let i = 0; i < det.arrowsPerSeries; i++){
+        const ar = sArr[i];
+        pills += `<div class="arrow-pill ${ar?getArrowValueClass(ar.label):''}">${i+1}. Ok<b>${ar?ar.label:'-'}</b></div>`;
+      }
+
+      document.getElementById('editDetBody').innerHTML = `
+        <button type="button" class="action-btn btn-available" style="padding:8px; font-size:12px; margin-bottom:6px;" onclick="renderEditDetTargetList()">← Serilere Dön</button>
+        <div style="text-align:center; font-weight:bold; font-size:13px; margin-bottom:4px;">${sIdx+1}. Seri (${sSum} Puan)</div>
+        <div id="editTargetLiveBadge" class="target-live-badge" style="font-size:13px; padding:5px 10px;">Silmek için oka dokunun, eklemek için kaydırın</div>
+        <div id="editTargetStage" class="target-touch-stage" style="padding:8px 6px 20px 6px;">
+          <canvas id="editTargetCanvas" class="target-canvas"></canvas>
+        </div>
+        <div class="target-arrows-strip" style="margin-bottom:0;">${pills}</div>
+      `;
+
+      const canvas = document.getElementById('editTargetCanvas');
+      const stage = document.getElementById('editTargetStage');
+      const cSize = 245;
+      drawTargetFace(canvas, det.type, det.distance, sArr, { size: cSize });
+
+      let isDragging = false, startX = 0, startY = 0, moved = 0;
+      function calcEditCursor(clientX, clientY){
+        const rect = canvas.getBoundingClientRect();
+        const cx = rect.width / 2, cy = rect.height / 2, outerR = (rect.width / 2) * TARGET_OUTER_RATIO;
+        let px = Math.max(4, Math.min(rect.width - 4, clientX - rect.left));
+        let py = Math.max(4, Math.min(rect.height - 4, (clientY - rect.top) - TARGET_TOUCH_OFFSET_PX));
+        const nx = (px - cx) / outerR, ny = (py - cy) / outerR;
+        const hit = evaluateTargetHit(det.type, det.distance, nx, ny);
+        return { nx, ny, label: hit.label, points: hit.points, active: true };
+      }
+
+      stage.addEventListener('touchstart', (e) => {
+        if(!e.touches || !e.touches.length) return;
+        e.preventDefault();
+        const t = e.touches[0];
+        startX = t.clientX; startY = t.clientY; moved = 0; isDragging = true;
+        if(sArr.length < det.arrowsPerSeries){
+          editDetState.cursor = calcEditCursor(t.clientX, t.clientY);
+          const b = document.getElementById('editTargetLiveBadge');
+          if(b) b.innerText = `İmleç: ${editDetState.cursor.label} (${editDetState.cursor.points} Puan)`;
+          drawTargetFace(canvas, det.type, det.distance, sArr, { size: cSize, cursor: editDetState.cursor });
+        }
+      }, { passive: false });
+
+      stage.addEventListener('touchmove', (e) => {
+        if(!isDragging || !e.touches || !e.touches.length) return;
+        e.preventDefault();
+        const t = e.touches[0];
+        moved = Math.max(moved, Math.hypot(t.clientX - startX, t.clientY - startY));
+        if(sArr.length < det.arrowsPerSeries){
+          editDetState.cursor = calcEditCursor(t.clientX, t.clientY);
+          const b = document.getElementById('editTargetLiveBadge');
+          if(b) b.innerText = `İmleç: ${editDetState.cursor.label} (${editDetState.cursor.points} Puan)`;
+          drawTargetFace(canvas, det.type, det.distance, sArr, { size: cSize, cursor: editDetState.cursor });
+        }
+      }, { passive: false });
+
+      stage.addEventListener('touchend', (e) => {
+        if(!isDragging) return;
+        e.preventDefault();
+        isDragging = false;
+        if(moved < 10 && sArr.length > 0){
+          const rect = canvas.getBoundingClientRect();
+          const cx = rect.width / 2, cy = rect.height / 2, outerR = (rect.width / 2) * TARGET_OUTER_RATIO;
+          const tapX = startX - rect.left, tapY = startY - rect.top;
+          const hitIdx = sArr.findIndex(ar => Math.hypot((cx + ar.x * outerR) - tapX, (cy + ar.y * outerR) - tapY) <= 18);
+          if(hitIdx !== -1){
+            sArr.splice(hitIdx, 1);
+            showToast("Ok kaldırıldı, yeni yerini işaretlemek için hedefe dokunun.", "info");
+            openEditDetTargetSeries(sIdx);
+            return;
+          }
+        }
+        if(sArr.length >= det.arrowsPerSeries){
+          editDetState.cursor = null;
+          showToast("Önce silmek istediğiniz oka dokunun.", "info");
+          openEditDetTargetSeries(sIdx);
+          return;
+        }
+        if(editDetState.cursor && editDetState.cursor.active){
+          sArr.push({
+            x: Number(editDetState.cursor.nx.toFixed(4)),
+            y: Number(editDetState.cursor.ny.toFixed(4)),
+            label: editDetState.cursor.label,
+            points: editDetState.cursor.points
+          });
+          openEditDetTargetSeries(sIdx);
+        }
+      }, { passive: false });
+    }
+
+    async function saveEditedDetailedScore(){
+      const det = editDetState.details;
+      // Target modunda eksik ok birakilmadigindan emin ol
+      for(let i = 0; i < det.series.length; i++){
+        if(det.series[i].length !== det.arrowsPerSeries){
+          showToast(`${i+1}. seride eksik ok var!`, "error");
+          return;
+        }
+      }
+      const tot = calcDetailsTotals(det);
+      const{error} = await supabaseClient.from('scores').update({
+        score: tot.totalScore,
+        score_details: det
+      }).eq('id', editDetState.id);
+
+      if(error){
+        showToast("Güncelleme hatası!", "error");
+        return;
+      }
+      closeModal('modalEditDetailedScore');
+      showToast("Puan güncellendi!");
+      loadTakimPuanlarim();
+    }
+
+    async function deleteEditedDetailedScore(){
+      if(!confirm("Bu puan kaydını silmek istediğinize emin misiniz?")) return;
+      const{error} = await supabaseClient.from('scores').delete().eq('id', editDetState.id);
+      if(error){
+        showToast("Silme hatası!", "error");
+        return;
+      }
+      closeModal('modalEditDetailedScore');
+      showToast("Puan silindi.", "info");
+      loadTakimPuanlarim();
+    }
   </script>
 </body>
 </html>
