@@ -922,9 +922,6 @@
     function selectPtSetupType(t){
       ptSetupState.type = t;
       const longDist = t === 'R' ? 70 : 50;
-      const longBtn = document.getElementById('ptSetupBtnLong');
-      longBtn.innerText = `${longDist}m`;
-      longBtn.setAttribute('onclick', `selectPtSetupDist(${longDist})`);
       if(ptSetupState.distance !== 18) ptSetupState.distance = longDist;
       syncPtSetupUI();
     }
@@ -940,12 +937,18 @@
     }
 
     function syncPtSetupUI(){
+      const longDist = ptSetupState.type === 'R' ? 70 : 50;
+      const longBtn = document.getElementById('ptSetupBtnLong');
+      longBtn.innerText = `${longDist}m`;
+      longBtn.setAttribute('onclick', `selectPtSetupDist(${longDist})`);
+    
       document.getElementById('ptSetupBtnR').classList.toggle('active', ptSetupState.type === 'R');
       document.getElementById('ptSetupBtnC').classList.toggle('active', ptSetupState.type === 'C');
       document.getElementById('ptSetupBtn18').classList.toggle('active', ptSetupState.distance === 18);
-      document.getElementById('ptSetupBtnLong').classList.toggle('active', ptSetupState.distance !== 18);
+      longBtn.classList.toggle('active', ptSetupState.distance !== 18);
       document.getElementById('ptSetupBtnGrid').classList.toggle('active', ptSetupState.mode === 'grid');
       document.getElementById('ptSetupBtnTarget').classList.toggle('active', ptSetupState.mode === 'target');
+    
       const sCount = ptSetupState.distance === 18 ? 10 : 6;
       const aCount = ptSetupState.distance === 18 ? 3 : 6;
       const maxP = ptSetupState.distance === 18 ? 300 : 360;
