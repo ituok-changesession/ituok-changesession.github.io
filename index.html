@@ -228,6 +228,112 @@
     .dot-hw { background-image: url('./kabak.png'); background-color: #ff6600; }
     .dot-md { background-image: url('./kalkan.png'); background-color: #8b0000; }
 
+    /* ==================== YILBAŞI ÖZEL EFEKTLERİ (15 ARALIK - 10 OCAK) ==================== */
+    #nySnowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 95;
+      display: none;
+    }
+
+    .ny-led-garland {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+      overflow: visible;
+    }
+    .ny-led-bulb {
+      position: absolute;
+      width: 9px;
+      height: 12px;
+      border-radius: 50% 50% 55% 55%;
+      transform: translate(-50%, -50%);
+      border: 1px solid rgba(0, 0, 0, 0.35);
+    }
+    .ny-led-bulb::before {
+      content: '';
+      position: absolute;
+      top: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 3px;
+      background: #1b4332;
+      border-radius: 1px;
+    }
+    .ny-led-red { background: #ff2e2e; color: #ff2e2e; }
+    .ny-led-green { background: #00e676; color: #00e676; }
+    .ny-led-yellow { background: #ffea00; color: #ffea00; }
+    .ny-led-blue { background: #00b0ff; color: #00b0ff; }
+
+    .ny-led-phase-a { animation: nyBulbChaseA 1.6s infinite ease-in-out; }
+    .ny-led-phase-b { animation: nyBulbChaseB 1.6s infinite ease-in-out; }
+
+    @keyframes nyBulbChaseA {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px 2px currentColor; filter: brightness(1.2); }
+      50% { opacity: 0.38; box-shadow: 0 0 1px 0 currentColor; filter: brightness(0.75); }
+    }
+    @keyframes nyBulbChaseB {
+      0%, 100% { opacity: 0.38; box-shadow: 0 0 1px 0 currentColor; filter: brightness(0.75); }
+      50% { opacity: 1; box-shadow: 0 0 8px 2px currentColor; filter: brightness(1.2); }
+    }
+
+    .ny-holly-badge {
+      position: absolute;
+      top: -11px;
+      font-size: 18px;
+      line-height: 1;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.35));
+      z-index: 26;
+    }
+
+    .ny-corner-actor {
+      position: fixed;
+      bottom: 54px;
+      z-index: 96;
+      display: none;
+      align-items: flex-end;
+      pointer-events: auto;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.32));
+      transition: transform 0.15s ease;
+    }
+    .ny-corner-actor:active { transform: scale(0.94); }
+    #nyActorLeft { left: 4px; }
+    #nyActorRight { right: 4px; }
+
+    .ny-actor-svg { width: 108px; height: 92px; display: block; overflow: visible; }
+
+    @keyframes nyThrowWindupLeft {
+      0% { transform: rotate(0deg); }
+      35% { transform: rotate(-14deg) translateX(-3px); }
+      70% { transform: rotate(12deg) translateX(4px); }
+      100% { transform: rotate(0deg); }
+    }
+    @keyframes nyThrowWindupRight {
+      0% { transform: rotate(0deg); }
+      35% { transform: rotate(14deg) translateX(3px); }
+      70% { transform: rotate(-12deg) translateX(-4px); }
+      100% { transform: rotate(0deg); }
+    }
+    @keyframes nySnowmanRecoil {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-11deg) scale(0.94, 1.04); }
+      55% { transform: rotate(7deg) scale(1.03, 0.97); }
+      80% { transform: rotate(-3deg); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .ny-throw-left { animation: nyThrowWindupLeft 0.45s ease-out; }
+    .ny-throw-right { animation: nyThrowWindupRight 0.45s ease-out; }
+    .ny-hit-wobble { animation: nySnowmanRecoil 0.5s ease-out; }
+
     @media (max-width: 768px) {
       .concept-theme { display: none !important; }
       .decor-left, .decor-right { display: none !important; }
@@ -241,6 +347,8 @@
       .att-box { min-width: 20px; height: 18px; font-size: 10px; padding: 0 2px; }
       .bow-input { width: 45px; font-size: 11px; }
       .top-alerts-container { flex-direction: column; gap: 10px; }
+      .ny-actor-svg { width: 82px; height: 70px; }
+      .ny-led-bulb { width: 7px; height: 10px; }
     }
   </style>
 </head>
@@ -250,6 +358,86 @@
   <div class="decor-right"></div>
   <div id="toast-container"></div>
   <div id="top-alerts-container" class="top-alerts-container"></div>
+
+  <!-- YILBAŞI KAR VE SÜS KATMANLARI -->
+  <canvas id="nySnowCanvas"></canvas>
+
+  <div id="nyActorLeft" class="ny-corner-actor" title="Kartopu fırlatmak için dokun!" onclick="triggerSnowballThrow('left')">
+    <svg id="nySvgLeft" class="ny-actor-svg" viewBox="0 0 130 110">
+      <!-- Mini Yılbaşı Ağacı -->
+      <polygon points="24,18 6,48 42,48" fill="#1b5e20" stroke="#0d3b12" stroke-width="1.5"/>
+      <polygon points="24,36 3,70 45,70" fill="#2e7d32" stroke="#0d3b12" stroke-width="1.5"/>
+      <polygon points="24,56 0,92 48,92" fill="#388e3c" stroke="#0d3b12" stroke-width="1.5"/>
+      <rect x="19" y="92" width="10" height="12" fill="#5d4037"/>
+      <polygon points="24,8 26.5,14 33,14 28,18 30,24 24,20 18,24 20,18 15,14 21.5,14" fill="#ffd600"/>
+      <circle cx="17" cy="43" r="2.6" fill="#ff1744"/>
+      <circle cx="31" cy="58" r="2.6" fill="#00b0ff"/>
+      <circle cx="15" cy="76" r="2.6" fill="#ffea00"/>
+      <circle cx="33" cy="82" r="2.6" fill="#ff1744"/>
+
+      <!-- Sol Kardan Adam (Sağa Bakan) -->
+      <g id="nySnowmanLeftGroup">
+        <circle cx="82" cy="84" r="21" fill="#ffffff" stroke="#90caf9" stroke-width="2"/>
+        <circle cx="82" cy="55" r="15.5" fill="#ffffff" stroke="#90caf9" stroke-width="2"/>
+        <circle cx="82" cy="32" r="11.5" fill="#ffffff" stroke="#90caf9" stroke-width="2"/>
+        <!-- Düğmeler -->
+        <circle cx="86" cy="51" r="1.8" fill="#222"/>
+        <circle cx="87" cy="58" r="1.8" fill="#222"/>
+        <circle cx="86" cy="78" r="2" fill="#222"/>
+        <!-- Göz ve Havuç Burun -->
+        <circle cx="86" cy="29" r="1.7" fill="#111"/>
+        <polygon points="92,32 104,34 92,36" fill="#ff6d00"/>
+        <!-- Kırmızı Atkı -->
+        <rect x="70" y="41" width="24" height="5" rx="2.5" fill="#e53935"/>
+        <path d="M75,45 L71,59 L77,59 L80,45 Z" fill="#c62828"/>
+        <!-- Noel Baba Beresi -->
+        <path d="M71,24 Q82,10 93,24 Z" fill="#e53935"/>
+        <rect x="70" y="22" width="24" height="4.5" rx="2" fill="#ffffff"/>
+        <circle cx="71" cy="18" r="3.5" fill="#ffffff"/>
+        <!-- Dal Kollar -->
+        <line x1="94" y1="53" x2="112" y2="43" stroke="#5d4037" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="114" cy="42" r="4.5" fill="#ffffff" stroke="#90caf9" stroke-width="1.2"/>
+      </g>
+    </svg>
+  </div>
+
+  <div id="nyActorRight" class="ny-corner-actor" title="Kartopu fırlatmak için dokun!" onclick="triggerSnowballThrow('right')">
+    <svg id="nySvgRight" class="ny-actor-svg" viewBox="0 0 130 110">
+      <!-- Sağ Kardan Adam (Sola Bakan) -->
+      <g id="nySnowmanRightGroup">
+        <circle cx="48" cy="84" r="21" fill="#ffffff" stroke="#90caf9" stroke-width="2"/>
+        <circle cx="48" cy="55" r="15.5" fill="#ffffff" stroke="#90caf9" stroke-width="2"/>
+        <circle cx="48" cy="32" r="11.5" fill="#ffffff" stroke="#90caf9" stroke-width="2"/>
+        <!-- Düğmeler -->
+        <circle cx="44" cy="51" r="1.8" fill="#222"/>
+        <circle cx="43" cy="58" r="1.8" fill="#222"/>
+        <circle cx="44" cy="78" r="2" fill="#222"/>
+        <!-- Göz ve Havuç Burun -->
+        <circle cx="44" cy="29" r="1.7" fill="#111"/>
+        <polygon points="38,32 26,34 38,36" fill="#ff6d00"/>
+        <!-- Yeşil Atkı -->
+        <rect x="36" y="41" width="24" height="5" rx="2.5" fill="#2e7d32"/>
+        <path d="M51,45 L55,59 L49,59 L46,45 Z" fill="#1b5e20"/>
+        <!-- Silindir Şapka + Kokina -->
+        <rect x="35" y="20" width="26" height="3.5" rx="1.5" fill="#212121"/>
+        <rect x="39" y="8" width="18" height="13" rx="2" fill="#212121"/>
+        <rect x="39" y="17" width="18" height="3" fill="#e53935"/>
+        <circle cx="55" cy="18" r="2.3" fill="#ff1744"/>
+        <!-- Dal Kollar -->
+        <line x1="36" y1="53" x2="18" y2="43" stroke="#5d4037" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="16" cy="42" r="4.5" fill="#ffffff" stroke="#90caf9" stroke-width="1.2"/>
+      </g>
+
+      <!-- Hediye Paketleri -->
+      <rect x="82" y="80" width="22" height="24" rx="2" fill="#e53935" stroke="#b71c1c" stroke-width="1.2"/>
+      <rect x="91" y="80" width="4" height="24" fill="#ffd600"/>
+      <rect x="82" y="90" width="22" height="4" fill="#ffd600"/>
+
+      <rect x="106" y="86" width="18" height="18" rx="2" fill="#1e88e5" stroke="#0d47a1" stroke-width="1.2"/>
+      <rect x="113" y="86" width="4" height="18" fill="#ffffff"/>
+      <rect x="106" y="93" width="18" height="4" fill="#ffffff"/>
+    </svg>
+  </div>
 
   <main>
     <div id="loginPanel" class="panel">
@@ -537,6 +725,7 @@
         document.getElementById('userPanel').style.display='block';
         initUserPanel();
       }
+      if(typeof refreshNewYearPanelDecor==='function')refreshNewYearPanelDecor();
     }
 
     async function initUserPanel(){
@@ -941,14 +1130,14 @@
       const longBtn = document.getElementById('ptSetupBtnLong');
       longBtn.innerText = `${longDist}m`;
       longBtn.setAttribute('onclick', `selectPtSetupDist(${longDist})`);
-    
+
       document.getElementById('ptSetupBtnR').classList.toggle('active', ptSetupState.type === 'R');
       document.getElementById('ptSetupBtnC').classList.toggle('active', ptSetupState.type === 'C');
       document.getElementById('ptSetupBtn18').classList.toggle('active', ptSetupState.distance === 18);
       longBtn.classList.toggle('active', ptSetupState.distance !== 18);
       document.getElementById('ptSetupBtnGrid').classList.toggle('active', ptSetupState.mode === 'grid');
       document.getElementById('ptSetupBtnTarget').classList.toggle('active', ptSetupState.mode === 'target');
-    
+
       const sCount = ptSetupState.distance === 18 ? 10 : 6;
       const aCount = ptSetupState.distance === 18 ? 3 : 6;
       const maxP = ptSetupState.distance === 18 ? 300 : 360;
@@ -995,6 +1184,7 @@
     function openPuanTutScreen(){
       const ov = document.getElementById('puanTutOverlay');
       ov.style.display = 'flex';
+      if(typeof setNewYearVisible === 'function') setNewYearVisible(false);
       if(ptSession.mode === 'grid') renderGridPuanTut();
       else renderTargetPuanTut();
     }
@@ -1002,6 +1192,7 @@
     function exitPuanTutScreen(){
       savePtDraft();
       document.getElementById('puanTutOverlay').style.display = 'none';
+      if(typeof setNewYearVisible === 'function') setNewYearVisible(true);
       showToast("Oturum taslak olarak kaydedildi.", "info");
     }
 
@@ -1468,7 +1659,7 @@
       }
 
       stage.addEventListener('touchstart', (e) => {
-        if(!e.touches || e.touches.length === 0) return;
+        if(!e.touches || !e.touches.length) return;
         e.preventDefault();
         const t = e.touches[0];
         startClientX = t.clientX;
@@ -1485,7 +1676,7 @@
       }, { passive: false });
 
       stage.addEventListener('touchmove', (e) => {
-        if(!isDragging || !e.touches || e.touches.length === 0) return;
+        if(!isDragging || !e.touches || !e.touches.length) return;
         e.preventDefault();
         const t = e.touches[0];
         movedDist = Math.max(movedDist, Math.hypot(t.clientX - startClientX, t.clientY - startClientY));
@@ -1592,6 +1783,7 @@
       clearPtDraft();
       ptSession = null;
       document.getElementById('puanTutOverlay').style.display = 'none';
+      if(typeof setNewYearVisible === 'function') setNewYearVisible(true);
       showToast("Puan başarıyla kaydedildi!");
       loadTakimPuanlarim();
     }
@@ -1952,6 +2144,538 @@
       showToast("Puan silindi.", "info");
       loadTakimPuanlarim();
     }
+
+    /* ==================== YILBAŞI MOTORU (15 ARALIK - 10 OCAK) ==================== */
+    let nyActive = false;
+    let nyPaused = false;
+    let nySnowflakes = [];
+    let nyFallingTreats = [];
+    let nySnowballs = [];
+    let nyBurstParticles = [];
+    let nyBarAccum = [];
+    let nyPanelAccum = [];
+    let nyLastPanelId = '';
+    let nyNextThrowSide = 'left';
+    let nyLastAutoThrow = 0;
+    let nyLastTreatSpawn = 0;
+    const NY_BIN_W = 3;
+
+    function isNewYearSeason(){
+      const now = new Date();
+      const m = now.getMonth() + 1;
+      const d = now.getDate();
+      return (m === 12 && d >= 15) || (m === 1 && d <= 10);
+    }
+
+    function setNewYearVisible(show){
+      if(!nyActive) return;
+      nyPaused = !show;
+      const c = document.getElementById('nySnowCanvas');
+      const l = document.getElementById('nyActorLeft');
+      const r = document.getElementById('nyActorRight');
+      if(c) c.style.display = show ? 'block' : 'none';
+      if(l) l.style.display = show ? 'flex' : 'none';
+      if(r) r.style.display = show ? 'flex' : 'none';
+    }
+
+    function getVisiblePanelEl(){
+      const ids = ['loginPanel', 'userPanel', 'takimPanel', 'adminPanel'];
+      for(const id of ids){
+        const el = document.getElementById(id);
+        if(el && window.getComputedStyle(el).display !== 'none') return el;
+      }
+      return null;
+    }
+
+    function buildPanelLedGarland(panelEl){
+      if(!panelEl) return;
+      const old = panelEl.querySelector('.ny-led-garland');
+      if(old) old.remove();
+
+      const w = panelEl.offsetWidth;
+      const h = panelEl.offsetHeight;
+      if(w < 40 || h < 40) return;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'ny-led-garland';
+
+      // Köşe kokina süsleri
+      wrap.innerHTML = `
+        <span class="ny-holly-badge" style="left:-6px;">🎄</span>
+        <span class="ny-holly-badge" style="right:-6px;">🎄</span>
+      `;
+
+      const colors = ['ny-led-red', 'ny-led-green', 'ny-led-yellow', 'ny-led-blue'];
+      const spacing = window.innerWidth <= 768 ? 26 : 32;
+      const points = [];
+
+      // Üst kenar
+      const topCount = Math.max(4, Math.floor(w / spacing));
+      for(let i = 1; i < topCount; i++){
+        points.push({ x: (w / topCount) * i, y: 0 });
+      }
+      // Sağ kenar
+      const sideCount = Math.max(3, Math.floor(h / spacing));
+      for(let i = 1; i < sideCount; i++){
+        points.push({ x: w, y: (h / sideCount) * i });
+      }
+      // Alt kenar
+      for(let i = topCount - 1; i >= 1; i--){
+        points.push({ x: (w / topCount) * i, y: h });
+      }
+      // Sol kenar
+      for(let i = sideCount - 1; i >= 1; i--){
+        points.push({ x: 0, y: (h / sideCount) * i });
+      }
+
+      points.forEach((pt, idx) => {
+        const bulb = document.createElement('div');
+        const colorCls = colors[idx % colors.length];
+        const phaseCls = (idx % 2 === 0) ? 'ny-led-phase-a' : 'ny-led-phase-b';
+        bulb.className = `ny-led-bulb ${colorCls} ${phaseCls}`;
+        bulb.style.left = `${pt.x}px`;
+        bulb.style.top = `${pt.y}px`;
+        wrap.appendChild(bulb);
+      });
+
+      panelEl.appendChild(wrap);
+    }
+
+    function refreshNewYearPanelDecor(){
+      if(!nyActive) return;
+      const panel = getVisiblePanelEl();
+      if(!panel) return;
+      if(panel.id !== nyLastPanelId){
+        nyLastPanelId = panel.id;
+        nyPanelAccum = [];
+      }
+      buildPanelLedGarland(panel);
+    }
+
+    function triggerSnowballThrow(side){
+      if(!nyActive || nyPaused) return;
+      const leftActor = document.getElementById('nyActorLeft');
+      const rightActor = document.getElementById('nyActorRight');
+      if(!leftActor || !rightActor) return;
+
+      const lRect = leftActor.getBoundingClientRect();
+      const rRect = rightActor.getBoundingClientRect();
+
+      let sx, sy, tx, ty;
+      if(side === 'left'){
+        sx = lRect.left + lRect.width * 0.85;
+        sy = lRect.top + lRect.height * 0.38;
+        tx = rRect.left + rRect.width * 0.36;
+        ty = rRect.top + rRect.height * 0.42;
+        leftActor.classList.remove('ny-throw-left');
+        void leftActor.offsetWidth;
+        leftActor.classList.add('ny-throw-left');
+      } else {
+        sx = rRect.left + rRect.width * 0.15;
+        sy = rRect.top + rRect.height * 0.38;
+        tx = lRect.left + lRect.width * 0.64;
+        ty = lRect.top + lRect.height * 0.42;
+        rightActor.classList.remove('ny-throw-right');
+        void rightActor.offsetWidth;
+        rightActor.classList.add('ny-throw-right');
+      }
+
+      const dist = Math.abs(tx - sx);
+      const arcHeight = Math.min(185, Math.max(75, dist * 0.28));
+
+      nySnowballs.push({
+        sx, sy, tx, ty,
+        targetSide: side === 'left' ? 'right' : 'left',
+        progress: 0,
+        speed: 0.024,
+        arcHeight,
+        trail: []
+      });
+    }
+
+    function spawnSnowBurst(x, y, palette){
+      const cols = palette || ['#ffffff', '#e1f5fe', '#b3e5fc'];
+      for(let i = 0; i < 14; i++){
+        const ang = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.4;
+        const spd = 1.4 + Math.random() * 3.2;
+        nyBurstParticles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.2,
+          r: 2 + Math.random() * 2.5,
+          alpha: 1,
+          color: cols[i % cols.length]
+        });
+      }
+    }
+
+    function drawFestiveTreat(ctx, item){
+      ctx.save();
+      ctx.translate(item.x, item.y);
+      ctx.rotate(item.angle);
+      const s = item.scale;
+      ctx.scale(s, s);
+
+      if(item.kind === 'cane'){
+        // Baston Şeker
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 5.5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(0, 11);
+        ctx.lineTo(0, -4);
+        ctx.arc(-5, -4, 5, 0, Math.PI, true);
+        ctx.stroke();
+
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#e53935';
+        ctx.beginPath();
+        ctx.moveTo(0, 11);
+        ctx.lineTo(0, -4);
+        ctx.arc(-5, -4, 5, 0, Math.PI, true);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else if(item.kind === 'ornament'){
+        // Yılbaşı Süsü Topu
+        ctx.fillStyle = '#ffd600';
+        ctx.fillRect(-3, -12, 6, 4);
+        ctx.beginPath();
+        ctx.arc(0, 0, 9, 0, Math.PI * 2);
+        ctx.fillStyle = item.color;
+        ctx.fill();
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+        // Parlama
+        ctx.beginPath();
+        ctx.arc(-3, -3, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.7)';
+        ctx.fill();
+      } else if(item.kind === 'star'){
+        // Altın Yıldız
+        ctx.beginPath();
+        for(let i = 0; i < 10; i++){
+          const rad = i % 2 === 0 ? 10 : 4.5;
+          const a = (Math.PI / 5) * i - Math.PI / 2;
+          if(i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#ffd600';
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = '#ff8f00';
+        ctx.stroke();
+      } else {
+        // Mini Hediye Paketi
+        ctx.fillStyle = '#d32f2f';
+        ctx.fillRect(-8, -8, 16, 16);
+        ctx.fillStyle = '#ffd600';
+        ctx.fillRect(-2, -8, 4, 16);
+        ctx.fillRect(-8, -2, 16, 4);
+      }
+
+      ctx.restore();
+    }
+
+    function diffuseSnowArray(arr, idx, amount, maxH){
+      if(idx < 0 || idx >= arr.length) return;
+      arr[idx] = Math.min(maxH, (arr[idx] || 0) + amount);
+      for(let pass = 0; pass < 2; pass++){
+        for(let i = Math.max(1, idx - 4); i <= Math.min(arr.length - 2, idx + 4); i++){
+          if(arr[i] - arr[i - 1] > 1.8){
+            const d = (arr[i] - arr[i - 1]) * 0.25;
+            arr[i] -= d; arr[i - 1] += d;
+          }
+          if(arr[i] - arr[i + 1] > 1.8){
+            const d = (arr[i] - arr[i + 1]) * 0.25;
+            arr[i] -= d; arr[i + 1] += d;
+          }
+        }
+      }
+    }
+
+    function drawSnowDriftLayer(ctx, startX, baseY, heightsArr, binW){
+      if(!heightsArr || heightsArr.length < 2) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(startX, baseY + 1);
+      for(let i = 0; i < heightsArr.length; i++){
+        const x = startX + i * binW + binW / 2;
+        const y = baseY - (heightsArr[i] || 0);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(startX + heightsArr.length * binW, baseY + 1);
+      ctx.closePath();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(110, 175, 240, 0.75)';
+      ctx.shadowBlur = 4;
+      ctx.shadowOffsetY = 1;
+      ctx.fill();
+
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(155, 205, 250, 0.85)';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function initNewYearEffects(){
+      if(!isNewYearSeason()) return;
+      nyActive = true;
+
+      const canvas = document.getElementById('nySnowCanvas');
+      const leftActor = document.getElementById('nyActorLeft');
+      const rightActor = document.getElementById('nyActorRight');
+      if(!canvas) return;
+
+      canvas.style.display = 'block';
+      if(leftActor) leftActor.style.display = 'flex';
+      if(rightActor) rightActor.style.display = 'flex';
+
+      const ctx = canvas.getContext('2d');
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+
+      function resizeSnowCanvas(){
+        W = window.innerWidth;
+        H = window.innerHeight;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const neededBarBins = Math.ceil(W / NY_BIN_W) + 2;
+        if(nyBarAccum.length !== neededBarBins){
+          const old = nyBarAccum;
+          nyBarAccum = new Array(neededBarBins).fill(0);
+          for(let i = 0; i < Math.min(old.length, neededBarBins); i++) nyBarAccum[i] = old[i];
+        }
+        refreshNewYearPanelDecor();
+      }
+
+      resizeSnowCanvas();
+      window.addEventListener('resize', resizeSnowCanvas);
+
+      // Panel görünürlük değişimlerini izle
+      ['loginPanel', 'userPanel', 'takimPanel', 'adminPanel'].forEach(id => {
+        const el = document.getElementById(id);
+        if(el){
+          new MutationObserver(() => refreshNewYearPanelDecor()).observe(el, { attributes: true, attributeFilter: ['style'] });
+        }
+      });
+
+      // Başlangıç kar taneleri
+      const flakeCount = W <= 768 ? 55 : 90;
+      nySnowflakes = [];
+      for(let i = 0; i < flakeCount; i++){
+        nySnowflakes.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: 1.8 + Math.random() * 2.6,
+          vy: 0.7 + Math.random() * 1.1,
+          swayAmp: 0.3 + Math.random() * 0.6,
+          swayFreq: 0.015 + Math.random() * 0.02,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      // Düşen süslere dokununca patlama
+      window.addEventListener('pointerdown', (e) => {
+        if(!nyActive || nyPaused) return;
+        for(let i = nyFallingTreats.length - 1; i >= 0; i--){
+          const tr = nyFallingTreats[i];
+          if(Math.hypot(tr.x - e.clientX, tr.y - e.clientY) <= 28){
+            spawnSnowBurst(tr.x, tr.y, ['#ffd600', '#ff1744', '#00e676', '#ffffff']);
+            nyFallingTreats.splice(i, 1);
+            break;
+          }
+        }
+      });
+
+      nyLastAutoThrow = performance.now();
+      nyLastTreatSpawn = performance.now();
+
+      function animateNewYear(now){
+        requestAnimationFrame(animateNewYear);
+        if(!nyActive || nyPaused) return;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Yüzey koordinatlarını oku
+        const themeBar = document.querySelector('.theme-bar');
+        const barTop = themeBar ? themeBar.getBoundingClientRect().top : (H - 54);
+
+        const activePanel = getVisiblePanelEl();
+        let panelRect = null;
+        if(activePanel){
+          panelRect = activePanel.getBoundingClientRect();
+          const neededPanelBins = Math.max(10, Math.ceil(panelRect.width / NY_BIN_W));
+          if(nyPanelAccum.length !== neededPanelBins){
+            const oldP = nyPanelAccum;
+            nyPanelAccum = new Array(neededPanelBins).fill(0);
+            for(let i = 0; i < Math.min(oldP.length, neededPanelBins); i++) nyPanelAccum[i] = oldP[i];
+            buildPanelLedGarland(activePanel);
+          }
+        }
+
+        // 1. Biriken kar tepeciklerini çiz
+        if(panelRect && panelRect.top > 4 && panelRect.top < barTop - 10){
+          drawSnowDriftLayer(ctx, panelRect.left, panelRect.top, nyPanelAccum, NY_BIN_W);
+        }
+        drawSnowDriftLayer(ctx, 0, barTop, nyBarAccum, NY_BIN_W);
+
+        // 2. Kar tanelerini güncelle & çiz
+        for(let i = 0; i < nySnowflakes.length; i++){
+          const f = nySnowflakes[i];
+          f.phase += f.swayFreq;
+          f.x += Math.sin(f.phase) * f.swayAmp;
+          f.y += f.vy;
+
+          if(f.x < 0) f.x += W;
+          if(f.x > W) f.x -= W;
+
+          let landed = false;
+
+          // Panel üst yüzeyine çarpma kontrolü
+          if(panelRect && panelRect.top > 12 && f.x >= panelRect.left + 4 && f.x <= panelRect.right - 4){
+            const pBin = Math.floor((f.x - panelRect.left) / NY_BIN_W);
+            const surfaceY = panelRect.top - (nyPanelAccum[pBin] || 0);
+            if(f.y >= surfaceY && f.y <= surfaceY + 8){
+              diffuseSnowArray(nyPanelAccum, pBin, 0.42, 16);
+              landed = true;
+            }
+          }
+
+          // Alt Theme Bar üst yüzeyine çarpma kontrolü
+          if(!landed){
+            const bBin = Math.floor(f.x / NY_BIN_W);
+            const barSurfaceY = barTop - (nyBarAccum[bBin] || 0);
+            if(f.y >= barSurfaceY){
+              diffuseSnowArray(nyBarAccum, bBin, 0.48, 18);
+              landed = true;
+            }
+          }
+
+          if(landed || f.y > H){
+            f.x = Math.random() * W;
+            f.y = -6 - Math.random() * 20;
+          }
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.lineWidth = 0.7;
+          ctx.strokeStyle = 'rgba(130, 185, 240, 0.65)';
+          ctx.stroke();
+        }
+
+        // 3. Arada düşen yılbaşı süsleri (baston şeker, top, yıldız, hediye)
+        if(now - nyLastTreatSpawn > 3400 && nyFallingTreats.length < 4){
+          nyLastTreatSpawn = now;
+          const kinds = ['cane', 'ornament', 'star', 'gift'];
+          const ornColors = ['#e53935', '#00b0ff', '#00c853', '#aa00ff'];
+          nyFallingTreats.push({
+            kind: kinds[Math.floor(Math.random() * kinds.length)],
+            color: ornColors[Math.floor(Math.random() * ornColors.length)],
+            x: 24 + Math.random() * Math.max(40, W - 48),
+            y: -18,
+            vy: 1.15 + Math.random() * 0.55,
+            vx: (Math.random() - 0.5) * 0.4,
+            angle: (Math.random() - 0.5) * 0.6,
+            vAngle: (Math.random() - 0.5) * 0.035,
+            scale: W <= 768 ? 0.85 : 1.0
+          });
+        }
+
+        for(let i = nyFallingTreats.length - 1; i >= 0; i--){
+          const tr = nyFallingTreats[i];
+          tr.x += tr.vx;
+          tr.y += tr.vy;
+          tr.angle += tr.vAngle;
+          drawFestiveTreat(ctx, tr);
+
+          if(tr.y >= barTop - 6){
+            spawnSnowBurst(tr.x, barTop - 4, ['#ffd600', '#ff5252', '#ffffff']);
+            nyFallingTreats.splice(i, 1);
+          }
+        }
+
+        // 4. Kardan adamların otomatik kartopu atışı
+        if(now - nyLastAutoThrow > 4800){
+          nyLastAutoThrow = now;
+          triggerSnowballThrow(nyNextThrowSide);
+          nyNextThrowSide = nyNextThrowSide === 'left' ? 'right' : 'left';
+        }
+
+        // 5. Uçan kartoplarını güncelle & çiz
+        for(let i = nySnowballs.length - 1; i >= 0; i--){
+          const sb = nySnowballs[i];
+          sb.progress += sb.speed;
+          const t = Math.min(1, sb.progress);
+          const cx = sb.sx + (sb.tx - sb.sx) * t;
+          const cy = sb.sy + (sb.ty - sb.sy) * t - Math.sin(Math.PI * t) * sb.arcHeight;
+
+          sb.trail.push({ x: cx, y: cy });
+          if(sb.trail.length > 7) sb.trail.shift();
+
+          // İz
+          for(let k = 0; k < sb.trail.length; k++){
+            const pt = sb.trail[k];
+            const ratio = (k + 1) / sb.trail.length;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 4.5 * ratio, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${0.45 * ratio})`;
+            ctx.fill();
+          }
+
+          // Kartopu
+          ctx.beginPath();
+          ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = '#64b5f6';
+          ctx.stroke();
+
+          if(sb.progress >= 1){
+            spawnSnowBurst(sb.tx, sb.ty);
+            const hitEl = document.getElementById(sb.targetSide === 'left' ? 'nyActorLeft' : 'nyActorRight');
+            if(hitEl){
+              hitEl.classList.remove('ny-hit-wobble');
+              void hitEl.offsetWidth;
+              hitEl.classList.add('ny-hit-wobble');
+            }
+            nySnowballs.splice(i, 1);
+          }
+        }
+
+        // 6. Patlama parçacıkları
+        for(let i = nyBurstParticles.length - 1; i >= 0; i--){
+          const p = nyBurstParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.14;
+          p.alpha -= 0.032;
+          if(p.alpha <= 0){
+            nyBurstParticles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      requestAnimationFrame(animateNewYear);
+    }
+
+    document.addEventListener('DOMContentLoaded', initNewYearEffects);
   </script>
 </body>
 </html>
