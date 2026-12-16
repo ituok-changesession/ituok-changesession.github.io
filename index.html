@@ -445,7 +445,7 @@
       <h1 style="font-size: 24px; margin-bottom: 4px;">İTÜ Okçuluk</h1>
       <div style="text-align: center; font-size: 18px; font-weight: normal; margin-bottom: 18px;">Seans ve Yoklama Sistemi</div>
       <input type="text" id="loginName" placeholder="İsim Soyisim" oninput="toggleAdminMask()" required>
-      <input type="text" id="loginNo" placeholder="Öğrenci No" required>
+      <input type="text" id="loginNo" placeholder="Öğrenci No" oninput="handleLoginNoInput()" autocomplete="off" required>
       <button class="btn" id="loginBtn" onclick="appLogin()">Giriş Yap</button>
     </div>
 
@@ -690,15 +690,46 @@
     function openModal(i){document.getElementById(i).style.display='flex';if(i==='modalYoklamaAl')fillYaSessions()}
     function closeModal(i){document.getElementById(i).style.display='none'}
 
-    function toggleAdminMask(){
+    let realLoginNo = '';
+
+    function isAdminInput(){
       const nameVal = document.getElementById('loginName').value.trim().toLocaleLowerCase('tr-TR');
+      return nameVal === 'admin' || nameVal === 'admın';
+    }
+    
+    function toggleAdminMask(){
       const noInput = document.getElementById('loginNo');
-      noInput.type = (nameVal === 'admin' || nameVal === 'admın') ? 'password' : 'text';
+      if(isAdminInput()){
+        if(noInput.value && !/^\*+$/.test(noInput.value)){
+          realLoginNo = noInput.value;
+        }
+        noInput.value = '*'.repeat(realLoginNo.length);
+      } else {
+        noInput.value = realLoginNo;
+      }
+    }
+
+    function handleLoginNoInput(){
+      const noInput = document.getElementById('loginNo');
+      if(!isAdminInput()){
+        realLoginNo = noInput.value;
+        return;
+      }
+      const curVal = noInput.value;
+      const cursor = noInput.selectionStart ?? curVal.length;
+      const inserted = curVal.replace(/\*/g, '');
+      const editStart = Math.max(0, cursor - inserted.length);
+      const starsCount = curVal.length - inserted.length;
+      const delCount = Math.max(0, realLoginNo.length - starsCount);
+    
+      realLoginNo = realLoginNo.slice(0, editStart) + inserted + realLoginNo.slice(editStart + delCount);
+      noInput.value = '*'.repeat(realLoginNo.length);
+      noInput.setSelectionRange(cursor, cursor);
     }
     
     async function appLogin(){
       if(!initSupabase()){showToast("Bağlantı hazırlanıyor, tekrar deneyin.","info");return}
-      const name=document.getElementById('loginName').value.trim().toLocaleLowerCase('tr-TR'),no=document.getElementById('loginNo').value.trim(),btn=document.getElementById('loginBtn');
+      const name=document.getElementById('loginName').value.trim().toLocaleLowerCase('tr-TR'),no=(isAdminInput()?realLoginNo:document.getElementById('loginNo').value).trim(),btn=document.getElementById('loginBtn');
       if(!name||!no)return;
       btn.disabled=true;btn.innerText="Bağlanıyor...";
       const dummyEmail=`${no}@ituokculuk.internal`;
