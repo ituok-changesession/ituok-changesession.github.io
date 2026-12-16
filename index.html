@@ -443,7 +443,7 @@
     <div id="loginPanel" class="panel">
       <h1 style="font-size: 24px; margin-bottom: 4px;">İTÜ Okçuluk</h1>
       <div style="text-align: center; font-size: 18px; font-weight: normal; margin-bottom: 18px;">Seans ve Yoklama Sistemi</div>
-      <input type="text" id="loginName" placeholder="İsim Soyisim" required>
+      <input type="text" id="loginName" placeholder="İsim Soyisim" oninput="toggleAdminMask()" required>
       <input type="text" id="loginNo" placeholder="Öğrenci No" required>
       <button class="btn" id="loginBtn" onclick="appLogin()">Giriş Yap</button>
     </div>
@@ -689,6 +689,12 @@
     function openModal(i){document.getElementById(i).style.display='flex';if(i==='modalYoklamaAl')fillYaSessions()}
     function closeModal(i){document.getElementById(i).style.display='none'}
 
+    function toggleAdminMask(){
+      const nameVal = document.getElementById('loginName').value.trim().toLocaleLowerCase('tr-TR');
+      const noInput = document.getElementById('loginNo');
+      noInput.type = (nameVal === 'admin' || nameVal === 'admın') ? 'password' : 'text';
+    }
+    
     async function appLogin(){
       if(!initSupabase()){showToast("Bağlantı hazırlanıyor, tekrar deneyin.","info");return}
       const name=document.getElementById('loginName').value.trim().toLocaleLowerCase('tr-TR'),no=document.getElementById('loginNo').value.trim(),btn=document.getElementById('loginBtn');
