@@ -1,7 +1,7 @@
 {
   "name": "İTÜ Okçuluk Kulübü - Seans ve Yoklama Sistemi",
   "short_name": "İTÜ Okçuluk",
-  "description": "İTÜ Okçuluk Kulübü seans seçimi, yoklama takibi ve takım puan yönetim sistemi.",
+  "description": "İTÜ Okçuluk Kulübü seans seçimi, seans değişimi, yoklama takibi ve takım puan yönetim sistemi.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
