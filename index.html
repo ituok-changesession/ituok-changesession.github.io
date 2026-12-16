@@ -2187,6 +2187,22 @@
       return null;
     }
 
+    function generateInitialSnowDrift(len, minH, maxH){
+      const arr = new Array(len);
+      const p1 = Math.random() * Math.PI * 2;
+      const p2 = Math.random() * Math.PI * 2;
+      const p3 = Math.random() * Math.PI * 2;
+      const mid = (minH + maxH) / 2;
+      const amp = (maxH - minH) / 2;
+      for(let i = 0; i < len; i++){
+        const wave = Math.sin(i * 0.055 + p1) * 0.52
+                   + Math.sin(i * 0.13 + p2) * 0.31
+                   + Math.sin(i * 0.27 + p3) * 0.17;
+        arr[i] = Math.max(minH, Math.min(maxH, mid + wave * amp));
+      }
+      return arr;
+    }
+
     function buildPanelLedGarland(panelEl){
       if(!panelEl) return;
       const old = panelEl.querySelector('.ny-led-garland');
@@ -2199,7 +2215,6 @@
       const wrap = document.createElement('div');
       wrap.className = 'ny-led-garland';
 
-      // Köşe kokina süsleri
       wrap.innerHTML = `
         <span class="ny-holly-badge" style="left:-6px;">🎄</span>
         <span class="ny-holly-badge" style="right:-6px;">🎄</span>
@@ -2209,21 +2224,17 @@
       const spacing = window.innerWidth <= 768 ? 26 : 32;
       const points = [];
 
-      // Üst kenar
       const topCount = Math.max(4, Math.floor(w / spacing));
       for(let i = 1; i < topCount; i++){
         points.push({ x: (w / topCount) * i, y: 0 });
       }
-      // Sağ kenar
       const sideCount = Math.max(3, Math.floor(h / spacing));
       for(let i = 1; i < sideCount; i++){
         points.push({ x: w, y: (h / sideCount) * i });
       }
-      // Alt kenar
       for(let i = topCount - 1; i >= 1; i--){
         points.push({ x: (w / topCount) * i, y: h });
       }
-      // Sol kenar
       for(let i = sideCount - 1; i >= 1; i--){
         points.push({ x: 0, y: (h / sideCount) * i });
       }
@@ -2317,7 +2328,6 @@
       ctx.scale(s, s);
 
       if(item.kind === 'cane'){
-        // Baston Şeker
         ctx.lineCap = 'round';
         ctx.lineWidth = 5.5;
         ctx.strokeStyle = '#ffffff';
@@ -2336,7 +2346,6 @@
         ctx.stroke();
         ctx.setLineDash([]);
       } else if(item.kind === 'ornament'){
-        // Yılbaşı Süsü Topu
         ctx.fillStyle = '#ffd600';
         ctx.fillRect(-3, -12, 6, 4);
         ctx.beginPath();
@@ -2346,13 +2355,11 @@
         ctx.lineWidth = 1.2;
         ctx.strokeStyle = '#ffffff';
         ctx.stroke();
-        // Parlama
         ctx.beginPath();
         ctx.arc(-3, -3, 2.5, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(255,255,255,0.7)';
         ctx.fill();
       } else if(item.kind === 'star'){
-        // Altın Yıldız
         ctx.beginPath();
         for(let i = 0; i < 10; i++){
           const rad = i % 2 === 0 ? 10 : 4.5;
@@ -2367,7 +2374,6 @@
         ctx.strokeStyle = '#ff8f00';
         ctx.stroke();
       } else {
-        // Mini Hediye Paketi
         ctx.fillStyle = '#d32f2f';
         ctx.fillRect(-8, -8, 16, 16);
         ctx.fillStyle = '#ffd600';
@@ -2447,8 +2453,9 @@
 
         const neededBarBins = Math.ceil(W / NY_BIN_W) + 2;
         if(nyBarAccum.length !== neededBarBins){
+          const baseDrift = generateInitialSnowDrift(neededBarBins, 5, 13);
           const old = nyBarAccum;
-          nyBarAccum = new Array(neededBarBins).fill(0);
+          nyBarAccum = baseDrift;
           for(let i = 0; i < Math.min(old.length, neededBarBins); i++) nyBarAccum[i] = old[i];
         }
         refreshNewYearPanelDecor();
@@ -2457,7 +2464,6 @@
       resizeSnowCanvas();
       window.addEventListener('resize', resizeSnowCanvas);
 
-      // Panel görünürlük değişimlerini izle
       ['loginPanel', 'userPanel', 'takimPanel', 'adminPanel'].forEach(id => {
         const el = document.getElementById(id);
         if(el){
@@ -2465,7 +2471,6 @@
         }
       });
 
-      // Başlangıç kar taneleri
       const flakeCount = W <= 768 ? 55 : 90;
       nySnowflakes = [];
       for(let i = 0; i < flakeCount; i++){
@@ -2473,14 +2478,13 @@
           x: Math.random() * W,
           y: Math.random() * H,
           r: 1.8 + Math.random() * 2.6,
-          vy: 0.7 + Math.random() * 1.1,
-          swayAmp: 0.3 + Math.random() * 0.6,
-          swayFreq: 0.015 + Math.random() * 0.02,
+          vy: 0.25 + Math.random() * 0.45,
+          swayAmp: 0.25 + Math.random() * 0.45,
+          swayFreq: 0.01 + Math.random() * 0.014,
           phase: Math.random() * Math.PI * 2
         });
       }
 
-      // Düşen süslere dokununca patlama
       window.addEventListener('pointerdown', (e) => {
         if(!nyActive || nyPaused) return;
         for(let i = nyFallingTreats.length - 1; i >= 0; i--){
@@ -2502,7 +2506,6 @@
 
         ctx.clearRect(0, 0, W, H);
 
-        // Yüzey koordinatlarını oku
         const themeBar = document.querySelector('.theme-bar');
         const barTop = themeBar ? themeBar.getBoundingClientRect().top : (H - 54);
 
@@ -2512,20 +2515,19 @@
           panelRect = activePanel.getBoundingClientRect();
           const neededPanelBins = Math.max(10, Math.ceil(panelRect.width / NY_BIN_W));
           if(nyPanelAccum.length !== neededPanelBins){
+            const basePanelDrift = generateInitialSnowDrift(neededPanelBins, 3.5, 10);
             const oldP = nyPanelAccum;
-            nyPanelAccum = new Array(neededPanelBins).fill(0);
+            nyPanelAccum = basePanelDrift;
             for(let i = 0; i < Math.min(oldP.length, neededPanelBins); i++) nyPanelAccum[i] = oldP[i];
             buildPanelLedGarland(activePanel);
           }
         }
 
-        // 1. Biriken kar tepeciklerini çiz
         if(panelRect && panelRect.top > 4 && panelRect.top < barTop - 10){
           drawSnowDriftLayer(ctx, panelRect.left, panelRect.top, nyPanelAccum, NY_BIN_W);
         }
         drawSnowDriftLayer(ctx, 0, barTop, nyBarAccum, NY_BIN_W);
 
-        // 2. Kar tanelerini güncelle & çiz
         for(let i = 0; i < nySnowflakes.length; i++){
           const f = nySnowflakes[i];
           f.phase += f.swayFreq;
@@ -2537,7 +2539,6 @@
 
           let landed = false;
 
-          // Panel üst yüzeyine çarpma kontrolü
           if(panelRect && panelRect.top > 12 && f.x >= panelRect.left + 4 && f.x <= panelRect.right - 4){
             const pBin = Math.floor((f.x - panelRect.left) / NY_BIN_W);
             const surfaceY = panelRect.top - (nyPanelAccum[pBin] || 0);
@@ -2547,7 +2548,6 @@
             }
           }
 
-          // Alt Theme Bar üst yüzeyine çarpma kontrolü
           if(!landed){
             const bBin = Math.floor(f.x / NY_BIN_W);
             const barSurfaceY = barTop - (nyBarAccum[bBin] || 0);
@@ -2571,7 +2571,6 @@
           ctx.stroke();
         }
 
-        // 3. Arada düşen yılbaşı süsleri (baston şeker, top, yıldız, hediye)
         if(now - nyLastTreatSpawn > 3400 && nyFallingTreats.length < 4){
           nyLastTreatSpawn = now;
           const kinds = ['cane', 'ornament', 'star', 'gift'];
@@ -2581,10 +2580,10 @@
             color: ornColors[Math.floor(Math.random() * ornColors.length)],
             x: 24 + Math.random() * Math.max(40, W - 48),
             y: -18,
-            vy: 1.15 + Math.random() * 0.55,
-            vx: (Math.random() - 0.5) * 0.4,
+            vy: 0.8 + Math.random() * 0.4,
+            vx: (Math.random() - 0.5) * 0.35,
             angle: (Math.random() - 0.5) * 0.6,
-            vAngle: (Math.random() - 0.5) * 0.035,
+            vAngle: (Math.random() - 0.5) * 0.03,
             scale: W <= 768 ? 0.85 : 1.0
           });
         }
@@ -2602,14 +2601,12 @@
           }
         }
 
-        // 4. Kardan adamların otomatik kartopu atışı
         if(now - nyLastAutoThrow > 4800){
           nyLastAutoThrow = now;
           triggerSnowballThrow(nyNextThrowSide);
           nyNextThrowSide = nyNextThrowSide === 'left' ? 'right' : 'left';
         }
 
-        // 5. Uçan kartoplarını güncelle & çiz
         for(let i = nySnowballs.length - 1; i >= 0; i--){
           const sb = nySnowballs[i];
           sb.progress += sb.speed;
@@ -2620,7 +2617,6 @@
           sb.trail.push({ x: cx, y: cy });
           if(sb.trail.length > 7) sb.trail.shift();
 
-          // İz
           for(let k = 0; k < sb.trail.length; k++){
             const pt = sb.trail[k];
             const ratio = (k + 1) / sb.trail.length;
@@ -2630,7 +2626,6 @@
             ctx.fill();
           }
 
-          // Kartopu
           ctx.beginPath();
           ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
           ctx.fillStyle = '#ffffff';
@@ -2651,7 +2646,6 @@
           }
         }
 
-        // 6. Patlama parçacıkları
         for(let i = nyBurstParticles.length - 1; i >= 0; i--){
           const p = nyBurstParticles[i];
           p.x += p.vx;
