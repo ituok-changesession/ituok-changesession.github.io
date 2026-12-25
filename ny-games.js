@@ -6,23 +6,28 @@
 
   const POOLS = {
     left: [
-      { id: 'tank', title: "LED'li Kartopu Tankı", hint: 'Sürükle: hareket · Dokun / AT: kartopu (1 kez seker!)' },
-      { id: 'archery', title: 'Yılbaşı Yay & Rüzgar', hint: 'Aşağı çek ve bırak · Karın açısından rüzgarı oku!' },
-      { id: 'defense', title: 'Ağaç Savunması', hint: 'Dokun veya basılı tut · Çam ağacını koru!' }
+      { id: 'tank', title: "LED'li Kartopu Tankı", hint: 'Sürükle: sür/nişan al · AT: baktığın yöne ateş!' },
+      { id: 'archery', title: 'Yılbaşı Yay & Rüzgar', hint: 'Çek-bırak · Hızlı cisim = çok puan · 5 cisim kaçmasın!' },
+      { id: 'defense', title: 'Kardan Adam Savunması', hint: 'Dokun/basılı tut · Rüzgara dikkat · Kardan adamı koru!' }
     ],
     right: [
-      { id: 'stack', title: 'Hediye Kulesi', hint: 'Dokun: hediye paketini üst üste bırak!' },
-      { id: 'sled', title: 'Kızak Drift', hint: 'Parmağını sağa-sola kaydır · Bacalara otomatik hediye!' },
-      { id: 'jetpack', title: 'Jetpack Kardan Adam', hint: 'Dokun: sıcak çikolata jetiyle yüksel!' }
+      { id: 'stack', title: 'Hedef Kulesi', hint: 'Dokun: kare okçuluk hedeflerini tam üst üste bırak!' },
+      { id: 'wreath', title: 'Çelenk Okçusu', hint: 'Dokun: dönen yılbaşı çelengine saplanan oklara değmeden at!' },
+      { id: 'jetpack', title: 'Okçu Kardan Adam', hint: 'Dokun: aşağı ok atıp geri tepmeyle yüksel!' }
     ]
   };
 
-  let active = null; // { ac, raf, onExit, gameId, side, ctx, canvas, W, H, ... }
+  let active = null;
   let styleInjected = false;
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rand = (a, b) => a + Math.random() * (b - a);
   const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
+  const normAngle = (a) => ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  const angleDiff = (a, b) => {
+    const d = Math.abs(normAngle(a) - normAngle(b));
+    return d > Math.PI ? Math.PI * 2 - d : d;
+  };
 
   function getBest(id) {
     try { return parseInt(localStorage.getItem('ituok_ny_best_' + id) || '0', 10) || 0; }
@@ -93,7 +98,7 @@
       ctx.font = '800 15px system-ui, -apple-system, sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+      ctx.strokeStyle = 'rgba(0,0,0,0.68)';
       ctx.strokeText(f.text, f.x, f.y);
       ctx.fillStyle = f.color;
       ctx.fillText(f.text, f.x, f.y);
@@ -153,7 +158,7 @@
     }
   }
 
-  function drawPineTree(ctx, cx, cy, scale, ledTime, flash) {
+  function drawPineTree(ctx, cx, cy, scale, ledTime) {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(scale, scale);
@@ -170,7 +175,7 @@
       ctx.lineTo(-t.hw, t.y2);
       ctx.lineTo(t.hw, t.y2);
       ctx.closePath();
-      ctx.fillStyle = flash ? '#fff9c4' : t.c;
+      ctx.fillStyle = t.c;
       ctx.fill();
       ctx.lineWidth = 1.4;
       ctx.strokeStyle = '#0d3b12';
@@ -194,6 +199,129 @@
     ctx.closePath();
     ctx.fill();
     ctx.restore();
+  }
+
+  function drawSnowmanDefender(ctx, cx, cy, flash, recoil, tNow) {
+    ctx.save();
+    ctx.translate(cx, cy + recoil * 5);
+    if (flash) ctx.filter = 'brightness(1.5) sepia(0.4) hue-rotate(-30deg)';
+
+    // Gövde
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#90caf9';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 14, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -10, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -30, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Kırmızı atkı + LED uçlar
+    ctx.fillStyle = '#d32f2f';
+    roundRectPath(ctx, -13, -21, 26, 6, 3); ctx.fill();
+    ctx.fillRect(4, -17, 6, 16);
+    ctx.fillStyle = LED_COLORS[Math.floor(tNow * 5) % LED_COLORS.length];
+    ctx.beginPath(); ctx.arc(7, -2, 2.2, 0, Math.PI * 2); ctx.fill();
+
+    // Düğmeler
+    ctx.fillStyle = '#222';
+    ctx.beginPath();
+    ctx.arc(0, -8, 2, 0, Math.PI * 2);
+    ctx.arc(0, 0, 2, 0, Math.PI * 2);
+    ctx.arc(0, 12, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Göz & Havuç Burun
+    ctx.beginPath();
+    ctx.arc(-4.5, -33, 1.8, 0, Math.PI * 2);
+    ctx.arc(4.5, -33, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ff6d00';
+    ctx.beginPath();
+    ctx.moveTo(-2, -30); ctx.lineTo(10, -28); ctx.lineTo(-2, -26);
+    ctx.closePath(); ctx.fill();
+
+    // Noel Baba Şapkası
+    ctx.fillStyle = '#e53935';
+    ctx.beginPath();
+    ctx.moveTo(-12, -39);
+    ctx.quadraticCurveTo(0, -56, 12, -39);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff';
+    roundRectPath(ctx, -13, -41, 26, 5, 2.5); ctx.fill();
+    ctx.beginPath(); ctx.arc(10, -47, 3.6, 0, Math.PI * 2); ctx.fill();
+
+    // Kollar + hazır kartopu
+    ctx.strokeStyle = '#5d4037'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-14, -10); ctx.lineTo(-26, -19);
+    ctx.moveTo(14, -10); ctx.lineTo(26, -19);
+    ctx.stroke();
+    ctx.fillStyle = '#e1f5fe'; ctx.strokeStyle = '#0288d1'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(-26, -21, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(26, -21, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawTargetBands(ctx, x, y, w, h, faceX, faceW, ledPhase, glow) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+
+    // Standart WA okçuluk renk şeritleri (kesildiğinde halka da kesilir!)
+    const fcx = faceX + faceW / 2;
+    const layers = [
+      { ratio: 1.0, fill: '#f8fafc' },
+      { ratio: 0.8, fill: '#1e293b' },
+      { ratio: 0.6, fill: '#00a8e8' },
+      { ratio: 0.4, fill: '#e31c25' },
+      { ratio: 0.2, fill: '#ffe600' }
+    ];
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(x, y, w, h);
+    layers.forEach(l => {
+      const lw = faceW * l.ratio;
+      ctx.fillStyle = l.fill;
+      ctx.fillRect(fcx - lw / 2, y, lw, h);
+    });
+
+    // Düşük kontrastlı dikey çerçeve ve hafif üst kar/köpük efekti
+    ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+    ctx.lineWidth = 1;
+    layers.forEach(l => {
+      const lw = faceW * l.ratio;
+      ctx.beginPath();
+      ctx.moveTo(fcx - lw / 2, y); ctx.lineTo(fcx - lw / 2, y + h);
+      ctx.moveTo(fcx + lw / 2, y); ctx.lineTo(fcx + lw / 2, y + h);
+      ctx.stroke();
+    });
+
+    // Merkez çizgisi (altın hedef ekseni)
+    ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(fcx, y + h * 0.25); ctx.lineTo(fcx, y + h * 0.75);
+    ctx.moveTo(fcx - 5, y + h / 2); ctx.lineTo(fcx + 5, y + h / 2);
+    ctx.stroke();
+
+    // Üst yüzey köpük/kar şeridi
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.fillRect(x, y, w, 4);
+
+    // Alt yılbaşı LED kenar noktaları
+    if (ledPhase !== undefined) {
+      for (let lx = x + 8; lx < x + w - 4; lx += 16) {
+        ctx.fillStyle = LED_COLORS[(Math.floor(ledPhase + lx / 16)) % LED_COLORS.length];
+        ctx.beginPath();
+        ctx.arc(lx, y + h - 4, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = glow > 0 ? '#ffea00' : '#0f172a';
+    ctx.lineWidth = glow > 0 ? 3 : 1.8;
+    ctx.strokeRect(x, y, w, h);
   }
 
   function injectStyles() {
@@ -263,7 +391,7 @@
         left: 50%;
         bottom: 10px;
         transform: translateX(-50%);
-        background: rgba(0, 0, 0, 0.55);
+        background: rgba(0, 0, 0, 0.58);
         color: #eaf4ff;
         padding: 4px 10px;
         border-radius: 99px;
@@ -334,16 +462,14 @@
 
   /* ==================== OYUN 1: LED'Lİ KARTOPU TANKI ==================== */
   function startTankGame(ui) {
-    const { ctx, ac, signal } = ui;
+    const { ctx, signal } = ui;
     let W = ui.W, H = ui.H;
     const M = 14, TANK_R = 14, BUL_R = 5.5;
-    let score = 0, wave = 1, over = false, tNow = 0;
-    let shake = 0, player, enemies = [], bullets = [], boxes = [], particles = [], floats = [];
-    let fireCooldown = 0;
+    let score = 0, wave = 1, over = false, tNow = 0, shake = 0, nextUid = 1;
+    let player, enemies = [], bullets = [], boxes = [], powerups = [], particles = [], floats = [];
+    let fireCooldown = 0, pwrSpawnT = 4.2;
 
     ui.fireBtn.style.display = 'flex';
-    ui.setStats('Skor: 0 · Dalga: 1 · ❤️❤️❤️');
-
     const keys = new Set();
     let movePid = null, joyStartX = 0, joyStartY = 0, joyX = 0, joyY = 0, joyMoved = false, tapStartT = 0;
     let mouseX = W / 2, mouseY = H / 3, hasMouse = false;
@@ -377,63 +503,110 @@
         const ex = M + 40 + ((W - 2 * M - 80) * (count === 1 ? 0.5 : i / (count - 1)));
         const ey = M + 44 + (i % 2) * 24;
         enemies.push({
+          uid: nextUid++,
           x: ex, y: ey, angle: Math.PI / 2,
           dir: rand(0.3, Math.PI - 0.3), turnT: rand(1.0, 2.2),
-          fireT: rand(1.1, 2.5), chargeT: 0,
-          speed: 52 + Math.min(48, wNum * 8),
+          fireT: rand(1.2, 2.5), chargeT: 0,
+          speed: 54 + Math.min(48, wNum * 8),
           ledOff: i * 1.3
         });
       }
       if (wNum > 1) floats.push({ x: W / 2, y: H / 2 - 20, text: `DALGA ${wNum}!`, color: '#ffd600', life: 1.1, maxLife: 1.1 });
     }
 
+    function spawnPowerup() {
+      if (powerups.length >= 3) return;
+      const kinds = ['speed', 'shield', 'bounce', 'arrow'];
+      const kind = kinds[Math.floor(Math.random() * kinds.length)];
+      for (let tries = 0; tries < 20; tries++) {
+        const px = rand(M + 34, W - M - 34);
+        const py = rand(M + 70, H - M - 70);
+        if (dist(px, py, player.x, player.y) < 60) continue;
+        if (boxes.some(b => px > b.x - 22 && px < b.x + b.w + 22 && py > b.y - 22 && py < b.y + b.h + 22)) continue;
+        if (powerups.some(o => dist(px, py, o.x, o.y) < 42)) continue;
+        powerups.push({ kind, x: px, y: py, life: 12 });
+        return;
+      }
+    }
+
     function resetAll() {
-      score = 0; wave = 1; over = false; bullets = []; particles = []; floats = []; shake = 0;
-      player = { x: W / 2, y: H - M - 48, angle: -Math.PI / 2, hp: 3, invuln: 1.0 };
+      score = 0; wave = 1; over = false; bullets = []; powerups = []; particles = []; floats = []; shake = 0; pwrSpawnT = 3.6;
+      player = {
+        x: W / 2, y: H - M - 48, angle: -Math.PI / 2, hp: 3, invuln: 1.0,
+        speedT: 0, shield: false, weaponMode: 'normal', weaponT: 0
+      };
       spawnWave(1);
       updateHud();
     }
 
     function updateHud() {
       const hearts = '❤️'.repeat(Math.max(0, player.hp)) + '🖤'.repeat(Math.max(0, 3 - player.hp));
-      ui.setStats(`Skor: ${score} · D${wave} · ${hearts}`);
+      const tags = [];
+      if (player.speedT > 0) tags.push(`⚡${Math.ceil(player.speedT)}s`);
+      if (player.shield) tags.push('🛡️');
+      if (player.weaponMode === 'bounce') tags.push(`🔁4x:${Math.ceil(player.weaponT)}s`);
+      if (player.weaponMode === 'arrow') tags.push(`🏹${Math.ceil(player.weaponT)}s`);
+      ui.setStats(`Skor:${score} · D${wave} · ${hearts}${tags.length ? ' · ' + tags.join(' ') : ''}`);
     }
 
     function fireFrom(origin, angle, owner) {
       if (owner === 'p') {
-        if (bullets.filter(b => b.owner === 'p').length >= 4) return;
+        const isArrow = player.weaponMode === 'arrow';
+        const isBounce = player.weaponMode === 'bounce';
+        const maxActive = isArrow ? 5 : (isBounce ? 4 : 4);
+        if (bullets.filter(b => b.owner === 'p').length >= maxActive) return;
+
+        if (isArrow) {
+          bullets.push({
+            x: origin.x + Math.cos(angle) * (TANK_R + 10),
+            y: origin.y + Math.sin(angle) * (TANK_R + 10),
+            vx: Math.cos(angle) * 470,
+            vy: Math.sin(angle) * 470,
+            angle,
+            owner: 'p',
+            isArrow: true,
+            hitSet: new Set(),
+            kills: 0,
+            bounces: 0,
+            maxBounces: 0
+          });
+        } else {
+          bullets.push({
+            x: origin.x + Math.cos(angle) * (TANK_R + 7),
+            y: origin.y + Math.sin(angle) * (TANK_R + 7),
+            vx: Math.cos(angle) * (isBounce ? 355 : 320),
+            vy: Math.sin(angle) * (isBounce ? 355 : 320),
+            owner: 'p',
+            isArrow: false,
+            bounces: 0,
+            maxBounces: isBounce ? 4 : 1
+          });
+        }
+      } else {
+        const sp = 215 + Math.min(70, wave * 9);
+        bullets.push({
+          x: origin.x + Math.cos(angle) * (TANK_R + 7),
+          y: origin.y + Math.sin(angle) * (TANK_R + 7),
+          vx: Math.cos(angle) * sp,
+          vy: Math.sin(angle) * sp,
+          owner: 'e',
+          isArrow: false,
+          bounces: 0,
+          maxBounces: 1
+        });
       }
-      const sp = owner === 'p' ? 320 : 215 + Math.min(70, wave * 9);
-      bullets.push({
-        x: origin.x + Math.cos(angle) * (TANK_R + 7),
-        y: origin.y + Math.sin(angle) * (TANK_R + 7),
-        vx: Math.cos(angle) * sp,
-        vy: Math.sin(angle) * sp,
-        owner,
-        bounces: 0,
-        maxBounces: 1
-      });
     }
 
-    function fireAuto() {
+    // Auto-aim yok: tankın baktığı yöne ateş eder
+    function fireForward() {
       if (over || fireCooldown > 0) return;
-      let targetAngle = player.angle;
-      if (enemies.length > 0) {
-        let bestE = enemies[0], bestD = Infinity;
-        enemies.forEach(e => {
-          const d = dist(player.x, player.y, e.x, e.y);
-          if (d < bestD) { bestD = d; bestE = e; }
-        });
-        targetAngle = Math.atan2(bestE.y - player.y, bestE.x - player.x);
-      }
-      player.angle = targetAngle;
-      fireFrom(player, targetAngle, 'p');
-      fireCooldown = 0.22;
+      fireFrom(player, player.angle, 'p');
+      fireCooldown = player.speedT > 0 ? 0.14 : 0.22;
     }
 
     ui.fireBtn.addEventListener('pointerdown', (e) => {
       e.preventDefault(); e.stopPropagation();
-      fireAuto();
+      fireForward();
     }, { signal });
 
     ui.canvas.addEventListener('pointerdown', (e) => {
@@ -442,11 +615,8 @@
       const px = e.clientX - r.left, py = e.clientY - r.top;
       if (e.pointerType === 'mouse') {
         mouseX = px; mouseY = py; hasMouse = true;
-        if (!over && fireCooldown <= 0) {
-          player.angle = Math.atan2(py - player.y, px - player.x);
-          fireFrom(player, player.angle, 'p');
-          fireCooldown = 0.2;
-        }
+        player.angle = Math.atan2(py - player.y, px - player.x);
+        fireForward();
         return;
       }
       if (movePid === null) {
@@ -469,11 +639,7 @@
     function endPtr(e) {
       if (e.pointerId !== movePid) return;
       const dtTap = performance.now() - tapStartT;
-      if (!joyMoved && dtTap < 260 && !over && fireCooldown <= 0) {
-        player.angle = Math.atan2(joyStartY - player.y, joyStartX - player.x);
-        fireFrom(player, player.angle, 'p');
-        fireCooldown = 0.2;
-      }
+      if (!joyMoved && dtTap < 260) fireForward();
       movePid = null;
     }
     ui.canvas.addEventListener('pointerup', endPtr, { signal });
@@ -481,7 +647,7 @@
 
     window.addEventListener('keydown', (e) => {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
-      if (e.key === ' ') fireAuto();
+      if (e.key === ' ') fireForward();
       keys.add(e.key.toLowerCase());
     }, { signal });
     window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()), { signal });
@@ -491,6 +657,20 @@
       ctx.translate(obj.x, obj.y);
       ctx.rotate(obj.angle);
       if (isPlayer && obj.invuln > 0 && Math.floor(obj.invuln * 12) % 2 === 0) ctx.globalAlpha = 0.45;
+
+      // Oyuncu için hafif nişan çizgisi (auto-aim değil, baktığı yön)
+      if (isPlayer) {
+        ctx.save();
+        ctx.strokeStyle = obj.weaponMode === 'arrow' ? 'rgba(255,214,0,0.65)' : (obj.weaponMode === 'bounce' ? 'rgba(255,64,129,0.55)' : 'rgba(11,37,89,0.35)');
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(20, 0);
+        ctx.lineTo(54, 0);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
 
       // Paletler
       ctx.fillStyle = '#1b263b';
@@ -503,6 +683,7 @@
       ctx.lineWidth = 1.5;
       ctx.strokeStyle = 'rgba(0,0,0,0.45)';
       ctx.stroke();
+
       // LED şerit
       const ledIdx = Math.floor(tNow * 6 + (obj.ledOff || 0));
       [[-9, -10], [0, -10], [9, -10], [-9, 10], [0, 10], [9, 10]].forEach((p, i) => {
@@ -511,18 +692,42 @@
         ctx.arc(p[0], p[1], 2.2, 0, Math.PI * 2);
         ctx.fill();
       });
-      // Namlu
-      ctx.fillStyle = '#e0f2fe';
-      roundRectPath(ctx, 4, -3.5, 16, 7, 2.5);
-      ctx.fill();
-      ctx.strokeStyle = '#0d1b2a';
-      ctx.stroke();
-      // Taret
-      ctx.beginPath();
-      ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
-      ctx.fillStyle = isPlayer ? '#ffd600' : '#ffffff';
-      ctx.fill();
-      ctx.stroke();
+
+      if (isPlayer && obj.weaponMode === 'arrow') {
+        // Arbalet (crossbow) tareti
+        ctx.strokeStyle = '#ffd600';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(8, -14);
+        ctx.quadraticCurveTo(18, 0, 8, 14);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(8, -13); ctx.lineTo(2, 0); ctx.lineTo(8, 13);
+        ctx.stroke();
+        // Kundak + yüklü ok
+        ctx.fillStyle = '#6d4c41';
+        roundRectPath(ctx, -4, -3, 21, 6, 2); ctx.fill();
+        ctx.strokeStyle = '#ffea00'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(21, 0); ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(18, -3.5); ctx.lineTo(18, 3.5); ctx.closePath(); ctx.fill();
+      } else {
+        // Standart namlu
+        ctx.fillStyle = isPlayer && obj.weaponMode === 'bounce' ? '#ff80ab' : '#e0f2fe';
+        roundRectPath(ctx, 4, -3.5, 16, 7, 2.5);
+        ctx.fill();
+        ctx.strokeStyle = '#0d1b2a';
+        ctx.stroke();
+        // Taret
+        ctx.beginPath();
+        ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = isPlayer ? (obj.weaponMode === 'bounce' ? '#ff4081' : '#ffd600') : '#ffffff';
+        ctx.fill();
+        ctx.stroke();
+      }
+
       if (!isPlayer && obj.chargeT > 0) {
         ctx.beginPath();
         ctx.arc(20, 0, 3 + Math.sin(tNow * 30) * 1.5, 0, Math.PI * 2);
@@ -530,6 +735,19 @@
         ctx.fill();
       }
       ctx.restore();
+
+      // Kalkan halkası
+      if (isPlayer && obj.shield) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.9)';
+        ctx.fillStyle = 'rgba(0, 229, 255, 0.14)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(obj.x, obj.y, TANK_R + 9 + Math.sin(tNow * 8) * 1.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     resetAll();
@@ -542,8 +760,24 @@
       if (shake > 0) shake = Math.max(0, shake - dt * 28);
       if (player.invuln > 0) player.invuln -= dt;
 
+      let hudDirty = false;
+      if (player.speedT > 0) {
+        const prev = Math.ceil(player.speedT);
+        player.speedT = Math.max(0, player.speedT - dt);
+        if (Math.ceil(player.speedT) !== prev) hudDirty = true;
+      }
+      if (player.weaponT > 0) {
+        const prev = Math.ceil(player.weaponT);
+        player.weaponT = Math.max(0, player.weaponT - dt);
+        if (player.weaponT === 0) { player.weaponMode = 'normal'; hudDirty = true; }
+        else if (Math.ceil(player.weaponT) !== prev) hudDirty = true;
+      }
+      if (hudDirty) updateHud();
+
       if (!over) {
-        // Hareket
+        pwrSpawnT -= dt;
+        if (pwrSpawnT <= 0) { spawnPowerup(); pwrSpawnT = rand(6.2, 8.8); }
+
         let mx = 0, my = 0;
         if (keys.has('w') || keys.has('arrowup')) my -= 1;
         if (keys.has('s') || keys.has('arrowdown')) my += 1;
@@ -555,11 +789,15 @@
           if (d > 4) { mx = dx / Math.max(40, d); my = dy / Math.max(40, d); }
         }
         const mLen = Math.hypot(mx, my);
+        const moveSpd = player.speedT > 0 ? 235 : 155;
         if (mLen > 0.05) {
           const nx = mx / Math.max(1, mLen), ny = my / Math.max(1, mLen);
-          player.x += nx * 155 * dt;
-          player.y += ny * 155 * dt;
+          player.x += nx * moveSpd * dt;
+          player.y += ny * moveSpd * dt;
           if (!hasMouse) player.angle = Math.atan2(ny, nx);
+          if (player.speedT > 0 && Math.random() < 0.4) {
+            particles.push({ x: player.x, y: player.y, vx: -nx * 40, vy: -ny * 40, r: 2.5, life: 0.25, maxLife: 0.25, color: '#80deea' });
+          }
         }
         if (hasMouse) player.angle = Math.atan2(mouseY - player.y, mouseX - player.x);
 
@@ -570,13 +808,36 @@
           if (hit) { player.x = hit.x; player.y = hit.y; }
         });
 
+        // Güçlendirme toplama
+        for (let i = powerups.length - 1; i >= 0; i--) {
+          const p = powerups[i];
+          p.life -= dt;
+          if (p.life <= 0) { powerups.splice(i, 1); continue; }
+          if (dist(player.x, player.y, p.x, p.y) < TANK_R + 18) {
+            if (p.kind === 'speed') {
+              player.speedT = 7.5;
+              floats.push({ x: p.x, y: p.y, text: 'HIZ!', color: '#00e5ff', life: 0.9, maxLife: 0.9 });
+            } else if (p.kind === 'shield') {
+              player.shield = true;
+              floats.push({ x: p.x, y: p.y, text: 'KALKAN!', color: '#4fc3f7', life: 0.9, maxLife: 0.9 });
+            } else if (p.kind === 'bounce') {
+              player.weaponMode = 'bounce'; player.weaponT = 8.5;
+              floats.push({ x: p.x, y: p.y, text: '4× SEKME!', color: '#ff4081', life: 0.95, maxLife: 0.95 });
+            } else {
+              player.weaponMode = 'arrow'; player.weaponT = 8.5;
+              floats.push({ x: p.x, y: p.y, text: 'ARBALET!', color: '#ffd600', life: 0.95, maxLife: 0.95 });
+            }
+            ui.flashLeds();
+            spawnParticles(particles, p.x, p.y, 14, LED_COLORS.concat('#fff'), 150, 0.5, 3.2);
+            powerups.splice(i, 1);
+            updateHud();
+          }
+        }
+
         // Düşmanlar
         enemies.forEach((e, i) => {
           e.turnT -= dt;
-          if (e.turnT <= 0) {
-            e.dir += rand(-1.4, 1.4);
-            e.turnT = rand(0.9, 2.1);
-          }
+          if (e.turnT <= 0) { e.dir += rand(-1.4, 1.4); e.turnT = rand(0.9, 2.1); }
           e.x += Math.cos(e.dir) * e.speed * dt;
           e.y += Math.sin(e.dir) * e.speed * dt;
           if (e.x < M + TANK_R || e.x > W - M - TANK_R) { e.dir = Math.PI - e.dir; e.x = clamp(e.x, M + TANK_R, W - M - TANK_R); }
@@ -585,33 +846,57 @@
             const hit = resolveCircleRect(e.x, e.y, TANK_R, b);
             if (hit) { e.x = hit.x; e.y = hit.y; e.dir += 1.6; }
           });
-          // Birbirinden it
           for (let j = i + 1; j < enemies.length; j++) {
             const o = enemies[j];
             const d = dist(e.x, e.y, o.x, o.y);
             if (d < TANK_R * 2.1 && d > 0.1) {
               const push = (TANK_R * 2.1 - d) * 0.5;
               const ux = (o.x - e.x) / d, uy = (o.y - e.y) / d;
-              e.x -= ux * push; e.y -= uy * push;
-              o.x += ux * push; o.y += uy * push;
+              e.x -= ux * push; e.y -= uy * push; o.x += ux * push; o.y += uy * push;
             }
           }
-
           e.angle = Math.atan2(player.y - e.y, player.x - e.x);
           e.fireT -= dt;
-          if (e.fireT <= 0.38 && e.fireT > 0) e.chargeT = 1;
-          else e.chargeT = 0;
+          e.chargeT = (e.fireT <= 0.38 && e.fireT > 0) ? 1 : 0;
           if (e.fireT <= 0) {
             fireFrom(e, e.angle + rand(-0.12, 0.12), 'e');
             e.fireT = rand(1.6, 2.7) * Math.max(0.55, 1 - wave * 0.06);
           }
         });
 
-        // Kartopları
+        // Mermiler ve Oklar
         for (let i = bullets.length - 1; i >= 0; i--) {
           const b = bullets[i];
+          const prevX = b.x, prevY = b.y;
           b.x += b.vx * dt;
           b.y += b.vy * dt;
+
+          if (b.isArrow) {
+            // Oklar kutuların içinden geçer, yalnızca dış duvarda yok olur
+            if (b.x < M || b.x > W - M || b.y < M || b.y > H - M) {
+              spawnParticles(particles, clamp(b.x, M, W - M), clamp(b.y, M, H - M), 7, ['#ffd600', '#fff'], 110, 0.3, 2.5);
+              bullets.splice(i, 1);
+              continue;
+            }
+            for (let j = enemies.length - 1; j >= 0; j--) {
+              const e = enemies[j];
+              if (!b.hitSet.has(e.uid) && segCircleHit(prevX, prevY, b.x, b.y, e.x, e.y, TANK_R + 4)) {
+                b.hitSet.add(e.uid);
+                b.kills++;
+                const pts = 120 + (b.kills > 1 ? 60 : 0);
+                score += pts;
+                spawnParticles(particles, e.x, e.y, 18, ['#ffd600', '#fff', '#ff5252'], 180, 0.6, 3.8);
+                floats.push({
+                  x: e.x, y: e.y - 10,
+                  text: b.kills > 1 ? `DELİP GEÇTİ! +${pts}` : `OK! +${pts}`,
+                  color: '#ffd600', life: 0.9, maxLife: 0.9
+                });
+                enemies.splice(j, 1);
+                updateHud();
+              }
+            }
+            continue;
+          }
 
           let hitWall = false;
           if (b.x - BUL_R < M) { b.x = M + BUL_R; b.vx = Math.abs(b.vx); hitWall = true; }
@@ -635,7 +920,7 @@
           if (hitWall) {
             if (b.bounces < b.maxBounces) {
               b.bounces++;
-              spawnParticles(particles, b.x, b.y, 5, ['#fff', '#81d4fa'], 90, 0.25, 2.2);
+              spawnParticles(particles, b.x, b.y, 5, b.maxBounces > 1 ? ['#ff4081', '#ffd600'] : ['#fff', '#81d4fa'], 90, 0.25, 2.2);
             } else {
               spawnParticles(particles, b.x, b.y, 9, ['#fff', '#b3e5fc'], 110, 0.35, 3);
               bullets.splice(i, 1);
@@ -644,42 +929,43 @@
           }
 
           if (b.owner === 'p') {
-            let killed = false;
             for (let j = enemies.length - 1; j >= 0; j--) {
               const e = enemies[j];
               if (dist(b.x, b.y, e.x, e.y) < TANK_R + BUL_R) {
-                const pts = b.bounces > 0 ? 150 : 100;
+                const pts = 100 + b.bounces * 45;
                 score += pts;
                 spawnParticles(particles, e.x, e.y, 18, LED_COLORS.concat('#fff'), 180, 0.65, 4);
                 floats.push({
                   x: e.x, y: e.y - 10,
-                  text: b.bounces > 0 ? `SEKMİŞ! +${pts}` : `+${pts}`,
+                  text: b.bounces > 0 ? `${b.bounces}× SEKME! +${pts}` : `+${pts}`,
                   color: b.bounces > 0 ? '#ffd600' : '#ffffff',
                   life: 0.85, maxLife: 0.85
                 });
                 enemies.splice(j, 1);
                 bullets.splice(i, 1);
-                killed = true;
                 updateHud();
                 break;
               }
             }
-            if (killed) continue;
-          } else {
-            if (player.invuln <= 0 && dist(b.x, b.y, player.x, player.y) < TANK_R + BUL_R - 2) {
+          } else if (player.invuln <= 0 && dist(b.x, b.y, player.x, player.y) < TANK_R + BUL_R - 2) {
+            bullets.splice(i, 1);
+            if (player.shield) {
+              player.shield = false;
+              player.invuln = 1.0;
+              spawnParticles(particles, player.x, player.y, 18, ['#00e5ff', '#fff'], 170, 0.5, 3.5);
+              floats.push({ x: player.x, y: player.y - 16, text: 'KALKAN KIRILDI!', color: '#00e5ff', life: 0.85, maxLife: 0.85 });
+            } else {
               player.hp--;
               player.invuln = 1.4;
               shake = 9;
               spawnParticles(particles, player.x, player.y, 16, ['#ff5252', '#fff', '#ffd600'], 160, 0.55, 3.5);
-              bullets.splice(i, 1);
-              updateHud();
               if (player.hp <= 0) {
                 over = true;
                 const best = setBest('tank', score);
                 ui.showOver('Oyun Bitti!', `Skor: ${score} · Dalga: ${wave}\nRekor: ${best}`);
               }
-              continue;
             }
+            updateHud();
           }
         }
 
@@ -688,6 +974,7 @@
           player.hp = Math.min(3, player.hp + 1);
           bullets = [];
           spawnWave(wave);
+          spawnPowerup();
           updateHud();
         }
       }
@@ -697,54 +984,75 @@
       if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
       ctx.fillStyle = '#d9ecf7';
       ctx.fillRect(0, 0, W, H);
-      // Kar dokusu noktaları
       ctx.fillStyle = 'rgba(255,255,255,0.65)';
       for (let i = 0; i < 18; i++) {
-        ctx.beginPath();
-        ctx.arc(((i * 97) % W), ((i * 151) % H), 2.5, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(((i * 97) % W), ((i * 151) % H), 2.5, 0, Math.PI * 2); ctx.fill();
       }
-      // Şeker kamışı duvar çerçevesi
       ctx.fillStyle = '#b71c1c';
       ctx.fillRect(0, 0, W, M); ctx.fillRect(0, H - M, W, M);
       ctx.fillRect(0, 0, M, H); ctx.fillRect(W - M, 0, M, H);
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 4;
-      ctx.setLineDash([12, 12]);
-      ctx.strokeRect(M / 2, M / 2, W - M, H - M);
-      ctx.setLineDash([]);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; ctx.setLineDash([12, 12]);
+      ctx.strokeRect(M / 2, M / 2, W - M, H - M); ctx.setLineDash([]);
 
       boxes.forEach(b => drawGiftBox(ctx, b.x, b.y, b.w, b.h, b.body, b.rib, tNow * 4));
+
+      // Yer güçlendirmeleri
+      const pMeta = {
+        speed: { col: '#00acc1', ico: '⚡', lbl: 'HIZ' },
+        shield: { col: '#1976d2', ico: '🛡️', lbl: 'KALKAN' },
+        bounce: { col: '#d81b60', ico: '🔁', lbl: '4×SEK' },
+        arrow: { col: '#f57f17', ico: '🏹', lbl: 'OK' }
+      };
+      powerups.forEach((p, idx) => {
+        if (p.life < 3 && Math.floor(p.life * 8) % 2 === 0) return;
+        const m = pMeta[p.kind];
+        ctx.save();
+        ctx.translate(p.x, p.y + Math.sin(tNow * 4 + idx) * 2.5);
+        ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2);
+        ctx.fillStyle = m.col; ctx.fill();
+        ctx.lineWidth = 2.2; ctx.strokeStyle = '#fff'; ctx.stroke();
+        ctx.font = '15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(m.ico, 0, -1);
+        ctx.font = '900 8px sans-serif'; ctx.fillStyle = '#0f172a';
+        ctx.fillText(m.lbl, 0, 23);
+        ctx.restore();
+      });
+
       drawTank(player, '#1565c0', true);
       enemies.forEach(e => drawTank(e, '#b71c1c', false));
 
       bullets.forEach(b => {
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, BUL_R, 0, Math.PI * 2);
-        ctx.fillStyle = b.owner === 'p' ? '#ffffff' : '#ff8a80';
-        ctx.fill();
-        ctx.lineWidth = 1.6;
-        ctx.strokeStyle = b.bounces > 0 ? '#ffd600' : '#0288d1';
-        ctx.stroke();
+        if (b.isArrow) {
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(b.angle);
+          ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(10, 0); ctx.stroke();
+          ctx.fillStyle = '#fff';
+          ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(6, -4); ctx.lineTo(6, 4); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#e53935';
+          ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-20, -4); ctx.lineTo(-10, 0); ctx.lineTo(-20, 4); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        } else {
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, BUL_R, 0, Math.PI * 2);
+          ctx.fillStyle = b.owner === 'p' ? (b.maxBounces > 1 ? '#fff0f6' : '#ffffff') : '#ff8a80';
+          ctx.fill();
+          ctx.lineWidth = b.bounces > 0 ? 2.4 : 1.6;
+          ctx.strokeStyle = b.maxBounces > 1 ? (b.bounces > 0 ? '#ffd600' : '#ff4081') : (b.bounces > 0 ? '#ffd600' : '#0288d1');
+          ctx.stroke();
+        }
       });
 
-      // Mobil joystick halkası
       if (movePid !== null && joyMoved) {
-        ctx.beginPath();
-        ctx.arc(joyStartX, joyStartY, 34, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(11,37,89,0.22)';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.65)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(joyStartX, joyStartY, 34, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(11,37,89,0.22)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 2; ctx.stroke();
         const dx = joyX - joyStartX, dy = joyY - joyStartY;
         const d = Math.hypot(dx, dy);
-        const kx = joyStartX + (d > 32 ? dx / d * 32 : dx);
-        const ky = joyStartY + (d > 32 ? dy / d * 32 : dy);
         ctx.beginPath();
-        ctx.arc(kx, ky, 14, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255,255,255,0.78)';
-        ctx.fill();
+        ctx.arc(joyStartX + (d > 32 ? dx / d * 32 : dx), joyStartY + (d > 32 ? dy / d * 32 : dy), 14, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.78)'; ctx.fill();
       }
 
       updateAndDrawParticles(ctx, particles, dt);
@@ -757,21 +1065,29 @@
   function startArcheryGame(ui) {
     const { ctx, signal } = ui;
     let W = ui.W, H = ui.H;
-    let score = 0, arrowsLeft = 12, xCount = 0, wind = 0, over = false, tNow = 0;
+    let score = 0, lives = 5, xCount = 0, wind = 0, over = false, tNow = 0, missFlash = 0;
     let bowX = W / 2, bowY = H - 84;
     let dragging = false, ptrId = null, pullSX = 0, pullSY = 0, pullX = 0, pullY = 0;
     let arrows = [], targets = [], snow = [], particles = [], floats = [], spawnT = 0;
 
     function initSnow() {
       snow = [];
-      for (let i = 0; i < 42; i++) {
+      for (let i = 0; i < 44; i++) {
         snow.push({ x: Math.random() * W, y: Math.random() * H, r: rand(1.4, 3.0), vy: rand(42, 86) });
       }
     }
 
     function updateHud() {
+      const hearts = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 5 - lives));
       const dir = wind > 0.25 ? '→' : (wind < -0.25 ? '←' : '•');
-      ui.setStats(`Skor: ${score} · Ok: ${arrowsLeft} · X: ${xCount} · ${dir} ${Math.abs(wind).toFixed(1)} m/s`);
+      ui.setStats(`${hearts} · Skor:${score} · X:${xCount} · ${dir}${Math.abs(wind).toFixed(1)}`);
+    }
+
+    function getSpeedMult(vx) {
+      const sp = Math.abs(vx);
+      if (sp >= 68) return 2.5;
+      if (sp >= 46) return 1.5;
+      return 1;
     }
 
     function spawnTarget() {
@@ -779,12 +1095,20 @@
       const roll = Math.random();
       const fromLeft = Math.random() < 0.5;
       const y = rand(Math.max(82, H * 0.16), H * 0.52);
-      const r = roll < 0.18 ? 19 : (roll < 0.55 ? 27 : 22);
-      const kind = roll < 0.18 ? 'gift' : (roll < 0.55 ? 'target' : 'ornament');
-      const sp = kind === 'gift' ? rand(115, 165) : rand(58, 112);
+      const kind = roll < 0.20 ? 'gift' : (roll < 0.58 ? 'target' : 'ornament');
+      const r = kind === 'gift' ? 20 : (kind === 'target' ? 28 : 23);
+
+      // Daha yavaş hızlar; hızlandıkça puan çarpanı artar
+      const tierRoll = Math.random();
+      const ramp = Math.min(18, score * 0.015);
+      let sp;
+      if (tierRoll < 0.45) sp = rand(26, 42) + ramp * 0.3;
+      else if (tierRoll < 0.80) sp = rand(47, 65) + ramp * 0.45;
+      else sp = rand(70, 92) + ramp * 0.5;
+
       targets.push({
         kind, r,
-        x: fromLeft ? -r - 10 : W + r + 10,
+        x: fromLeft ? -r - 8 : W + r + 8,
         y,
         vx: fromLeft ? sp : -sp,
         bob: Math.random() * Math.PI * 2,
@@ -794,17 +1118,17 @@
 
     function resetAll() {
       bowX = W / 2; bowY = H - 84;
-      score = 0; arrowsLeft = 12; xCount = 0; over = false;
-      wind = rand(-2.8, 2.8);
+      score = 0; lives = 5; xCount = 0; over = false; missFlash = 0;
+      wind = rand(-2.5, 2.5);
       arrows = []; targets = []; particles = []; floats = [];
-      spawnT = 0.2;
+      spawnT = 0.8;
       initSnow();
-      spawnTarget(); spawnTarget();
+      spawnTarget();
       updateHud();
     }
 
     ui.canvas.addEventListener('pointerdown', (e) => {
-      if (over || arrowsLeft <= 0 || ptrId !== null) return;
+      if (over || ptrId !== null) return;
       e.preventDefault();
       const r = ui.canvas.getBoundingClientRect();
       ptrId = e.pointerId; dragging = true;
@@ -823,7 +1147,7 @@
       const dy = pullSY - pullY;
       const maxPull = Math.min(130, H * 0.22);
       const len = clamp(Math.hypot(dx, dy), 0, maxPull);
-      if (len < 16 || dy > -14) return null;
+      if (len < 16 || dy > -12) return null;
       const ang = Math.atan2(dy, dx);
       const sp = 420 + (len / maxPull) * 480;
       return { vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, ratio: len / maxPull, ang };
@@ -832,12 +1156,11 @@
     function releasePtr(e) {
       if (e.pointerId !== ptrId) return;
       dragging = false; ptrId = null;
-      if (over || arrowsLeft <= 0) return;
+      if (over) return;
       const lv = getLaunchVec();
       if (!lv) return;
-      arrowsLeft--;
       arrows.push({ x: bowX, y: bowY - 12, vx: lv.vx, vy: lv.vy });
-      wind = clamp(wind + rand(-1.3, 1.3), -4.2, 4.2);
+      wind = clamp(wind + rand(-1.2, 1.2), -4.2, 4.2);
       updateHud();
     }
     ui.canvas.addEventListener('pointerup', releasePtr, { signal });
@@ -849,14 +1172,13 @@
 
     return function step(dt) {
       tNow += dt;
+      if (missFlash > 0) missFlash = Math.max(0, missFlash - dt);
 
-      // Arka plan
       const g = ctx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, '#07142b'); g.addColorStop(1, '#1b3b6f');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
 
-      // Rüzgarlı kar taneleri (rüzgar yönünü okutur!)
       snow.forEach(s => {
         s.x += wind * 44 * dt;
         s.y += s.vy * dt;
@@ -864,19 +1186,15 @@
         if (s.x < -8) s.x = W + 6;
         if (s.x > W + 8) s.x = -6;
         ctx.fillStyle = 'rgba(255,255,255,0.75)';
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
       });
 
-      // Rüzgar bayrağı (üst orta)
+      // Rüzgar göstergesi
       ctx.save();
       ctx.translate(W / 2, 26);
       ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      roundRectPath(ctx, -64, -13, 128, 26, 13);
-      ctx.fill();
-      ctx.font = 'bold 12px sans-serif';
-      ctx.textAlign = 'center';
+      roundRectPath(ctx, -64, -13, 128, 26, 13); ctx.fill();
+      ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
       ctx.fillStyle = Math.abs(wind) > 2.5 ? '#ffea00' : '#b3e5fc';
       const wArrow = wind > 0.2 ? '→'.repeat(Math.min(3, Math.ceil(wind / 1.4))) : (wind < -0.2 ? '←'.repeat(Math.min(3, Math.ceil(-wind / 1.4))) : '—');
       ctx.fillText(`Rüzgar: ${wArrow} ${Math.abs(wind).toFixed(1)}`, 0, 4);
@@ -884,21 +1202,58 @@
 
       // Hedefler
       spawnT -= dt;
-      if (spawnT <= 0 && !over) { spawnTarget(); spawnT = rand(1.1, 2.0); }
+      if (spawnT <= 0 && !over) {
+        spawnTarget();
+        spawnT = Math.max(1.25, 2.35 - Math.min(0.85, score * 0.001));
+      }
+
       for (let i = targets.length - 1; i >= 0; i--) {
         const tg = targets[i];
         tg.x += tg.vx * dt;
-        tg.bob += dt * 3;
+        tg.bob += dt * 2.8;
         const drawY = tg.y + Math.sin(tg.bob) * 5;
-        if (tg.x < -tg.r - 40 || tg.x > W + tg.r + 40) { targets.splice(i, 1); continue; }
+        const mult = getSpeedMult(tg.vx);
+
+        // Karşıdan karşıya kaçma kontrolü (5 can)
+        if ((tg.vx > 0 && tg.x > W + tg.r + 16) || (tg.vx < 0 && tg.x < -tg.r - 16)) {
+          targets.splice(i, 1);
+          if (!over) {
+            lives--;
+            missFlash = 0.35;
+            floats.push({
+              x: clamp(tg.x, 56, W - 56),
+              y: clamp(drawY, 64, H - 140),
+              text: 'KAÇTI! -1 ❤️', color: '#ff5252', life: 1.0, maxLife: 1.0
+            });
+            updateHud();
+            if (lives <= 0) {
+              over = true;
+              const best = setBest('archery', score);
+              ui.showOver('5 Cisim Kaçtı!', `Skor: ${score} · X: ${xCount}\nRekor: ${best}`);
+            }
+          }
+          continue;
+        }
+
+        // Hızlı hedeflerde altın hareket izi
+        if (mult >= 1.5) {
+          const tailDir = tg.vx > 0 ? -1 : 1;
+          ctx.save();
+          ctx.strokeStyle = mult >= 2.5 ? 'rgba(255,214,0,0.65)' : 'rgba(129,212,250,0.45)';
+          ctx.lineWidth = mult >= 2.5 ? 3 : 2;
+          for (let k = -1; k <= 1; k++) {
+            ctx.beginPath();
+            ctx.moveTo(tg.x + tailDir * (tg.r + 4), drawY + k * 8);
+            ctx.lineTo(tg.x + tailDir * (tg.r + (mult >= 2.5 ? 24 : 14)), drawY + k * 8);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
 
         if (tg.kind === 'target') {
           [[1, '#ffffff'], [0.8, '#222'], [0.6, '#00a8e8'], [0.42, '#e31c25'], [0.22, '#ffe600']].forEach(ring => {
-            ctx.beginPath();
-            ctx.arc(tg.x, drawY, tg.r * ring[0], 0, Math.PI * 2);
-            ctx.fillStyle = ring[1];
-            ctx.fill();
-            ctx.lineWidth = 0.8; ctx.strokeStyle = '#111'; ctx.stroke();
+            ctx.beginPath(); ctx.arc(tg.x, drawY, tg.r * ring[0], 0, Math.PI * 2);
+            ctx.fillStyle = ring[1]; ctx.fill(); ctx.lineWidth = 0.8; ctx.strokeStyle = '#111'; ctx.stroke();
           });
         } else if (tg.kind === 'gift') {
           drawGiftBox(ctx, tg.x - tg.r, drawY - tg.r * 0.85, tg.r * 2, tg.r * 1.7, '#ffb300', '#d50000', tNow * 8);
@@ -906,10 +1261,15 @@
           ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.moveTo(tg.x, drawY - tg.r - 12); ctx.lineTo(tg.x, drawY - tg.r); ctx.stroke();
           ctx.beginPath(); ctx.arc(tg.x, drawY, tg.r, 0, Math.PI * 2);
-          ctx.fillStyle = tg.color; ctx.fill();
-          ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.fillStyle = tg.color; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
           ctx.beginPath(); ctx.arc(tg.x - 6, drawY - 6, 4.5, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fill();
+        }
+
+        if (mult > 1) {
+          ctx.font = '800 10px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillStyle = mult >= 2.5 ? '#ffea00' : '#80deea';
+          ctx.fillText(`${mult}×`, tg.x, drawY - tg.r - (tg.kind === 'ornament' ? 14 : 6));
         }
       }
 
@@ -926,26 +1286,31 @@
         for (let j = targets.length - 1; j >= 0; j--) {
           const tg = targets[j];
           const ty = tg.y + Math.sin(tg.bob) * 5;
-          const sc = segCircleHit(px, py, a.x, a.y, tg.x, ty, tg.r + 3);
+          const sc = segCircleHit(px, py, a.x, a.y, tg.x, ty, tg.r + 4);
           if (sc) {
             hit = true;
+            const mult = getSpeedMult(tg.vx);
+            const multTxt = mult > 1 ? ` (${mult}×)` : '';
             if (tg.kind === 'target') {
               const f = sc.d / tg.r;
-              let pts = 10, lbl = '+10', col = '#fff';
-              if (f <= 0.25) { pts = 50; lbl = 'X! +50 (+1 Ok)'; col = '#ffea00'; xCount++; arrowsLeft++; ui.flashLeds(); }
-              else if (f <= 0.45) { pts = 35; lbl = '10! +35'; col = '#00e676'; ui.flashLeds(); }
-              else if (f <= 0.68) { pts = 20; lbl = '+20'; col = '#4fc3f7'; }
+              let base = 10, prefix = '', col = '#fff';
+              if (f <= 0.25) { base = 40; prefix = 'X! '; col = '#ffea00'; xCount++; ui.flashLeds(); }
+              else if (f <= 0.45) { base = 25; prefix = '10! '; col = '#00e676'; ui.flashLeds(); }
+              else if (f <= 0.68) { base = 15; col = '#4fc3f7'; }
+              const pts = Math.round(base * mult);
               score += pts;
-              floats.push({ x: tg.x, y: ty - 14, text: lbl, color: col, life: 1.0, maxLife: 1.0 });
+              floats.push({ x: tg.x, y: ty - 14, text: `${prefix}+${pts}${multTxt}`, color: col, life: 1.0, maxLife: 1.0 });
               spawnParticles(particles, sc.x, sc.y, 16, [col, '#fff', '#ffd600'], 160, 0.55, 3.2);
             } else if (tg.kind === 'gift') {
-              score += 60; arrowsLeft++;
+              const pts = Math.round(35 * mult);
+              score += pts;
               ui.flashLeds();
-              floats.push({ x: tg.x, y: ty - 14, text: 'HEDİYE! +60 (+1 Ok)', color: '#ffd600', life: 1.05, maxLife: 1.05 });
+              floats.push({ x: tg.x, y: ty - 14, text: `HEDİYE! +${pts}${multTxt}`, color: '#ffd600', life: 1.05, maxLife: 1.05 });
               spawnParticles(particles, tg.x, ty, 20, LED_COLORS, 180, 0.65, 4);
             } else {
-              score += 25;
-              floats.push({ x: tg.x, y: ty - 14, text: '+25', color: tg.color, life: 0.8, maxLife: 0.8 });
+              const pts = Math.round(15 * mult);
+              score += pts;
+              floats.push({ x: tg.x, y: ty - 14, text: `+${pts}${multTxt}`, color: tg.color, life: 0.85, maxLife: 0.85 });
               spawnParticles(particles, tg.x, ty, 14, [tg.color, '#fff'], 140, 0.5, 3);
             }
             targets.splice(j, 1);
@@ -955,15 +1320,11 @@
           }
         }
         if (hit) continue;
-        if (a.y > H + 40 || a.x < -80 || a.x > W + 80) {
-          arrows.splice(i, 1);
-          continue;
-        }
+        if (a.y > H + 40 || a.x < -80 || a.x > W + 80) { arrows.splice(i, 1); continue; }
 
         const ang = Math.atan2(a.vy, a.vx);
         ctx.save();
-        ctx.translate(a.x, a.y);
-        ctx.rotate(ang);
+        ctx.translate(a.x, a.y); ctx.rotate(ang);
         ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 2.6;
         ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(10, 0); ctx.stroke();
         ctx.fillStyle = '#fff';
@@ -973,7 +1334,6 @@
         ctx.restore();
       }
 
-      // Yay çizimi + kısa önizleme (rüzgar hariç)
       const lv = dragging ? getLaunchVec() : null;
       const aimAng = lv ? lv.ang : -Math.PI / 2;
       const drawAmt = lv ? lv.ratio * 24 : 0;
@@ -987,92 +1347,119 @@
         }
       }
 
-      // Kar tepesi zemin
       ctx.fillStyle = '#e3f2fd';
-      ctx.beginPath();
-      ctx.ellipse(W / 2, H + 10, W * 0.65, 62, 0, Math.PI, 0, false);
-      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(W / 2, H + 10, W * 0.65, 62, 0, Math.PI, 0, false); ctx.fill();
 
       ctx.save();
-      ctx.translate(bowX, bowY);
-      ctx.rotate(aimAng + Math.PI / 2);
-      // Kiriş
+      ctx.translate(bowX, bowY); ctx.rotate(aimAng + Math.PI / 2);
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(-36, 4);
-      ctx.lineTo(0, 8 + drawAmt);
-      ctx.lineTo(36, 4);
-      ctx.stroke();
-      // Yay gövdesi
+      ctx.beginPath(); ctx.moveTo(-36, 4); ctx.lineTo(0, 8 + drawAmt); ctx.lineTo(36, 4); ctx.stroke();
       ctx.strokeStyle = '#ff8f00'; ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(-36, 4);
-      ctx.quadraticCurveTo(0, -32, 36, 4);
-      ctx.stroke();
-      // Takılı ok
-      if (arrowsLeft > 0) {
-        ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.moveTo(0, 8 + drawAmt); ctx.lineTo(0, -32 + drawAmt * 0.5); ctx.stroke();
-      }
+      ctx.beginPath(); ctx.moveTo(-36, 4); ctx.quadraticCurveTo(0, -32, 36, 4); ctx.stroke();
+      ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(0, 8 + drawAmt); ctx.lineTo(0, -32 + drawAmt * 0.5); ctx.stroke();
       ctx.restore();
+
+      if (missFlash > 0) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 46, 46, ${missFlash * 2})`;
+        ctx.lineWidth = 14;
+        ctx.strokeRect(0, 0, W, H);
+        ctx.restore();
+      }
 
       updateAndDrawParticles(ctx, particles, dt);
       updateAndDrawFloats(ctx, floats, dt);
-
-      if (!over && arrowsLeft === 0 && arrows.length === 0) {
-        over = true;
-        const best = setBest('archery', score);
-        ui.showOver('Tur Bitti!', `Skor: ${score} · X Sayısı: ${xCount}\nRekor: ${best}`);
-      }
     };
   }
 
-  /* ==================== OYUN 3: AĞAÇ SAVUNMASI ==================== */
+  /* ==================== OYUN 3: KARDAN ADAM SAVUNMASI ==================== */
   function startDefenseGame(ui) {
     const { ctx, signal } = ui;
     let W = ui.W, H = ui.H;
-    let score = 0, wave = 1, kills = 0, hp = 5, over = false, tNow = 0;
-    let spawnT = 0.6, freezeT = 0, tripleT = 0, treeFlash = 0;
-    let bullets = [], enemies = [], powerups = [], particles = [], floats = [];
+    let score = 0, wave = 1, kills = 0, hp = 5, over = false, tNow = 0, nextUid = 1;
+    let spawnT = 0.3, freezeT = 0, tripleT = 0, turretT = 0, turretCD = 0;
+    let hitFlash = 0, recoil = 0;
+    let wind = 0, targetWind = 1.5, windTimer = 4.5;
+    let bullets = [], enemies = [], powerups = [], particles = [], floats = [], snow = [];
     let holding = false, aimX = W / 2, aimY = 120, fireCD = 0;
 
-    const treeX = () => W / 2;
-    const treeY = () => H - 68;
+    const defX = () => W / 2;
+    const defY = () => H - 72;
+
+    function initSnow() {
+      snow = [];
+      for (let i = 0; i < 42; i++) {
+        snow.push({ x: Math.random() * W, y: Math.random() * H, r: rand(1.3, 2.8), vy: rand(46, 92) });
+      }
+    }
 
     function updateHud() {
-      const bonus = freezeT > 0 ? ' · ❄️DONDU' : (tripleT > 0 ? ' · ⚡3x' : '');
-      ui.setStats(`Skor: ${score} · D${wave} · ${'⭐'.repeat(Math.max(0, hp))}${bonus}`);
+      const bTags = [];
+      if (freezeT > 0) bTags.push(`❄️${Math.ceil(freezeT)}s`);
+      if (tripleT > 0) bTags.push(`⚡${Math.ceil(tripleT)}s`);
+      if (turretT > 0) bTags.push(`🏹${Math.ceil(turretT)}s`);
+      ui.setStats(`Skor:${score} · D${wave} · ${'⭐'.repeat(Math.max(0, hp))}${bTags.length ? ' · ' + bTags.join(' ') : ''}`);
     }
 
     function resetAll() {
       score = 0; wave = 1; kills = 0; hp = 5; over = false;
-      freezeT = 0; tripleT = 0; treeFlash = 0; spawnT = 0.5;
+      freezeT = 0; tripleT = 0; turretT = 0; turretCD = 0; hitFlash = 0; recoil = 0;
+      wind = rand(-2.2, 2.2); targetWind = rand(-4.2, 4.2); windTimer = 4.5;
+      spawnT = 0.3;
       bullets = []; enemies = []; powerups = []; particles = []; floats = [];
+      initSnow();
       updateHud();
     }
 
     function fireAt(tx, ty) {
       if (over || fireCD > 0) return;
-      const ox = treeX(), oy = treeY() - 28;
+      const ox = defX(), oy = defY() - 22;
       const base = Math.atan2(Math.min(oy - 12, ty) - oy, tx - ox);
       const angles = tripleT > 0 ? [base - 0.18, base, base + 0.18] : [base];
       angles.forEach(a => {
-        bullets.push({ x: ox, y: oy, vx: Math.cos(a) * 490, vy: Math.sin(a) * 490 });
+        bullets.push({
+          x: ox, y: oy, vx: Math.cos(a) * 510, vy: Math.sin(a) * 510,
+          isArrow: false, hitSet: null
+        });
       });
-      fireCD = 0.2;
+      recoil = 1;
+      fireCD = 0.17;
+    }
+
+    function fireTurretArrow(tx, ty) {
+      if (enemies.length === 0) return;
+      let target = enemies[0], bestD = Infinity;
+      enemies.forEach(e => {
+        const d = dist(tx, ty, e.x, e.y);
+        if (d < bestD) { bestD = d; target = e; }
+      });
+      // Hafif rüzgar telafili otomatik hedef
+      const ang = Math.atan2(target.y - ty, (target.x - wind * 10) - tx);
+      bullets.push({
+        x: tx, y: ty - 14,
+        vx: Math.cos(ang) * 560,
+        vy: Math.sin(ang) * 560,
+        isArrow: true,
+        hitSet: new Set()
+      });
     }
 
     function pickPowerup(tx, ty) {
       for (let i = powerups.length - 1; i >= 0; i--) {
         const p = powerups[i];
-        if (dist(tx, ty, p.x, p.y) < 32) {
+        if (dist(tx, ty, p.x, p.y) < 34) {
           if (p.kind === 'freeze') {
-            freezeT = 3.2;
+            freezeT = 3.5;
             floats.push({ x: p.x, y: p.y, text: 'BUZ PATLAMASI!', color: '#80deea', life: 1.0, maxLife: 1.0 });
+          } else if (p.kind === 'triple') {
+            tripleT = 6.0;
+            floats.push({ x: p.x, y: p.y, text: 'ÜÇLÜ KARTOPU!', color: '#ffea00', life: 1.0, maxLife: 1.0 });
           } else {
-            tripleT = 5.5;
-            floats.push({ x: p.x, y: p.y, text: 'ÜÇLÜ OK!', color: '#ffea00', life: 1.0, maxLife: 1.0 });
+            turretT = 9.5;
+            floats.push({ x: p.x, y: p.y, text: 'YAYLI TARETLER!', color: '#ffd600', life: 1.1, maxLife: 1.1 });
           }
+          ui.flashLeds();
           spawnParticles(particles, p.x, p.y, 16, ['#80deea', '#ffea00', '#fff'], 150, 0.55, 3.5);
           powerups.splice(i, 1);
           updateHud();
@@ -1098,106 +1485,165 @@
     ui.canvas.addEventListener('pointerup', stopHold, { signal });
     ui.canvas.addEventListener('pointercancel', stopHold, { signal });
 
-    function spawnEnemy() {
+    function spawnOneEnemy() {
       const r = Math.random();
-      let kind = 'cookie', hpE = 1, sp = 56 + wave * 6, rad = 16;
-      if (wave >= 2 && r < 0.28) { kind = 'candy'; hpE = 1; sp = 94 + wave * 6; rad = 13; }
-      else if (r > 0.72) { kind = 'snow'; hpE = 2; sp = 42 + wave * 4; rad = 19; }
-      if (wave % 3 === 0 && enemies.length === 0 && Math.random() < 0.35) {
-        kind = 'boss'; hpE = 5 + wave; sp = 32; rad = 28;
+      let kind = 'cookie', hpE = 1, sp = 72 + wave * 9, rad = 16;
+      if (r < 0.30) { kind = 'candy'; hpE = 1; sp = 114 + wave * 9; rad = 13; }
+      else if (r > 0.66) { kind = 'snow'; hpE = 2 + Math.floor(wave / 4); sp = 56 + wave * 6; rad = 19; }
+      if (wave % 2 === 0 && enemies.filter(e => e.kind === 'boss').length === 0 && Math.random() < 0.14) {
+        kind = 'boss'; hpE = 6 + wave * 2; sp = 42 + wave * 2; rad = 28;
       }
       enemies.push({
+        uid: nextUid++,
         kind, hp: hpE, maxHp: hpE, sp, r: rad,
-        x: rand(30, W - 30), y: -rad - 8,
+        x: rand(28, W - 28), y: -rad - 8,
         phase: Math.random() * Math.PI * 2
       });
     }
 
     resetAll();
-    ui.onResize = (nw, nh) => { W = nw; H = nh; };
+    ui.onResize = (nw, nh) => { W = nw; H = nh; initSnow(); };
     ui.onRestart = resetAll;
 
     return function step(dt) {
       tNow += dt;
       if (fireCD > 0) fireCD -= dt;
-      if (freezeT > 0) freezeT -= dt;
-      if (tripleT > 0) tripleT -= dt;
-      if (treeFlash > 0) treeFlash -= dt;
+      if (hitFlash > 0) hitFlash = Math.max(0, hitFlash - dt);
+      if (recoil > 0) recoil = Math.max(0, recoil - dt * 6);
+
+      // Dinamik rüzgar değişimi
+      windTimer -= dt;
+      if (windTimer <= 0) {
+        targetWind = rand(-4.8, 4.8);
+        windTimer = rand(4.2, 6.8);
+      }
+      wind += (targetWind - wind) * Math.min(1, dt * 0.85);
+
+      let hudDirty = false;
+      if (freezeT > 0) {
+        const p = Math.ceil(freezeT);
+        freezeT = Math.max(0, freezeT - dt);
+        if (Math.ceil(freezeT) !== p) hudDirty = true;
+      }
+      if (tripleT > 0) {
+        const p = Math.ceil(tripleT);
+        tripleT = Math.max(0, tripleT - dt);
+        if (Math.ceil(tripleT) !== p) hudDirty = true;
+      }
+      if (turretT > 0) {
+        const p = Math.ceil(turretT);
+        turretT = Math.max(0, turretT - dt);
+        if (Math.ceil(turretT) !== p) hudDirty = true;
+        turretCD -= dt;
+        if (turretCD <= 0 && !over) {
+          fireTurretArrow(defX() - 62, defY() + 8);
+          fireTurretArrow(defX() + 62, defY() + 8);
+          turretCD = 0.66;
+        }
+      }
+      if (hudDirty) updateHud();
       if (holding && !over) fireAt(aimX, aimY);
 
       ctx.fillStyle = '#0c2240';
       ctx.fillRect(0, 0, W, H);
-      // Kar zemin
+
+      // Rüzgarlı kar taneleri
+      snow.forEach(s => {
+        s.x += wind * 46 * dt;
+        s.y += s.vy * dt;
+        if (s.y > H) { s.y = -6; s.x = Math.random() * W; }
+        if (s.x < -8) s.x = W + 6;
+        if (s.x > W + 8) s.x = -6;
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Zemin + kenar minik çamlar
       ctx.fillStyle = '#d7ecfb';
       ctx.fillRect(0, H - 56, W, 56);
+      drawPineTree(ctx, 26, H - 62, 0.52, tNow * (2 + wave));
+      drawPineTree(ctx, W - 26, H - 62, 0.52, tNow * (2 + wave) + 1.5);
+
+      // Rüzgar göstergesi
+      ctx.save();
+      ctx.translate(W / 2, 24);
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      roundRectPath(ctx, -64, -12, 128, 24, 12); ctx.fill();
+      ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = Math.abs(wind) > 2.8 ? '#ffea00' : '#b3e5fc';
+      const wArrow = wind > 0.25 ? '→'.repeat(Math.min(3, Math.ceil(wind / 1.6))) : (wind < -0.25 ? '←'.repeat(Math.min(3, Math.ceil(-wind / 1.6))) : '—');
+      ctx.fillText(`Rüzgar: ${wArrow} ${Math.abs(wind).toFixed(1)}`, 0, 4);
+      ctx.restore();
 
       if (!over) {
+        // 2× zorluk spawn hızı
         spawnT -= dt;
         if (spawnT <= 0) {
-          spawnEnemy();
-          spawnT = Math.max(0.55, 1.45 - wave * 0.1);
+          spawnOneEnemy();
+          if (wave >= 2 && Math.random() < 0.42) spawnOneEnemy();
+          spawnT = Math.max(0.28, 0.78 - wave * 0.055);
         }
 
-        // Mermiler
+        // Kartopları & Delip Geçen Oklar
         for (let i = bullets.length - 1; i >= 0; i--) {
           const b = bullets[i];
           const px = b.x, py = b.y;
-          b.x += b.vx * dt; b.y += b.vy * dt;
-          if (b.x < -20 || b.x > W + 20 || b.y < -20 || b.y > H + 20) { bullets.splice(i, 1); continue; }
+          // Rüzgar kartoplarını daha fazla, okları biraz daha az etkiler
+          b.vx += wind * (b.isArrow ? 20 : 42) * dt;
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          if (b.x < -30 || b.x > W + 30 || b.y < -30 || b.y > H + 30) { bullets.splice(i, 1); continue; }
 
-          let hit = false;
           for (let j = enemies.length - 1; j >= 0; j--) {
             const e = enemies[j];
+            if (b.isArrow && b.hitSet.has(e.uid)) continue;
             if (segCircleHit(px, py, b.x, b.y, e.x, e.y, e.r + 5)) {
+              if (b.isArrow) b.hitSet.add(e.uid);
               e.hp--;
-              spawnParticles(particles, b.x, b.y, 7, ['#fff', '#80deea'], 100, 0.3, 2.5);
-              bullets.splice(i, 1); hit = true;
+              spawnParticles(particles, b.x, b.y, 6, b.isArrow ? ['#ffd600', '#fff'] : ['#fff', '#80deea'], 100, 0.28, 2.4);
               if (e.hp <= 0) {
-                const pts = e.kind === 'boss' ? 120 : (e.kind === 'snow' ? 35 : 20);
+                const pts = e.kind === 'boss' ? 140 : (e.kind === 'snow' ? 35 : 20);
                 score += pts; kills++;
-                floats.push({ x: e.x, y: e.y, text: `+${pts}`, color: '#fff', life: 0.7, maxLife: 0.7 });
-                spawnParticles(particles, e.x, e.y, 14, LED_COLORS.concat('#fff'), 150, 0.5, 3.5);
-                if (Math.random() < 0.14) {
-                  powerups.push({
-                    x: clamp(e.x, 34, W - 34), y: clamp(e.y, 50, H - 140),
-                    kind: Math.random() < 0.5 ? 'freeze' : 'triple', life: 6
-                  });
+                floats.push({ x: e.x, y: e.y, text: `+${pts}`, color: '#fff', life: 0.65, maxLife: 0.65 });
+                spawnParticles(particles, e.x, e.y, 12, LED_COLORS.concat('#fff'), 150, 0.48, 3.2);
+                if (Math.random() < 0.16) {
+                  const pRoll = Math.random();
+                  const pKind = pRoll < 0.38 ? 'turret' : (pRoll < 0.7 ? 'triple' : 'freeze');
+                  powerups.push({ x: clamp(e.x, 34, W - 34), y: clamp(e.y, 52, H - 140), kind: pKind, life: 6.5 });
                 }
                 enemies.splice(j, 1);
-                if (kills >= wave * 11) {
+                if (kills >= wave * 16) {
                   wave++;
                   ui.flashLeds();
                   floats.push({ x: W / 2, y: H / 2 - 40, text: `DALGA ${wave}!`, color: '#ffd600', life: 1.1, maxLife: 1.1 });
                 }
                 updateHud();
               }
-              break;
+              if (!b.isArrow) { bullets.splice(i, 1); break; }
             }
           }
-          if (hit) continue;
         }
 
-        // Düşmanlar
-        const tx = treeX(), ty = treeY();
+        const tx = defX(), ty = defY();
         for (let i = enemies.length - 1; i >= 0; i--) {
           const e = enemies[i];
           const spMul = freezeT > 0 ? 0.15 : 1;
-          e.phase += dt * 3;
+          e.phase += dt * 3.5;
           const dx = tx - e.x, dy = ty - e.y;
           const d = Math.hypot(dx, dy) || 1;
-          e.x += ((dx / d) * e.sp + Math.sin(e.phase) * (e.kind === 'cookie' ? 28 : 8)) * spMul * dt;
+          e.x += ((dx / d) * e.sp + Math.sin(e.phase) * (e.kind === 'cookie' ? 30 : 8)) * spMul * dt;
           e.y += (dy / d) * e.sp * spMul * dt;
           e.x = clamp(e.x, e.r, W - e.r);
 
-          if (d < e.r + 28 || e.y > H - 56) {
-            hp--; treeFlash = 0.25;
-            spawnParticles(particles, tx, ty - 16, 16, ['#ff5252', '#ffd600'], 160, 0.5, 3.5);
+          if (d < e.r + 24 || e.y > H - 54) {
+            hp--; hitFlash = 0.25;
+            spawnParticles(particles, tx, ty - 14, 16, ['#ff5252', '#ffd600'], 160, 0.5, 3.5);
             enemies.splice(i, 1);
             updateHud();
             if (hp <= 0) {
               over = true;
               const best = setBest('defense', score);
-              ui.showOver('Ağaç Devrildi!', `Skor: ${score} · Dalga: ${wave}\nRekor: ${best}`);
+              ui.showOver('Kardan Adam Eridi!', `Skor: ${score} · Dalga: ${wave}\nRekor: ${best}`);
             }
           }
         }
@@ -1210,32 +1656,30 @@
         if (p.life <= 0) { powerups.splice(i, 1); continue; }
         ctx.save();
         ctx.translate(p.x, p.y + Math.sin(tNow * 5 + i) * 4);
-        ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2);
-        ctx.fillStyle = p.kind === 'freeze' ? '#00acc1' : '#fbc02d';
+        ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2);
+        ctx.fillStyle = p.kind === 'freeze' ? '#00acc1' : (p.kind === 'turret' ? '#d84315' : '#fbc02d');
         ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
         ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(p.kind === 'freeze' ? '❄️' : '⚡', 0, 1);
+        ctx.fillText(p.kind === 'freeze' ? '❄️' : (p.kind === 'turret' ? '🏹' : '⚡'), 0, 1);
         ctx.restore();
       }
 
-      // Düşman çizimi
+      // Düşmanlar
       enemies.forEach(e => {
         ctx.save();
         ctx.translate(e.x, e.y);
         if (freezeT > 0) ctx.filter = 'hue-rotate(150deg) brightness(1.15)';
         if (e.kind === 'cookie') {
           ctx.beginPath(); ctx.arc(0, 0, e.r, 0, Math.PI * 2);
-          ctx.fillStyle = '#a46431'; ctx.fill();
-          ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+          ctx.fillStyle = '#a46431'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
           ctx.fillStyle = '#111';
           ctx.beginPath(); ctx.arc(-5, -3, 2.2, 0, Math.PI * 2); ctx.arc(5, -3, 2.2, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = '#ff1744'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.moveTo(-6, 5); ctx.lineTo(6, 5); ctx.stroke();
         } else if (e.kind === 'candy') {
-          ctx.rotate(tNow * 6);
+          ctx.rotate(tNow * 6.5);
           ctx.beginPath(); ctx.arc(0, 0, e.r, 0, Math.PI * 2);
-          ctx.fillStyle = '#fff'; ctx.fill();
-          ctx.lineWidth = 4; ctx.strokeStyle = '#e53935'; ctx.setLineDash([7, 7]); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#e53935'; ctx.setLineDash([7, 7]); ctx.stroke(); ctx.setLineDash([]);
         } else {
           ctx.beginPath(); ctx.arc(0, 0, e.r, 0, Math.PI * 2);
           ctx.fillStyle = '#f1f5f9'; ctx.fill();
@@ -1244,59 +1688,85 @@
           ctx.beginPath(); ctx.moveTo(-8, -7); ctx.lineTo(-2, -3); ctx.moveTo(8, -7); ctx.lineTo(2, -3); ctx.stroke();
           ctx.fillStyle = '#ff6d00';
           ctx.beginPath(); ctx.moveTo(0, -1); ctx.lineTo(9, 2); ctx.lineTo(0, 5); ctx.closePath(); ctx.fill();
-          if (e.kind === 'boss') {
-            ctx.fillStyle = '#222'; ctx.fillRect(-14, -e.r - 12, 28, 12);
-          }
+          if (e.kind === 'boss') { ctx.fillStyle = '#222'; ctx.fillRect(-14, -e.r - 12, 28, 12); }
         }
         ctx.restore();
       });
 
       // Mermiler
       bullets.forEach(b => {
-        ctx.beginPath(); ctx.arc(b.x, b.y, 5, 0, Math.PI * 2);
-        ctx.fillStyle = '#e1f5fe'; ctx.fill();
-        ctx.lineWidth = 1.6; ctx.strokeStyle = '#00e5ff'; ctx.stroke();
+        if (b.isArrow) {
+          const ang = Math.atan2(b.vy, b.vx);
+          ctx.save();
+          ctx.translate(b.x, b.y); ctx.rotate(ang);
+          ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(9, 0); ctx.stroke();
+          ctx.fillStyle = '#fff';
+          ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(6, -3.5); ctx.lineTo(6, 3.5); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        } else {
+          ctx.beginPath(); ctx.arc(b.x, b.y, 5.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#e1f5fe'; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = '#00e5ff'; ctx.stroke();
+        }
       });
 
-      // Çam Ağacı (LED hızı dalga ile artar)
-      drawPineTree(ctx, treeX(), treeY(), 1.12, tNow * (2.5 + wave * 1.4), treeFlash > 0);
+      // Çift yaylı taretler (aktifse kardan adamın sağ ve solunda)
+      if (turretT > 0) {
+        [defX() - 62, defX() + 62].forEach((tx, idx) => {
+          const ty = defY() + 8;
+          ctx.save();
+          ctx.translate(tx, ty);
+          ctx.strokeStyle = '#5d4037'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(-10, 18); ctx.lineTo(0, 2); ctx.lineTo(10, 18); ctx.stroke();
+          ctx.strokeStyle = '#ff8f00'; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.moveTo(-16, -2); ctx.quadraticCurveTo(0, -24, 16, -2); ctx.stroke();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(-16, -2); ctx.lineTo(16, -2); ctx.stroke();
+          ctx.fillStyle = LED_COLORS[(Math.floor(tNow * 8) + idx) % LED_COLORS.length];
+          ctx.beginPath(); ctx.arc(0, 2, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      drawSnowmanDefender(ctx, defX(), defY(), hitFlash > 0, recoil, tNow);
       updateAndDrawParticles(ctx, particles, dt);
       updateAndDrawFloats(ctx, floats, dt);
     };
   }
 
-  /* ==================== OYUN 4: HEDİYE KULESİ (STACK) ==================== */
+  /* ==================== OYUN 4: HEDEF KULESİ (ACIMASIZ STACK) ==================== */
   function startStackGame(ui) {
     const { ctx, signal } = ui;
     let W = ui.W, H = ui.H;
-    const BOX_H = 28;
-    const GIFT_COLORS = [['#d32f2f', '#ffd600'], ['#2e7d32', '#fff'], ['#1565c0', '#fff'], ['#7b1fa2', '#ffd600'], ['#ef6c00', '#fff']];
-    let baseW = Math.min(220, W * 0.56);
+    const BOX_H = 38;
+    let baseW = Math.min(180, W * 0.48);
     let stack = [], activeBox = null, scraps = [], particles = [], floats = [];
     let score = 0, combo = 0, camY = 0, over = false, tNow = 0, gameOverDelay = 0;
 
-    function updateHud() { ui.setStats(`Skor: ${score} · Kombo: ${combo} · Rekor: ${getBest('stack')}`); }
+    function updateHud() { ui.setStats(`Skor: ${score} · Seri: ${combo} · Rekor: ${getBest('stack')}`); }
 
     function spawnNext() {
       const prev = stack[stack.length - 1];
-      const pal = GIFT_COLORS[stack.length % GIFT_COLORS.length];
       const fromLeft = stack.length % 2 === 1;
-      const speed = Math.min(400, 155 + stack.length * 10);
+      // Daha hızlı başlangıç ve daha acımasız hız artışı
+      const speed = Math.min(540, 215 + stack.length * 14);
       activeBox = {
-        x: fromLeft ? 10 : W - prev.w - 10,
+        x: fromLeft ? 4 : W - prev.w - 4,
+        faceX: fromLeft ? 4 + (prev.faceX - prev.x) : (W - prev.w - 4) + (prev.faceX - prev.x),
+        faceW: prev.faceW,
         y: stack.length * BOX_H,
         w: prev.w,
         dir: fromLeft ? 1 : -1,
-        speed,
-        body: pal[0], rib: pal[1]
+        speed
       };
     }
 
     function resetAll() {
-      baseW = Math.min(220, W * 0.56);
+      baseW = Math.min(180, W * 0.48);
       score = 0; combo = 0; camY = 0; over = false; gameOverDelay = 0;
       scraps = []; particles = []; floats = [];
-      stack = [{ x: (W - baseW) / 2, y: 0, w: baseW, body: '#b71c1c', rib: '#ffd600' }];
+      const startX = (W - baseW) / 2;
+      stack = [{ x: startX, faceX: startX, faceW: baseW, y: 0, w: baseW, glow: 0 }];
       spawnNext();
       updateHud();
     }
@@ -1305,22 +1775,17 @@
       if (over || !activeBox) return;
       const prev = stack[stack.length - 1];
       const cur = activeBox;
-      const tol = Math.max(4, prev.w * 0.04);
 
-      if (Math.abs(cur.x - prev.x) <= tol) {
+      // Acımasız mod: genişletme / mıknatıs yardımı YOK (sadece 1.2 px mutlak tam ortalamada mükemmel sayılır)
+      const diff = Math.abs(cur.x - prev.x);
+      if (diff <= 1.2) {
         combo++;
-        let newW = prev.w;
-        let newX = prev.x;
-        if (combo >= 3 && newW < baseW) {
-          newW = Math.min(baseW, newW + 8);
-          newX = clamp(newX - 4, 4, W - newW - 4);
-        }
-        stack.push({ x: newX, y: cur.y, w: newW, body: cur.body, rib: cur.rib, glow: 0.7 });
-        score++;
-        const sy = H - 80 - cur.y + camY;
+        score += 2;
+        stack.push({ x: prev.x, faceX: prev.faceX, faceW: prev.faceW, y: cur.y, w: prev.w, glow: 0.9 });
+        const sy = H - 84 - cur.y + camY;
         ui.flashLeds();
-        spawnParticles(particles, newX + newW / 2, sy, 18, ['#ffd600', '#00e676', '#fff'], 170, 0.65, 3.8);
-        floats.push({ x: newX + newW / 2, y: sy - 14, text: `MÜKEMMEL! x${combo}`, color: '#ffea00', life: 0.85, maxLife: 0.85 });
+        spawnParticles(particles, prev.x + prev.w / 2, sy, 18, ['#ffd600', '#00e676', '#fff'], 170, 0.65, 3.8);
+        floats.push({ x: prev.x + prev.w / 2, y: sy - 14, text: `TAM MERKEZ! x${combo}`, color: '#ffea00', life: 0.9, maxLife: 0.9 });
         activeBox = null;
         spawnNext();
         updateHud();
@@ -1332,7 +1797,10 @@
       const overlap = right - left;
 
       if (overlap <= 0) {
-        scraps.push({ x: cur.x, y: cur.y, w: cur.w, vx: cur.dir * 60, vy: 40, rot: 0, vrot: cur.dir * 2.5, body: cur.body, rib: cur.rib });
+        scraps.push({
+          x: cur.x, faceX: cur.faceX, faceW: cur.faceW, y: cur.y, w: cur.w,
+          vx: cur.dir * 75, vy: 40, rot: 0, vrot: cur.dir * 2.8
+        });
         activeBox = null;
         over = true;
         gameOverDelay = 0.55;
@@ -1343,11 +1811,11 @@
       const cutX = cur.x < prev.x ? cur.x : right;
       const cutW = cur.w - overlap;
       scraps.push({
-        x: cutX, y: cur.y, w: cutW,
-        vx: cur.x < prev.x ? -85 : 85, vy: 20, rot: 0,
-        vrot: cur.x < prev.x ? -3 : 3, body: cur.body, rib: cur.rib
+        x: cutX, faceX: cur.faceX, faceW: cur.faceW, y: cur.y, w: cutW,
+        vx: cur.x < prev.x ? -95 : 95, vy: 20, rot: 0,
+        vrot: cur.x < prev.x ? -3.2 : 3.2
       });
-      stack.push({ x: left, y: cur.y, w: overlap, body: cur.body, rib: cur.rib });
+      stack.push({ x: left, faceX: cur.faceX, faceW: cur.faceW, y: cur.y, w: overlap, glow: 0 });
       score++;
       activeBox = null;
       spawnNext();
@@ -1366,9 +1834,17 @@
     return function step(dt) {
       tNow += dt;
       if (activeBox) {
-        activeBox.x += activeBox.dir * activeBox.speed * dt;
-        if (activeBox.x <= 4) { activeBox.x = 4; activeBox.dir = 1; }
-        if (activeBox.x + activeBox.w >= W - 4) { activeBox.x = W - 4 - activeBox.w; activeBox.dir = -1; }
+        const dx = activeBox.dir * activeBox.speed * dt;
+        activeBox.x += dx;
+        activeBox.faceX += dx;
+        if (activeBox.x <= 4) {
+          const fix = 4 - activeBox.x;
+          activeBox.x = 4; activeBox.faceX += fix; activeBox.dir = 1;
+        }
+        if (activeBox.x + activeBox.w >= W - 4) {
+          const fix = (W - 4 - activeBox.w) - activeBox.x;
+          activeBox.x += fix; activeBox.faceX += fix; activeBox.dir = -1;
+        }
       }
       const targetCam = Math.max(0, stack.length * BOX_H - H * 0.55);
       camY += (targetCam - camY) * Math.min(1, dt * 6);
@@ -1377,57 +1853,49 @@
         gameOverDelay -= dt;
         if (gameOverDelay <= 0) {
           const best = setBest('stack', score);
-          ui.showOver('Kule Devrildi!', `Yükseklik: ${score}\nRekor: ${best}`);
+          ui.showOver('Kule Devrildi!', `Skor: ${score}\nRekor: ${best}`);
         }
       }
 
-      // Gökyüzü (yükseldikçe renklenir)
-      const prog = Math.min(1, score / 35);
       const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, prog > 0.5 ? '#1b0f3f' : '#091936');
-      g.addColorStop(1, prog > 0.5 ? '#0e3c5c' : '#1b3f6b');
+      g.addColorStop(0, score > 20 ? '#1b0f3f' : '#091936');
+      g.addColorStop(1, '#17385f');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
-      // Yıldızlar
       ctx.fillStyle = 'rgba(255,255,255,0.65)';
       for (let i = 0; i < 24; i++) {
-        const sy = ((i * 73 + camY * 0.15) % H);
-        ctx.beginPath(); ctx.arc((i * 113) % W, sy, 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc((i * 113) % W, (i * 73 + camY * 0.15) % H, 1.5, 0, Math.PI * 2); ctx.fill();
       }
-      // Zemin kar
-      const baseScreenY = H - 80 + camY;
+      const baseScreenY = H - 84 + camY;
       ctx.fillStyle = '#e3f2fd';
       ctx.fillRect(0, baseScreenY + BOX_H, W, H);
+      drawPineTree(ctx, 28, baseScreenY + BOX_H - 22, 0.58, tNow * 3);
+      drawPineTree(ctx, W - 28, baseScreenY + BOX_H - 22, 0.58, tNow * 3 + 1.4);
 
       stack.forEach((b, idx) => {
-        const sy = H - 80 - b.y + camY;
-        if (sy > H + 40 || sy < -50) return;
-        drawGiftBox(ctx, b.x, sy, b.w, BOX_H, b.body, b.rib, tNow * 3 + idx * 0.5);
-        if (b.glow > 0) {
-          b.glow = Math.max(0, b.glow - dt * 1.4);
-          ctx.strokeStyle = `rgba(255,234,0,${b.glow})`;
-          ctx.lineWidth = 3;
-          ctx.strokeRect(b.x - 1, sy - 1, b.w + 2, BOX_H + 2);
-        }
+        const sy = H - 84 - b.y + camY;
+        if (sy > H + 50 || sy < -60) return;
+        drawTargetBands(ctx, b.x, sy, b.w, BOX_H, b.faceX, b.faceW, tNow * 3 + idx * 0.5, b.glow);
+        if (b.glow > 0) b.glow = Math.max(0, b.glow - dt * 1.4);
       });
 
       if (activeBox) {
-        const sy = H - 80 - activeBox.y + camY;
-        drawGiftBox(ctx, activeBox.x, sy, activeBox.w, BOX_H, activeBox.body, activeBox.rib, tNow * 6);
+        const sy = H - 84 - activeBox.y + camY;
+        drawTargetBands(ctx, activeBox.x, sy, activeBox.w, BOX_H, activeBox.faceX, activeBox.faceW, tNow * 6, 0);
       }
 
       for (let i = scraps.length - 1; i >= 0; i--) {
         const sc = scraps[i];
-        sc.vy -= 520 * dt;
-        sc.x += sc.vx * dt;
+        sc.vy -= 540 * dt;
+        sc.x += sc.vx * dt; sc.faceX += sc.vx * dt;
         sc.y += sc.vy * dt;
         sc.rot += sc.vrot * dt;
-        const sy = H - 80 - sc.y + camY;
+        const sy = H - 84 - sc.y + camY;
         if (sy > H + 80) { scraps.splice(i, 1); continue; }
         ctx.save();
         ctx.translate(sc.x + sc.w / 2, sy + BOX_H / 2);
         ctx.rotate(sc.rot);
-        drawGiftBox(ctx, -sc.w / 2, -BOX_H / 2, sc.w, BOX_H, sc.body, sc.rib);
+        drawTargetBands(ctx, -sc.w / 2, -BOX_H / 2, sc.w, BOX_H, -sc.w / 2 + (sc.faceX - sc.x), sc.faceW, undefined, 0);
         ctx.restore();
       }
 
@@ -1436,263 +1904,284 @@
     };
   }
 
-  /* ==================== OYUN 5: KIZAK DRIFT ==================== */
-  function startSledGame(ui) {
+  /* ==================== OYUN 5: ÇELENK OKÇUSU (YENİ) ==================== */
+  function startWreathGame(ui) {
     const { ctx, signal } = ui;
     let W = ui.W, H = ui.H;
-    let roadW, roadX, bankW;
-    let sleigh, speed, score, bonus, boostT, obsT, chimT, over, tNow;
-    let obstacles = [], pads = [], chimneys = [], gifts = [], particles = [], floats = [];
-    let targetX = null, keys = new Set();
+    let score = 0, stage = 1, rot = 0, spinVel = 1.65, tNow = 0;
+    let arrowsLeft = 7, stuckArrows = [], blockers = [], bells = [], flying = null;
+    let state = 'play', waitT = 0, wreathBurst = 0, shake = 0;
+    let particles = [], floats = [], snow = [];
 
-    function calcRoad() {
-      roadW = Math.min(W * 0.72, 400);
-      roadX = (W - roadW) / 2;
-      bankW = roadX;
-    }
+    const cx = () => W / 2;
+    const cy = () => clamp(H * 0.35, 130, 225);
+    const radius = () => clamp(Math.min(W, H) * 0.185, 58, 86);
+    const bowY = () => H - 84;
 
-    function updateHud() {
-      const total = Math.floor(score) + bonus;
-      ui.setStats(`Skor: ${total}${boostT > 0 ? ' · ⚡HIZ!' : ''} · Rekor: ${getBest('sled')}`);
-    }
-
-    function resetAll() {
-      calcRoad();
-      sleigh = { x: W / 2, y: H - 105, w: 32, h: 48, tilt: 0 };
-      targetX = W / 2;
-      speed = 240; score = 0; bonus = 0; boostT = 0; obsT = 0.5; chimT = 0.9; over = false; tNow = 0;
-      obstacles = []; pads = []; chimneys = []; gifts = []; particles = []; floats = [];
-      updateHud();
-    }
-
-    ui.canvas.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      const r = ui.canvas.getBoundingClientRect();
-      targetX = e.clientX - r.left;
-    }, { signal });
-    ui.canvas.addEventListener('pointermove', (e) => {
-      if (e.buttons === 0 && e.pointerType === 'mouse') return;
-      const r = ui.canvas.getBoundingClientRect();
-      targetX = e.clientX - r.left;
-    }, { signal });
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') e.preventDefault();
-      keys.add(e.key.toLowerCase());
-    }, { signal });
-    window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()), { signal });
-
-    function spawnRow() {
-      const laneW = roadW / 3;
-      const safeLane = Math.floor(Math.random() * 3);
-      for (let i = 0; i < 3; i++) {
-        if (i === safeLane) {
-          if (Math.random() < 0.22) {
-            pads.push({ x: roadX + i * laneW + laneW / 2, y: -36, w: laneW * 0.55, h: 40 });
-          }
-          continue;
-        }
-        if (Math.random() < 0.72) {
-          const kind = Math.random() < 0.5 ? 'snowball' : 'tree';
-          obstacles.push({
-            kind, x: roadX + i * laneW + laneW / 2, y: -36,
-            r: kind === 'tree' ? 18 : 17
-          });
-        }
+    function initSnow() {
+      snow = [];
+      for (let i = 0; i < 36; i++) {
+        snow.push({ x: Math.random() * W, y: Math.random() * H, r: rand(1.2, 2.6), vy: rand(30, 68) });
       }
     }
 
+    function updateHud() {
+      ui.setStats(`Tur:${stage} · Skor:${score} · Kalan Ok:${arrowsLeft} · Rekor:${getBest('wreath')}`);
+    }
+
+    function setupStage(sNum) {
+      stage = sNum;
+      arrowsLeft = Math.min(12, 6 + Math.floor(sNum * 0.9));
+      stuckArrows = []; blockers = []; bells = []; flying = null;
+      state = 'play'; wreathBurst = 0;
+
+      const occ = [];
+      const pickFreeAngle = (minGap) => {
+        for (let t = 0; t < 40; t++) {
+          const a = Math.random() * Math.PI * 2;
+          if (occ.every(o => angleDiff(a, o) >= minGap)) { occ.push(a); return a; }
+        }
+        return null;
+      };
+
+      const blkCount = Math.min(4, Math.floor((sNum + 1) / 2));
+      for (let i = 0; i < blkCount; i++) {
+        const a = pickFreeAngle(0.65);
+        if (a !== null) blockers.push({ angle: a });
+      }
+      const bellCount = sNum % 3 === 0 ? 4 : 2;
+      for (let i = 0; i < bellCount; i++) {
+        const a = pickFreeAngle(0.55);
+        if (a !== null) bells.push({ angle: a, color: i % 2 === 0 ? '#ffd600' : '#ff1744' });
+      }
+      updateHud();
+    }
+
+    function resetAll() {
+      score = 0; rot = 0; shake = 0; particles = []; floats = [];
+      initSnow();
+      setupStage(1);
+    }
+
+    function shoot() {
+      if (state !== 'play' || flying || arrowsLeft <= 0) return;
+      flying = { x: cx(), y: bowY() - 26, vy: -1120 };
+    }
+
+    ui.canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); shoot(); }, { signal });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === ' ' || e.key === 'ArrowUp') { e.preventDefault(); shoot(); }
+    }, { signal });
+
     resetAll();
-    ui.onResize = (nw, nh) => { W = nw; H = nh; calcRoad(); sleigh.y = H - 105; };
+    ui.onResize = (nw, nh) => { W = nw; H = nh; initSnow(); };
     ui.onRestart = resetAll;
 
     return function step(dt) {
       tNow += dt;
-      const curSp = speed * (boostT > 0 ? 1.38 : 1);
+      if (shake > 0) shake = Math.max(0, shake - dt * 28);
 
-      if (!over) {
-        if (boostT > 0) boostT -= dt;
-        score += curSp * dt * 0.05;
-        speed = Math.min(480, speed + dt * 7);
+      // Aşamaya göre dönme paterni (sabit -> ters -> dur-kalk)
+      const dir = stage % 2 === 0 ? -1 : 1;
+      const base = Math.min(3.3, 1.35 + stage * 0.22);
+      if (stage >= 3) {
+        spinVel = dir * base * (0.45 + 0.85 * Math.sin(tNow * (1.2 + stage * 0.14)));
+      } else {
+        spinVel = dir * base;
+      }
+      if (state === 'play') rot += spinVel * dt;
 
-        let keyMove = 0;
-        if (keys.has('arrowleft') || keys.has('a')) keyMove -= 1;
-        if (keys.has('arrowright') || keys.has('d')) keyMove += 1;
-        if (keyMove !== 0) {
-          targetX = clamp(sleigh.x + keyMove * 330 * dt, roadX + 20, roadX + roadW - 20);
+      if (state === 'clear') {
+        waitT -= dt;
+        wreathBurst += dt * 220;
+        if (waitT <= 0) setupStage(stage + 1);
+      } else if (state === 'fail') {
+        waitT -= dt;
+        if (waitT <= 0 && !ui.isOverShown) {
+          ui.isOverShown = true;
+          const best = setBest('wreath', score);
+          ui.showOver('Çarpıştı!', `Tur: ${stage} · Skor: ${score}\nRekor: ${best}`);
         }
-        if (targetX !== null) {
-          const tx = clamp(targetX, roadX + 20, roadX + roadW - 20);
-          const dx = tx - sleigh.x;
-          sleigh.x += dx * Math.min(1, dt * 11);
-          sleigh.tilt = clamp(dx * 0.012, -0.35, 0.35);
-        }
+      }
 
-        obsT -= dt;
-        if (obsT <= 0) { spawnRow(); obsT = Math.max(0.5, 165 / curSp); }
+      if (flying && state === 'play') {
+        const prevY = flying.y;
+        flying.y += flying.vy * dt;
+        const rimY = cy() + radius();
+        if (flying.y <= rimY && prevY >= cy()) {
+          flying = null;
+          const localA = normAngle(Math.PI / 2 - rot);
+          const hitArrow = stuckArrows.some(a => angleDiff(localA, a.angle) < 0.19);
+          const hitBlk = blockers.some(b => angleDiff(localA, b.angle) < 0.23);
 
-        chimT -= dt;
-        if (chimT <= 0) {
-          const leftSide = Math.random() < 0.5;
-          chimneys.push({
-            x: leftSide ? Math.max(20, bankW * 0.5) : Math.min(W - 20, roadX + roadW + bankW * 0.5),
-            y: -36, gifted: false
-          });
-          chimT = rand(1.1, 2.0);
-        }
+          if (hitArrow || hitBlk) {
+            state = 'fail';
+            waitT = 0.55;
+            shake = 10;
+            spawnParticles(particles, cx(), rimY, 22, ['#ff5252', '#ffd600', '#fff'], 200, 0.65, 3.8);
+            floats.push({ x: cx(), y: rimY - 12, text: 'SEKTİ!', color: '#ff5252', life: 0.9, maxLife: 0.9 });
+          } else {
+            // Çan / süs bonusu
+            for (let i = bells.length - 1; i >= 0; i--) {
+              if (angleDiff(localA, bells[i].angle) < 0.28) {
+                score += 35;
+                ui.flashLeds();
+                spawnParticles(particles, cx(), rimY, 16, ['#ffd600', '#fff', bells[i].color], 160, 0.55, 3.5);
+                floats.push({ x: cx() + 26, y: rimY, text: '🔔 +35', color: '#ffd600', life: 0.8, maxLife: 0.8 });
+                bells.splice(i, 1);
+              }
+            }
+            stuckArrows.push({ angle: localA, col: LED_COLORS[stuckArrows.length % LED_COLORS.length] });
+            arrowsLeft--;
+            score += 10;
+            spawnParticles(particles, cx(), rimY, 8, ['#fff', '#81d4fa'], 90, 0.3, 2.5);
+            updateHud();
 
-        pads.forEach(p => p.y += curSp * dt);
-        pads = pads.filter(p => {
-          if (Math.abs(p.x - sleigh.x) < p.w / 2 + 12 && Math.abs(p.y - sleigh.y) < p.h / 2 + 16) {
-            boostT = 1.65; bonus += 50; ui.flashLeds();
-            floats.push({ x: sleigh.x, y: sleigh.y - 26, text: 'LED HIZ! +50', color: '#00e676', life: 0.8, maxLife: 0.8 });
-            return false;
-          }
-          return p.y < H + 60;
-        });
-
-        chimneys.forEach(c => {
-          c.y += curSp * dt;
-          if (!c.gifted && Math.abs(c.y - sleigh.y) < 34) {
-            c.gifted = true;
-            const pts = Math.abs(c.x - sleigh.x) < roadW * 0.6 ? 30 : 20;
-            bonus += pts;
-            gifts.push({ sx: sleigh.x, sy: sleigh.y, c, t: 0, pts });
-          }
-        });
-        chimneys = chimneys.filter(c => c.y < H + 60);
-
-        for (let i = obstacles.length - 1; i >= 0; i--) {
-          const o = obstacles[i];
-          o.y += curSp * dt;
-          if (o.y > H + 50) { obstacles.splice(i, 1); continue; }
-          if (dist(o.x, o.y, sleigh.x, sleigh.y) < o.r + 11) {
-            if (boostT > 0) {
-              bonus += 40;
-              spawnParticles(particles, o.x, o.y, 14, LED_COLORS, 170, 0.5, 3.5);
-              floats.push({ x: o.x, y: o.y, text: '+40', color: '#ffd600', life: 0.65, maxLife: 0.65 });
-              obstacles.splice(i, 1);
-            } else {
-              over = true;
-              const tot = Math.floor(score) + bonus;
-              const best = setBest('sled', tot);
-              spawnParticles(particles, sleigh.x, sleigh.y, 20, ['#fff', '#ff5252', '#ffd600'], 180, 0.65, 4);
-              ui.showOver('Kaza Yaptın!', `Skor: ${tot}\nRekor: ${best}`);
+            if (arrowsLeft === 0) {
+              state = 'clear';
+              waitT = 0.72;
+              score += 100;
+              ui.flashLeds();
+              spawnParticles(particles, cx(), cy(), 30, LED_COLORS.concat('#fff', '#2e7d32'), 230, 0.8, 4.2);
+              floats.push({ x: cx(), y: cy(), text: `TUR ${stage} TAMAM! +100`, color: '#ffd600', life: 1.1, maxLife: 1.1 });
+              updateHud();
             }
           }
         }
-        updateHud();
       }
 
       // Çizim
-      ctx.fillStyle = '#c8e3f5';
+      ctx.save();
+      if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#07142b'); g.addColorStop(1, '#12305a');
+      ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#f2f9ff';
-      ctx.fillRect(roadX, 0, roadW, H);
-      // Şerit çizgileri
-      const off = (tNow * curSp) % 48;
-      ctx.strokeStyle = 'rgba(130, 175, 220, 0.45)';
-      ctx.lineWidth = 3;
-      ctx.setLineDash([22, 26]);
-      ctx.lineDashOffset = -off;
-      for (let i = 1; i <= 2; i++) {
-        const lx = roadX + (roadW / 3) * i;
-        ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, H); ctx.stroke();
-      }
-      ctx.setLineDash([]);
-      // Kenar LED bariyerleri
-      for (let y = (tNow * curSp) % 36 - 36; y < H; y += 36) {
-        ctx.fillStyle = LED_COLORS[Math.floor(Math.abs(y / 36 + tNow * 5)) % LED_COLORS.length];
-        ctx.beginPath(); ctx.arc(roadX - 2, y, 3.2, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(roadX + roadW + 2, y, 3.2, 0, Math.PI * 2); ctx.fill();
-      }
 
-      // Hız şeritleri
-      pads.forEach(p => {
+      snow.forEach(s => {
+        s.y += s.vy * dt;
+        if (s.y > H) { s.y = -6; s.x = Math.random() * W; }
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+      });
+
+      const wx = cx(), wy = cy(), R = radius();
+
+      ctx.save();
+      ctx.translate(wx, wy);
+      ctx.rotate(rot);
+
+      // Saplanmış oklar
+      stuckArrows.forEach(a => {
         ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.fillStyle = 'rgba(0,230,118,0.28)';
-        roundRectPath(ctx, -p.w / 2, -p.h / 2, p.w, p.h, 8); ctx.fill();
-        ctx.strokeStyle = LED_COLORS[Math.floor(tNow * 10) % LED_COLORS.length];
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(-12, 8); ctx.lineTo(0, -10); ctx.lineTo(12, 8);
-        ctx.stroke();
+        ctx.rotate(a.angle);
+        const off = wreathBurst;
+        ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(R - 8 + off, 0); ctx.lineTo(R + 34 + off, 0); ctx.stroke();
+        ctx.fillStyle = a.col;
+        ctx.beginPath(); ctx.moveTo(R + 28 + off, 0); ctx.lineTo(R + 38 + off, -5); ctx.lineTo(R + 34 + off, 0); ctx.lineTo(R + 38 + off, 5); ctx.closePath(); ctx.fill();
         ctx.restore();
       });
 
-      // Bacalı evler
-      chimneys.forEach(c => {
-        ctx.fillStyle = '#8d6e63';
-        roundRectPath(ctx, c.x - 18, c.y - 16, 36, 32, 4); ctx.fill();
-        ctx.fillStyle = '#fff';
-        roundRectPath(ctx, c.x - 20, c.y - 16, 40, 10, 4); ctx.fill();
-        ctx.fillStyle = '#37474f';
-        ctx.fillRect(c.x - 6, c.y - 6, 12, 12);
+      // Şeker kamışı engelleri
+      blockers.forEach(b => {
+        ctx.save();
+        ctx.rotate(b.angle);
+        const off = wreathBurst;
+        roundRectPath(ctx, R - 6 + off, -6, 26, 12, 5);
+        ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.strokeStyle = '#e53935'; ctx.lineWidth = 3.5; ctx.setLineDash([5, 5]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.restore();
       });
 
-      // Engeller
-      obstacles.forEach(o => {
-        if (o.kind === 'tree') {
-          drawPineTree(ctx, o.x, o.y, 0.58, tNow * 3, false);
-        } else {
-          ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
-          ctx.fillStyle = '#ffffff'; ctx.fill();
-          ctx.lineWidth = 2; ctx.strokeStyle = '#90caf9'; ctx.stroke();
-        }
+      // Altın çan / süs hedefleri
+      bells.forEach(bl => {
+        ctx.save();
+        ctx.rotate(bl.angle);
+        const off = wreathBurst;
+        ctx.fillStyle = bl.color;
+        ctx.beginPath(); ctx.arc(R + 14 + off, 0, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+        ctx.restore();
       });
 
-      // Atılan hediyeler
-      for (let i = gifts.length - 1; i >= 0; i--) {
-        const gf = gifts[i];
-        gf.t += dt * 3.1;
-        if (gf.t >= 1) {
-          floats.push({ x: gf.c.x, y: gf.c.y - 12, text: `🎁 +${gf.pts}`, color: '#ffd600', life: 0.75, maxLife: 0.75 });
-          spawnParticles(particles, gf.c.x, gf.c.y, 10, ['#ffd600', '#ff5252', '#fff'], 100, 0.45, 2.8);
-          gifts.splice(i, 1);
-          continue;
+      // Çelenk halkası (yeşil çam & LED ışıklar)
+      if (state !== 'clear') {
+        ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2);
+        ctx.strokeStyle = '#1b5e20'; ctx.lineWidth = 22; ctx.stroke();
+        ctx.strokeStyle = '#2e7d32'; ctx.lineWidth = 14; ctx.stroke();
+        for (let i = 0; i < 12; i++) {
+          const a = (Math.PI * 2 * i) / 12;
+          ctx.fillStyle = LED_COLORS[(Math.floor(tNow * 6) + i) % LED_COLORS.length];
+          ctx.beginPath(); ctx.arc(Math.cos(a) * R, Math.sin(a) * R, 4, 0, Math.PI * 2); ctx.fill();
         }
-        const gx = gf.sx + (gf.c.x - gf.sx) * gf.t;
-        const gy = gf.sy + (gf.c.y - gf.sy) * gf.t - Math.sin(gf.t * Math.PI) * 44;
-        drawGiftBox(ctx, gx - 8, gy - 8, 16, 16, '#e53935', '#ffd600');
+        // İçte WA Okçuluk Hedefi
+        const ir = R - 10;
+        [[1, '#fff'], [0.8, '#222'], [0.6, '#00a8e8'], [0.4, '#e31c25'], [0.2, '#ffe600']].forEach(ring => {
+          ctx.beginPath(); ctx.arc(0, 0, ir * ring[0], 0, Math.PI * 2);
+          ctx.fillStyle = ring[1]; ctx.fill();
+          ctx.lineWidth = 0.8; ctx.strokeStyle = '#111'; ctx.stroke();
+        });
       }
-
-      // Kızak
-      ctx.save();
-      ctx.translate(sleigh.x, sleigh.y);
-      ctx.rotate(sleigh.tilt);
-      if (boostT > 0) {
-        ctx.shadowColor = LED_COLORS[Math.floor(tNow * 14) % LED_COLORS.length];
-        ctx.shadowBlur = 16;
-      }
-      ctx.fillStyle = '#8d6e63';
-      ctx.fillRect(-15, -24, 5, 48); ctx.fillRect(10, -24, 5, 48);
-      roundRectPath(ctx, -12, -20, 24, 40, 8);
-      ctx.fillStyle = '#d32f2f'; ctx.fill();
-      ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, -2, 8, 0, Math.PI * 2);
-      ctx.fillStyle = '#fff'; ctx.fill();
-      ctx.fillStyle = '#e53935';
-      ctx.beginPath(); ctx.arc(0, -5, 5.5, Math.PI, 0); ctx.fill();
       ctx.restore();
 
-      updateAndDrawParticles(ctx, particles, dt, 60);
+      // Uçan ok
+      if (flying) {
+        ctx.save();
+        ctx.translate(flying.x, flying.y);
+        ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(0, 28); ctx.lineTo(0, -10); ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(-4.5, -6); ctx.lineTo(4.5, -6); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ff5252';
+        ctx.beginPath(); ctx.moveTo(0, 26); ctx.lineTo(-5, 34); ctx.lineTo(0, 30); ctx.lineTo(5, 34); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
+      // Alttaki hazır ok + yay
+      const by = bowY();
+      ctx.save();
+      ctx.translate(wx, by);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(-34, 0); ctx.lineTo(0, flying ? 4 : 16); ctx.lineTo(34, 0); ctx.stroke();
+      ctx.strokeStyle = '#ff8f00'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(-34, 0); ctx.quadraticCurveTo(0, -28, 34, 0); ctx.stroke();
+      if (!flying && arrowsLeft > 0) {
+        ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(0, 16); ctx.lineTo(0, -26); ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.moveTo(0, -32); ctx.lineTo(-4, -23); ctx.lineTo(4, -23); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+
+      // Kalan ok göstergesi (sol alt)
+      for (let i = 0; i < arrowsLeft; i++) {
+        const ay = H - 36 - i * 11;
+        ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(16, ay); ctx.lineTo(40, ay); ctx.stroke();
+        ctx.fillStyle = '#ff5252';
+        ctx.beginPath(); ctx.arc(40, ay, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+
+      updateAndDrawParticles(ctx, particles, dt);
       updateAndDrawFloats(ctx, floats, dt);
+      ctx.restore();
     };
   }
 
-  /* ==================== OYUN 6: JETPACK KARDAN ADAM ==================== */
+  /* ==================== OYUN 6: OKÇU KARDAN ADAM (AŞAĞI OK ATARAK YÜKSELME) ==================== */
   function startJetpackGame(ui) {
     const { ctx, signal } = ui;
     let W = ui.W, H = ui.H;
-    const GROUND_H = 54, PIPE_W = 54, GRAV = 1080, FLAP = -390;
-    let p, pipes, particles, floats, score, state, spawnT, tNow;
+    const GROUND_H = 54, PIPE_W = 54, GRAV = 1080, FLAP = -392;
+    let p, pipes, shotArrows, particles, floats, score, state, spawnT, tNow, recoilT;
 
     function updateHud() { ui.setStats(`Skor: ${score} · Rekor: ${getBest('jetpack')}`); }
 
     function resetAll() {
       p = { x: Math.min(115, W * 0.28), y: H * 0.44, vy: 0, r: 17 };
-      pipes = []; particles = []; floats = [];
-      score = 0; state = 'ready'; spawnT = 0.25; tNow = 0;
+      pipes = []; shotArrows = []; particles = []; floats = [];
+      score = 0; state = 'ready'; spawnT = 0.25; tNow = 0; recoilT = 0;
       updateHud();
     }
 
@@ -1700,7 +2189,17 @@
       if (state === 'over') return;
       if (state === 'ready') state = 'play';
       p.vy = FLAP;
-      spawnParticles(particles, p.x - 10, p.y + 12, 8, ['#fff', '#d7ccc8', '#8d6e63'], 95, 0.42, 4.2);
+      recoilT = 0.16;
+      // Her tıklamada aşağı doğru gerçek ok fırlatır
+      shotArrows.push({
+        x: p.x,
+        y: p.y + 18,
+        vx: -28,
+        vy: 560,
+        stuck: false,
+        life: 1.4
+      });
+      spawnParticles(particles, p.x, p.y + 20, 7, ['#fff', '#ffd600', '#e1f5fe'], 90, 0.35, 3);
     }
 
     ui.canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); flap(); }, { signal });
@@ -1743,6 +2242,9 @@
 
     return function step(dt) {
       tNow += dt;
+      if (recoilT > 0) recoilT = Math.max(0, recoilT - dt);
+      const curSp = state === 'play' ? Math.min(230, 165 + score * 2.2) : 0;
+
       const g = ctx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, '#07142b'); g.addColorStop(1, '#1e4273');
       ctx.fillStyle = g;
@@ -1751,7 +2253,6 @@
       if (state === 'ready') {
         p.y = H * 0.44 + Math.sin(tNow * 4) * 10;
       } else if (state === 'play') {
-        const sp = Math.min(230, 165 + score * 2.2);
         p.vy += GRAV * dt;
         p.y += p.vy * dt;
         if (p.y < 18) { p.y = 18; p.vy = Math.max(0, p.vy); }
@@ -1761,7 +2262,7 @@
 
         for (let i = pipes.length - 1; i >= 0; i--) {
           const pp = pipes[i];
-          pp.x -= sp * dt;
+          pp.x -= curSp * dt;
           if (!pp.scored && pp.x + PIPE_W < p.x) {
             pp.scored = true; score++;
             floats.push({ x: p.x, y: p.y - 26, text: '+1', color: '#ffd600', life: 0.65, maxLife: 0.65 });
@@ -1771,9 +2272,7 @@
           if (pp.x + PIPE_W < -20) { pipes.splice(i, 1); continue; }
 
           const inX = p.x + p.r - 4 > pp.x && p.x - p.r + 4 < pp.x + PIPE_W;
-          if (inX && (p.y - p.r + 4 < pp.gapY || p.y + p.r - 4 > pp.gapY + pp.gap)) {
-            state = 'over';
-          }
+          if (inX && (p.y - p.r + 4 < pp.gapY || p.y + p.r - 4 > pp.gapY + pp.gap)) state = 'over';
         }
         if (p.y + p.r > H - GROUND_H) state = 'over';
 
@@ -1784,12 +2283,39 @@
         }
       }
 
+      // Aşağı atılan oklar
+      for (let i = shotArrows.length - 1; i >= 0; i--) {
+        const a = shotArrows[i];
+        a.life -= dt;
+        if (a.life <= 0) { shotArrows.splice(i, 1); continue; }
+        if (!a.stuck) {
+          a.x += (a.vx - curSp * 0.45) * dt;
+          a.y += a.vy * dt;
+          if (a.y >= H - GROUND_H + 6) {
+            a.y = H - GROUND_H + 6;
+            a.stuck = true;
+            spawnParticles(particles, a.x, a.y - 4, 5, ['#fff', '#e3f2fd'], 70, 0.25, 2.2);
+          }
+        } else {
+          a.x -= curSp * dt;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, a.life * 1.4);
+        ctx.translate(a.x, a.y);
+        ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(0, 2); ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.moveTo(0, 8); ctx.lineTo(-3.8, 0); ctx.lineTo(3.8, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ff5252';
+        ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(-4.5, -28); ctx.lineTo(0, -25); ctx.lineTo(4.5, -28); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
       pipes.forEach(pp => {
         drawCandyPillar(pp.x, 0, PIPE_W, pp.gapY, true);
         drawCandyPillar(pp.x, pp.gapY + pp.gap, PIPE_W, H - GROUND_H - (pp.gapY + pp.gap), false);
       });
 
-      // Zemin kar + mini LED ışıklar
       ctx.fillStyle = '#e8f4fc';
       ctx.fillRect(0, H - GROUND_H, W, GROUND_H);
       for (let x = 16; x < W; x += 34) {
@@ -1797,19 +2323,22 @@
         ctx.beginPath(); ctx.arc(x, H - GROUND_H + 8, 3, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Jetpack Kardan Adam
+      // Aşağı bakan yay tutan kardan adam
       ctx.save();
       ctx.translate(p.x, p.y);
-      ctx.rotate(clamp(p.vy / 580, -0.42, 0.6));
-      // Jetpack
-      roundRectPath(ctx, -20, -4, 10, 18, 3);
-      ctx.fillStyle = '#6d4c41'; ctx.fill();
-      ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.rotate(clamp(p.vy / 640, -0.35, 0.45));
+
+      // Yay (kardan adamın altında aşağı bakar)
+      const strPull = recoilT > 0 ? -4 : 6;
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-16, 13); ctx.lineTo(0, 10 - strPull); ctx.lineTo(16, 13); ctx.stroke();
+      ctx.strokeStyle = '#ff8f00'; ctx.lineWidth = 3.6;
+      ctx.beginPath(); ctx.moveTo(-16, 13); ctx.quadraticCurveTo(0, 26, 16, 13); ctx.stroke();
+
       // Kardan adam gövde & kafa
       ctx.beginPath(); ctx.arc(0, 6, 12, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
       ctx.beginPath(); ctx.arc(0, -8, 10, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#90caf9'; ctx.lineWidth = 1.4; ctx.stroke();
-      // Atkı & bere & burun
       ctx.fillStyle = '#e53935'; ctx.fillRect(-10, 0, 20, 4);
       ctx.beginPath(); ctx.moveTo(-9, -13); ctx.quadraticCurveTo(0, -28, 9, -13); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(4, -9, 1.8, 0, Math.PI * 2); ctx.fill();
@@ -1821,10 +2350,9 @@
       updateAndDrawFloats(ctx, floats, dt);
 
       if (state === 'ready') {
-        ctx.font = '800 20px sans-serif';
-        ctx.textAlign = 'center';
+        ctx.font = '800 19px sans-serif'; ctx.textAlign = 'center';
         ctx.fillStyle = '#ffd600';
-        ctx.fillText('Dokun ve Uç! ☕', W / 2, H * 0.28);
+        ctx.fillText('Dokun ve Aşağı Ok At! 🏹', W / 2, H * 0.28);
       }
     };
   }
@@ -1834,7 +2362,7 @@
     archery: startArcheryGame,
     defense: startDefenseGame,
     stack: startStackGame,
-    sled: startSledGame,
+    wreath: startWreathGame,
     jetpack: startJetpackGame
   };
 
@@ -1901,7 +2429,7 @@
 
     let flashTimer = null;
     const ui = {
-      canvas, ctx, ac, signal, fireBtn, W: 360, H: 520,
+      canvas, ctx, ac, signal, fireBtn, W: 360, H: 520, isOverShown: false,
       onResize: null, onRestart: null,
       setStats: (txt) => { statsEl.textContent = txt; },
       flashLeds: () => {
@@ -1910,6 +2438,7 @@
         flashTimer = setTimeout(() => topbar.classList.remove('nyg-led-flash'), 550);
       },
       showOver: (title, text) => {
+        ui.isOverShown = true;
         overlay.querySelector('#nygOverTitle').textContent = title;
         overlay.querySelector('#nygOverText').textContent = text;
         overModal.style.display = 'flex';
@@ -1933,6 +2462,7 @@
     overlay.querySelector('#nygMenuBtn').addEventListener('click', close, { signal });
     overlay.querySelector('#nygRetryBtn').addEventListener('click', () => {
       overModal.style.display = 'none';
+      ui.isOverShown = false;
       if (ui.onRestart) ui.onRestart();
     }, { signal });
 
