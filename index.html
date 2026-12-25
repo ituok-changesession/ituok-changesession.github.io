@@ -2754,7 +2754,7 @@
       if(nyGamesLoadPromise) return nyGamesLoadPromise;
       nyGamesLoadPromise = new Promise((resolve, reject) => {
         const s = document.createElement('script');
-        s.src = './ny-games.js?v=2';
+        s.src = './ny-games.js?v=3';
         s.defer = true;
         s.onload = () => resolve();
         s.onerror = () => {
