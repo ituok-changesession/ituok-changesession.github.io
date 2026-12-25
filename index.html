@@ -303,8 +303,43 @@
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
+      touch-action: manipulation;
       filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.32));
-      transition: transform 0.15s ease;
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+    .ny-egg-warm {
+      filter: drop-shadow(0 0 10px rgba(255, 110, 64, 0.9)) saturate(1.25) brightness(1.06);
+    }
+    .ny-egg-hot {
+      filter: drop-shadow(0 0 14px rgba(255, 30, 60, 1)) saturate(1.45) brightness(1.12);
+    }
+    .ny-egg-warm .ny-actor-svg { animation: nyEggShiver 0.35s infinite ease-in-out; }
+    .ny-egg-hot .ny-actor-svg { animation: nyEggShiver 0.16s infinite ease-in-out; }
+    @keyframes nyEggShiver {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-3.5deg) scale(1.03); }
+      75% { transform: rotate(3.5deg) scale(1.03); }
+    }
+    .ny-egg-bar {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 68px;
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .ny-egg-bar > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ffea00, #ff5722, #ff1744);
+      box-shadow: 0 0 6px #ffea00;
+      transition: width 0.12s ease;
     }
     .ny-corner-actor:active { transform: scale(0.94); }
     #nyActorLeft { left: 4px; }
@@ -363,7 +398,7 @@
   <!-- YILBAŞI KAR VE SÜS KATMANLARI -->
   <canvas id="nySnowCanvas"></canvas>
 
-  <div id="nyActorLeft" class="ny-corner-actor" title="Kartopu fırlatmak için dokun!" onclick="triggerSnowballThrow('left')">
+  <div id="nyActorLeft" class="ny-corner-actor" title="Kartopu fırlatmak için dokun!" onclick="onSnowmanTap('left')">
     <svg id="nySvgLeft" class="ny-actor-svg" viewBox="0 0 130 110">
       <!-- Mini Yılbaşı Ağacı -->
       <polygon points="24,18 6,48 42,48" fill="#1b5e20" stroke="#0d3b12" stroke-width="1.5"/>
@@ -402,7 +437,7 @@
     </svg>
   </div>
 
-  <div id="nyActorRight" class="ny-corner-actor" title="Kartopu fırlatmak için dokun!" onclick="triggerSnowballThrow('right')">
+  <div id="nyActorRight" class="ny-corner-actor" title="Kartopu fırlatmak için dokun!" onclick="onSnowmanTap('right')">
     <svg id="nySvgRight" class="ny-actor-svg" viewBox="0 0 130 110">
       <!-- Sağ Kardan Adam (Sola Bakan) -->
       <g id="nySnowmanRightGroup">
@@ -2707,6 +2742,100 @@
       requestAnimationFrame(animateNewYear);
     }
 
+    /* ==================== KARDAN ADAM EASTER EGG TETİKLEYİCİ ==================== */
+    const NY_EGG_STATE = {
+      left:  { count: 0, timer: null, barEl: null },
+      right: { count: 0, timer: null, barEl: null }
+    };
+    let nyGamesLoadPromise = null;
+
+    function loadNyGamesScript(){
+      if(window.NYGames) return Promise.resolve();
+      if(nyGamesLoadPromise) return nyGamesLoadPromise;
+      nyGamesLoadPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = './ny-games.js?v=1';
+        s.defer = true;
+        s.onload = () => resolve();
+        s.onerror = () => {
+          nyGamesLoadPromise = null;
+          reject(new Error('Oyun dosyası yüklenemedi.'));
+        };
+        document.head.appendChild(s);
+      });
+      return nyGamesLoadPromise;
+    }
+
+    function resetSnowmanEgg(side){
+      const st = NY_EGG_STATE[side];
+      if(!st) return;
+      st.count = 0;
+      clearTimeout(st.timer);
+      st.timer = null;
+      const actor = document.getElementById(side === 'left' ? 'nyActorLeft' : 'nyActorRight');
+      if(actor){
+        actor.classList.remove('ny-egg-warm', 'ny-egg-hot');
+        if(st.barEl){ st.barEl.remove(); st.barEl = null; }
+      }
+    }
+
+    function onSnowmanTap(side){
+      if(!nyActive || nyPaused) return;
+      const st = NY_EGG_STATE[side];
+      const actor = document.getElementById(side === 'left' ? 'nyActorLeft' : 'nyActorRight');
+      if(!st || !actor) return;
+
+      st.count++;
+      if(st.count < 20) triggerSnowballThrow(side);
+
+      clearTimeout(st.timer);
+      st.timer = setTimeout(() => resetSnowmanEgg(side), 2800);
+
+      if(st.count === 10){
+        loadNyGamesScript().catch(() => {});
+      }
+
+      if(st.count >= 10 && st.count < 15){
+        actor.classList.add('ny-egg-warm');
+        actor.classList.remove('ny-egg-hot');
+      } else if(st.count >= 15 && st.count < 20){
+        actor.classList.remove('ny-egg-warm');
+        actor.classList.add('ny-egg-hot');
+        if(!st.barEl){
+          const bar = document.createElement('div');
+          bar.className = 'ny-egg-bar';
+          bar.innerHTML = '<span></span>';
+          actor.appendChild(bar);
+          st.barEl = bar;
+        }
+        const pct = Math.min(100, ((st.count - 10) / 10) * 100);
+        st.barEl.firstElementChild.style.width = `${pct}%`;
+
+        const rect = actor.getBoundingClientRect();
+        spawnSnowBurst(
+          rect.left + rect.width * 0.5,
+          rect.top + 8,
+          ['#ffd600', '#ff5252', '#00e676', '#ffffff']
+        );
+      }
+
+      if(st.count >= 20){
+        resetSnowmanEgg(side);
+        setNewYearVisible(false);
+        loadNyGamesScript()
+          .then(() => {
+            window.NYGames.launch(side, () => {
+              setNewYearVisible(true);
+              resetSnowmanEgg(side);
+            });
+          })
+          .catch(() => {
+            setNewYearVisible(true);
+            showToast('Oyunlar yüklenemedi, tekrar dene.', 'error');
+          });
+      }
+    }
+    
     document.addEventListener('DOMContentLoaded', initNewYearEffects);
   </script>
 </body>
