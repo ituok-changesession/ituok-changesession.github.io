@@ -5,16 +5,8 @@
   const LAST_GAME = { left: null, right: null };
 
   const POOLS = {
-    left: [
-      { id: 'tank', title: "LED'li Kartopu Tankı", hint: 'Sürükle: sür/nişan al · AT: baktığın yöne ateş!' },
-      { id: 'archery', title: 'Yılbaşı Yay & Rüzgar', hint: 'Çek-bırak · Hızlı cisim = çok puan · 5 cisim kaçmasın!' },
-      { id: 'defense', title: 'Kardan Adam Savunması', hint: 'Dokun/basılı tut · Rüzgara dikkat · Kardan adamı koru!' }
-    ],
-    right: [
-      { id: 'stack', title: 'Hedef Kulesi', hint: 'Dokun: kare okçuluk hedeflerini tam üst üste bırak!' },
-      { id: 'wreath', title: 'Çelenk Okçusu', hint: 'Dokun: dönen yılbaşı çelengine saplanan oklara değmeden at!' },
-      { id: 'jetpack', title: 'Okçu Kardan Adam', hint: 'Dokun: aşağı ok atıp geri tepmeyle yüksel!' }
-    ]
+    left: ['tank', 'archery', 'defense'],
+    right: ['stack', 'wreath', 'jetpack']
   };
 
   let active = null;
@@ -116,6 +108,25 @@
     return d <= r ? { x: px, y: py, d } : null;
   }
 
+  function segRectHit(x1, y1, x2, y2, b, pad = 0) {
+    const minX = b.x - pad, maxX = b.x + b.w + pad;
+    const minY = b.y - pad, maxY = b.y + b.h + pad;
+    let t0 = 0, t1 = 1;
+    const dx = x2 - x1, dy = y2 - y1;
+    const checks = [[-dx, x1 - minX], [dx, maxX - x1], [-dy, y1 - minY], [dy, maxY - y1]];
+    for (let i = 0; i < 4; i++) {
+      const p = checks[i][0], q = checks[i][1];
+      if (Math.abs(p) < 1e-8) {
+        if (q < 0) return false;
+      } else {
+        const r = q / p;
+        if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+        else { if (r < t0) return false; if (r < t1) t1 = r; }
+      }
+    }
+    return t0 <= t1;
+  }
+
   function resolveCircleRect(cx, cy, r, b) {
     const nx = clamp(cx, b.x, b.x + b.w);
     const ny = clamp(cy, b.y, b.y + b.h);
@@ -206,7 +217,6 @@
     ctx.translate(cx, cy + recoil * 5);
     if (flash) ctx.filter = 'brightness(1.5) sepia(0.4) hue-rotate(-30deg)';
 
-    // Gövde
     ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = '#90caf9';
     ctx.lineWidth = 2;
@@ -214,14 +224,12 @@
     ctx.beginPath(); ctx.arc(0, -10, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.arc(0, -30, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    // Kırmızı atkı + LED uçlar
     ctx.fillStyle = '#d32f2f';
     roundRectPath(ctx, -13, -21, 26, 6, 3); ctx.fill();
     ctx.fillRect(4, -17, 6, 16);
     ctx.fillStyle = LED_COLORS[Math.floor(tNow * 5) % LED_COLORS.length];
     ctx.beginPath(); ctx.arc(7, -2, 2.2, 0, Math.PI * 2); ctx.fill();
 
-    // Düğmeler
     ctx.fillStyle = '#222';
     ctx.beginPath();
     ctx.arc(0, -8, 2, 0, Math.PI * 2);
@@ -229,7 +237,6 @@
     ctx.arc(0, 12, 2.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Göz & Havuç Burun
     ctx.beginPath();
     ctx.arc(-4.5, -33, 1.8, 0, Math.PI * 2);
     ctx.arc(4.5, -33, 1.8, 0, Math.PI * 2);
@@ -239,7 +246,6 @@
     ctx.moveTo(-2, -30); ctx.lineTo(10, -28); ctx.lineTo(-2, -26);
     ctx.closePath(); ctx.fill();
 
-    // Noel Baba Şapkası
     ctx.fillStyle = '#e53935';
     ctx.beginPath();
     ctx.moveTo(-12, -39);
@@ -249,7 +255,6 @@
     roundRectPath(ctx, -13, -41, 26, 5, 2.5); ctx.fill();
     ctx.beginPath(); ctx.arc(10, -47, 3.6, 0, Math.PI * 2); ctx.fill();
 
-    // Kollar + hazır kartopu
     ctx.strokeStyle = '#5d4037'; ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(-14, -10); ctx.lineTo(-26, -19);
@@ -268,7 +273,6 @@
     ctx.rect(x, y, w, h);
     ctx.clip();
 
-    // Standart WA okçuluk renk şeritleri (kesildiğinde halka da kesilir!)
     const fcx = faceX + faceW / 2;
     const layers = [
       { ratio: 1.0, fill: '#f8fafc' },
@@ -285,7 +289,6 @@
       ctx.fillRect(fcx - lw / 2, y, lw, h);
     });
 
-    // Düşük kontrastlı dikey çerçeve ve hafif üst kar/köpük efekti
     ctx.strokeStyle = 'rgba(0,0,0,0.25)';
     ctx.lineWidth = 1;
     layers.forEach(l => {
@@ -296,7 +299,6 @@
       ctx.stroke();
     });
 
-    // Merkez çizgisi (altın hedef ekseni)
     ctx.strokeStyle = 'rgba(0,0,0,0.45)';
     ctx.lineWidth = 1.2;
     ctx.beginPath();
@@ -304,11 +306,9 @@
     ctx.moveTo(fcx - 5, y + h / 2); ctx.lineTo(fcx + 5, y + h / 2);
     ctx.stroke();
 
-    // Üst yüzey köpük/kar şeridi
     ctx.fillStyle = 'rgba(255,255,255,0.45)';
     ctx.fillRect(x, y, w, 4);
 
-    // Alt yılbaşı LED kenar noktaları
     if (ledPhase !== undefined) {
       for (let lx = x + 8; lx < x + w - 4; lx += 16) {
         ctx.fillStyle = LED_COLORS[(Math.floor(ledPhase + lx / 16)) % LED_COLORS.length];
@@ -359,9 +359,16 @@
         border-bottom-color: #00e676;
         box-shadow: 0 3px 18px rgba(0, 230, 118, 0.8), 0 0 12px rgba(255, 234, 0, 0.8);
       }
-      .nyg-title-wrap { min-width: 0; line-height: 1.2; }
-      .nyg-title { font-size: 14px; font-weight: 800; color: #ffd600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .nyg-stats { font-size: 11px; color: #cde4ff; }
+      .nyg-stats {
+        min-width: 0;
+        font-size: 13px;
+        font-weight: 700;
+        color: #eaf4ff;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
       .nyg-exit {
         flex-shrink: 0;
         border: none;
@@ -386,26 +393,10 @@
         height: 100%;
         touch-action: none;
       }
-      .nyg-hint {
-        position: absolute;
-        left: 50%;
-        bottom: 10px;
-        transform: translateX(-50%);
-        background: rgba(0, 0, 0, 0.58);
-        color: #eaf4ff;
-        padding: 4px 10px;
-        border-radius: 99px;
-        font-size: 11px;
-        white-space: nowrap;
-        max-width: 94%;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        pointer-events: none;
-      }
       .nyg-fire-btn {
         position: absolute;
         right: 16px;
-        bottom: 34px;
+        bottom: 24px;
         width: 68px;
         height: 68px;
         border-radius: 50%;
@@ -467,7 +458,7 @@
     const M = 14, TANK_R = 14, BUL_R = 5.5;
     let score = 0, wave = 1, over = false, tNow = 0, shake = 0, nextUid = 1;
     let player, enemies = [], bullets = [], boxes = [], powerups = [], particles = [], floats = [];
-    let fireCooldown = 0, pwrSpawnT = 4.2;
+    let fireCooldown = 0, pwrSpawnT = 3.2;
 
     ui.fireBtn.style.display = 'flex';
     const keys = new Set();
@@ -495,6 +486,49 @@
       });
     }
 
+    function hasLoS(x1, y1, x2, y2, pad = BUL_R - 0.5) {
+      for (let i = 0; i < boxes.length; i++) {
+        if (segRectHit(x1, y1, x2, y2, boxes[i], pad)) return false;
+      }
+      return true;
+    }
+
+    function findBankShotAngle(ox, oy, tx, ty) {
+      const candidates = [
+        { mx: tx, my: 2 * M - ty, wall: 't' },
+        { mx: tx, my: 2 * (H - M) - ty, wall: 'b' },
+        { mx: 2 * M - tx, my: ty, wall: 'l' },
+        { mx: 2 * (W - M) - tx, my: ty, wall: 'r' }
+      ];
+      for (let i = 0; i < candidates.length; i++) {
+        const c = candidates[i];
+        let bx = 0, by = 0, t = 0;
+        if (c.wall === 't' || c.wall === 'b') {
+          const wy = c.wall === 't' ? M : H - M;
+          const den = c.my - oy;
+          if (Math.abs(den) < 1) continue;
+          t = (wy - oy) / den;
+          if (t <= 0 || t >= 1) continue;
+          bx = ox + (c.mx - ox) * t;
+          by = wy;
+          if (bx <= M + BUL_R || bx >= W - M - BUL_R) continue;
+        } else {
+          const wx = c.wall === 'l' ? M : W - M;
+          const den = c.mx - ox;
+          if (Math.abs(den) < 1) continue;
+          t = (wx - ox) / den;
+          if (t <= 0 || t >= 1) continue;
+          bx = wx;
+          by = oy + (c.my - oy) * t;
+          if (by <= M + BUL_R || by >= H - M - BUL_R) continue;
+        }
+        if (hasLoS(ox, oy, bx, by, BUL_R) && hasLoS(bx, by, tx, ty, BUL_R)) {
+          return Math.atan2(c.my - oy, c.mx - ox);
+        }
+      }
+      return null;
+    }
+
     function spawnWave(wNum) {
       buildBoxes();
       enemies = [];
@@ -506,9 +540,11 @@
           uid: nextUid++,
           x: ex, y: ey, angle: Math.PI / 2,
           dir: rand(0.3, Math.PI - 0.3), turnT: rand(1.0, 2.2),
-          fireT: rand(1.2, 2.5), chargeT: 0,
-          speed: 54 + Math.min(48, wNum * 8),
-          ledOff: i * 1.3
+          fireT: rand(0.9, 1.8), chargeT: 0,
+          speed: 74 + Math.min(54, wNum * 9),
+          ledOff: i * 1.3,
+          speedT: 0, shield: false, weaponMode: 'normal', weaponT: 0, arrowAmmo: 0,
+          flankSign: i % 2 === 0 ? 1 : -1, flipT: rand(2.2, 4.2), wallHitCD: 0
         });
       }
       if (wNum > 1) floats.push({ x: W / 2, y: H / 2 - 20, text: `DALGA ${wNum}!`, color: '#ffd600', life: 1.1, maxLife: 1.1 });
@@ -518,22 +554,67 @@
       if (powerups.length >= 3) return;
       const kinds = ['speed', 'shield', 'bounce', 'arrow'];
       const kind = kinds[Math.floor(Math.random() * kinds.length)];
-      for (let tries = 0; tries < 20; tries++) {
+      for (let tries = 0; tries < 22; tries++) {
         const px = rand(M + 34, W - M - 34);
         const py = rand(M + 70, H - M - 70);
-        if (dist(px, py, player.x, player.y) < 60) continue;
-        if (boxes.some(b => px > b.x - 22 && px < b.x + b.w + 22 && py > b.y - 22 && py < b.y + b.h + 22)) continue;
+        if (dist(px, py, player.x, player.y) < 58) continue;
+        if (boxes.some(b => px > b.x - 24 && px < b.x + b.w + 24 && py > b.y - 24 && py < b.y + b.h + 24)) continue;
         if (powerups.some(o => dist(px, py, o.x, o.y) < 42)) continue;
         powerups.push({ kind, x: px, y: py, life: 12 });
         return;
       }
     }
 
+    function applyPowerup(target, p, isPlayer) {
+      if (p.kind === 'speed') {
+        target.speedT = 7.5;
+        floats.push({ x: p.x, y: p.y, text: isPlayer ? 'HIZ!' : 'RAKİP HIZ!', color: '#00e5ff', life: 0.9, maxLife: 0.9 });
+      } else if (p.kind === 'shield') {
+        target.shield = true;
+        floats.push({ x: p.x, y: p.y, text: isPlayer ? 'KALKAN!' : 'RAKİP KALKAN!', color: '#4fc3f7', life: 0.9, maxLife: 0.9 });
+      } else if (p.kind === 'bounce') {
+        target.weaponMode = 'bounce';
+        target.weaponT = 8.5;
+        target.arrowAmmo = 0;
+        floats.push({ x: p.x, y: p.y, text: isPlayer ? '4× SEKME!' : 'RAKİP 4×SEK!', color: '#ff4081', life: 0.95, maxLife: 0.95 });
+      } else {
+        target.weaponMode = 'arrow';
+        target.arrowAmmo = 3;
+        target.weaponT = 0;
+        floats.push({ x: p.x, y: p.y, text: isPlayer ? 'ARBALET ×3!' : 'RAKİP OK ×3!', color: '#ffd600', life: 0.95, maxLife: 0.95 });
+      }
+      if (isPlayer) ui.flashLeds();
+      spawnParticles(particles, p.x, p.y, 14, LED_COLORS.concat('#fff'), 150, 0.5, 3.2);
+      if (isPlayer) updateHud();
+    }
+
+    function damagePlayer() {
+      if (player.invuln > 0 || over) return;
+      if (player.shield) {
+        player.shield = false;
+        player.invuln = 0.95;
+        spawnParticles(particles, player.x, player.y, 18, ['#00e5ff', '#fff'], 170, 0.5, 3.5);
+        floats.push({ x: player.x, y: player.y - 16, text: 'KALKAN KIRILDI!', color: '#00e5ff', life: 0.85, maxLife: 0.85 });
+      } else {
+        player.hp--;
+        player.invuln = 1.3;
+        shake = 9;
+        spawnParticles(particles, player.x, player.y, 16, ['#ff5252', '#fff', '#ffd600'], 160, 0.55, 3.5);
+        if (player.hp <= 0) {
+          over = true;
+          const best = setBest('tank', score);
+          ui.showOver('Oyun Bitti!', `Skor: ${score} · Dalga: ${wave}\nRekor: ${best}`);
+        }
+      }
+      updateHud();
+    }
+
     function resetAll() {
-      score = 0; wave = 1; over = false; bullets = []; powerups = []; particles = []; floats = []; shake = 0; pwrSpawnT = 3.6;
+      score = 0; wave = 1; over = false; bullets = []; powerups = []; particles = []; floats = []; shake = 0; pwrSpawnT = 3.2;
       player = {
-        x: W / 2, y: H - M - 48, angle: -Math.PI / 2, hp: 3, invuln: 1.0,
-        speedT: 0, shield: false, weaponMode: 'normal', weaponT: 0
+        uid: 'p',
+        x: W / 2, y: H - M - 48, vx: 0, vy: 0, angle: -Math.PI / 2, hp: 3, invuln: 1.0,
+        speedT: 0, shield: false, weaponMode: 'normal', weaponT: 0, arrowAmmo: 0
       };
       spawnWave(1);
       updateHud();
@@ -545,59 +626,64 @@
       if (player.speedT > 0) tags.push(`⚡${Math.ceil(player.speedT)}s`);
       if (player.shield) tags.push('🛡️');
       if (player.weaponMode === 'bounce') tags.push(`🔁4x:${Math.ceil(player.weaponT)}s`);
-      if (player.weaponMode === 'arrow') tags.push(`🏹${Math.ceil(player.weaponT)}s`);
+      if (player.weaponMode === 'arrow' && player.arrowAmmo > 0) tags.push(`🏹${player.arrowAmmo}`);
       ui.setStats(`Skor:${score} · D${wave} · ${hearts}${tags.length ? ' · ' + tags.join(' ') : ''}`);
     }
 
     function fireFrom(origin, angle, owner) {
-      if (owner === 'p') {
-        const isArrow = player.weaponMode === 'arrow';
-        const isBounce = player.weaponMode === 'bounce';
-        const maxActive = isArrow ? 5 : (isBounce ? 4 : 4);
-        if (bullets.filter(b => b.owner === 'p').length >= maxActive) return;
+      const isArrow = origin.weaponMode === 'arrow' && origin.arrowAmmo > 0;
+      const isBounce = origin.weaponMode === 'bounce';
 
+      if (owner === 'p') {
         if (isArrow) {
-          bullets.push({
-            x: origin.x + Math.cos(angle) * (TANK_R + 10),
-            y: origin.y + Math.sin(angle) * (TANK_R + 10),
-            vx: Math.cos(angle) * 470,
-            vy: Math.sin(angle) * 470,
-            angle,
-            owner: 'p',
-            isArrow: true,
-            hitSet: new Set(),
-            kills: 0,
-            bounces: 0,
-            maxBounces: 0
-          });
+          if (bullets.filter(b => b.owner === 'p' && b.isArrow).length >= 3) return;
         } else {
-          bullets.push({
-            x: origin.x + Math.cos(angle) * (TANK_R + 7),
-            y: origin.y + Math.sin(angle) * (TANK_R + 7),
-            vx: Math.cos(angle) * (isBounce ? 355 : 320),
-            vy: Math.sin(angle) * (isBounce ? 355 : 320),
-            owner: 'p',
-            isArrow: false,
-            bounces: 0,
-            maxBounces: isBounce ? 4 : 1
-          });
+          if (bullets.filter(b => b.owner === 'p' && !b.isArrow).length >= 4) return;
         }
       } else {
-        const sp = 215 + Math.min(70, wave * 9);
+        if (bullets.filter(b => b.owner === 'e' && b.srcUid === origin.uid).length >= (isBounce ? 3 : 2)) return;
+      }
+
+      if (isArrow) {
+        const sp = owner === 'p' ? 470 : 410 + Math.min(75, wave * 9);
+        bullets.push({
+          x: origin.x + Math.cos(angle) * (TANK_R + 10),
+          y: origin.y + Math.sin(angle) * (TANK_R + 10),
+          vx: Math.cos(angle) * sp,
+          vy: Math.sin(angle) * sp,
+          angle,
+          owner,
+          srcUid: origin.uid,
+          isArrow: true,
+          hitSet: new Set(),
+          kills: 0,
+          bounces: 0,
+          maxBounces: 0
+        });
+        origin.arrowAmmo--;
+        if (origin.arrowAmmo <= 0) {
+          origin.arrowAmmo = 0;
+          origin.weaponMode = 'normal';
+        }
+        if (owner === 'p') updateHud();
+      } else {
+        const sp = owner === 'p'
+          ? (isBounce ? 355 : 320)
+          : (isBounce ? 285 : 245) + Math.min(85, wave * 10);
         bullets.push({
           x: origin.x + Math.cos(angle) * (TANK_R + 7),
           y: origin.y + Math.sin(angle) * (TANK_R + 7),
           vx: Math.cos(angle) * sp,
           vy: Math.sin(angle) * sp,
-          owner: 'e',
+          owner,
+          srcUid: origin.uid,
           isArrow: false,
           bounces: 0,
-          maxBounces: 1
+          maxBounces: isBounce ? 4 : 1
         });
       }
     }
 
-    // Auto-aim yok: tankın baktığı yöne ateş eder
     function fireForward() {
       if (over || fireCooldown > 0) return;
       fireFrom(player, player.angle, 'p');
@@ -658,7 +744,6 @@
       ctx.rotate(obj.angle);
       if (isPlayer && obj.invuln > 0 && Math.floor(obj.invuln * 12) % 2 === 0) ctx.globalAlpha = 0.45;
 
-      // Oyuncu için hafif nişan çizgisi (auto-aim değil, baktığı yön)
       if (isPlayer) {
         ctx.save();
         ctx.strokeStyle = obj.weaponMode === 'arrow' ? 'rgba(255,214,0,0.65)' : (obj.weaponMode === 'bounce' ? 'rgba(255,64,129,0.55)' : 'rgba(11,37,89,0.35)');
@@ -672,11 +757,9 @@
         ctx.restore();
       }
 
-      // Paletler
       ctx.fillStyle = '#1b263b';
       ctx.fillRect(-15, -14, 30, 6);
       ctx.fillRect(-15, 8, 30, 6);
-      // Gövde
       roundRectPath(ctx, -13, -10, 26, 20, 5);
       ctx.fillStyle = hullColor;
       ctx.fill();
@@ -684,7 +767,6 @@
       ctx.strokeStyle = 'rgba(0,0,0,0.45)';
       ctx.stroke();
 
-      // LED şerit
       const ledIdx = Math.floor(tNow * 6 + (obj.ledOff || 0));
       [[-9, -10], [0, -10], [9, -10], [-9, 10], [0, 10], [9, 10]].forEach((p, i) => {
         ctx.fillStyle = LED_COLORS[(ledIdx + i) % LED_COLORS.length];
@@ -693,8 +775,7 @@
         ctx.fill();
       });
 
-      if (isPlayer && obj.weaponMode === 'arrow') {
-        // Arbalet (crossbow) tareti
+      if (obj.weaponMode === 'arrow' && obj.arrowAmmo > 0) {
         ctx.strokeStyle = '#ffd600';
         ctx.lineWidth = 3.2;
         ctx.beginPath();
@@ -706,7 +787,6 @@
         ctx.beginPath();
         ctx.moveTo(8, -13); ctx.lineTo(2, 0); ctx.lineTo(8, 13);
         ctx.stroke();
-        // Kundak + yüklü ok
         ctx.fillStyle = '#6d4c41';
         roundRectPath(ctx, -4, -3, 21, 6, 2); ctx.fill();
         ctx.strokeStyle = '#ffea00'; ctx.lineWidth = 2.2;
@@ -714,16 +794,14 @@
         ctx.fillStyle = '#fff';
         ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(18, -3.5); ctx.lineTo(18, 3.5); ctx.closePath(); ctx.fill();
       } else {
-        // Standart namlu
-        ctx.fillStyle = isPlayer && obj.weaponMode === 'bounce' ? '#ff80ab' : '#e0f2fe';
+        ctx.fillStyle = obj.weaponMode === 'bounce' ? '#ff80ab' : '#e0f2fe';
         roundRectPath(ctx, 4, -3.5, 16, 7, 2.5);
         ctx.fill();
         ctx.strokeStyle = '#0d1b2a';
         ctx.stroke();
-        // Taret
         ctx.beginPath();
         ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
-        ctx.fillStyle = isPlayer ? (obj.weaponMode === 'bounce' ? '#ff4081' : '#ffd600') : '#ffffff';
+        ctx.fillStyle = obj.weaponMode === 'bounce' ? '#ff4081' : (isPlayer ? '#ffd600' : '#ffffff');
         ctx.fill();
         ctx.stroke();
       }
@@ -736,8 +814,19 @@
       }
       ctx.restore();
 
-      // Kalkan halkası
-      if (isPlayer && obj.shield) {
+      if (obj.weaponMode === 'arrow' && obj.arrowAmmo > 0) {
+        for (let k = 0; k < obj.arrowAmmo; k++) {
+          const px = obj.x + (k - (obj.arrowAmmo - 1) / 2) * 8;
+          ctx.fillStyle = '#ffd600';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(px, obj.y - TANK_R - 9, 2.8, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+        }
+      }
+
+      if (obj.shield) {
         ctx.save();
         ctx.strokeStyle = 'rgba(0, 229, 255, 0.9)';
         ctx.fillStyle = 'rgba(0, 229, 255, 0.14)';
@@ -766,7 +855,7 @@
         player.speedT = Math.max(0, player.speedT - dt);
         if (Math.ceil(player.speedT) !== prev) hudDirty = true;
       }
-      if (player.weaponT > 0) {
+      if (player.weaponMode === 'bounce' && player.weaponT > 0) {
         const prev = Math.ceil(player.weaponT);
         player.weaponT = Math.max(0, player.weaponT - dt);
         if (player.weaponT === 0) { player.weaponMode = 'normal'; hudDirty = true; }
@@ -776,8 +865,9 @@
 
       if (!over) {
         pwrSpawnT -= dt;
-        if (pwrSpawnT <= 0) { spawnPowerup(); pwrSpawnT = rand(6.2, 8.8); }
+        if (pwrSpawnT <= 0) { spawnPowerup(); pwrSpawnT = rand(4.8, 7.2); }
 
+        const prevPX = player.x, prevPY = player.y;
         let mx = 0, my = 0;
         if (keys.has('w') || keys.has('arrowup')) my -= 1;
         if (keys.has('s') || keys.has('arrowdown')) my += 1;
@@ -808,59 +898,176 @@
           if (hit) { player.x = hit.x; player.y = hit.y; }
         });
 
-        // Güçlendirme toplama
+        const ivx = (player.x - prevPX) / Math.max(dt, 0.001);
+        const ivy = (player.y - prevPY) / Math.max(dt, 0.001);
+        player.vx += (ivx - player.vx) * Math.min(1, dt * 10);
+        player.vy += (ivy - player.vy) * Math.min(1, dt * 10);
+
+        // Güçlendirme toplama (oyuncu + rakip tanklar)
         for (let i = powerups.length - 1; i >= 0; i--) {
           const p = powerups[i];
           p.life -= dt;
           if (p.life <= 0) { powerups.splice(i, 1); continue; }
           if (dist(player.x, player.y, p.x, p.y) < TANK_R + 18) {
-            if (p.kind === 'speed') {
-              player.speedT = 7.5;
-              floats.push({ x: p.x, y: p.y, text: 'HIZ!', color: '#00e5ff', life: 0.9, maxLife: 0.9 });
-            } else if (p.kind === 'shield') {
-              player.shield = true;
-              floats.push({ x: p.x, y: p.y, text: 'KALKAN!', color: '#4fc3f7', life: 0.9, maxLife: 0.9 });
-            } else if (p.kind === 'bounce') {
-              player.weaponMode = 'bounce'; player.weaponT = 8.5;
-              floats.push({ x: p.x, y: p.y, text: '4× SEKME!', color: '#ff4081', life: 0.95, maxLife: 0.95 });
-            } else {
-              player.weaponMode = 'arrow'; player.weaponT = 8.5;
-              floats.push({ x: p.x, y: p.y, text: 'ARBALET!', color: '#ffd600', life: 0.95, maxLife: 0.95 });
-            }
-            ui.flashLeds();
-            spawnParticles(particles, p.x, p.y, 14, LED_COLORS.concat('#fff'), 150, 0.5, 3.2);
+            applyPowerup(player, p, true);
             powerups.splice(i, 1);
-            updateHud();
+            continue;
+          }
+          for (let j = 0; j < enemies.length; j++) {
+            const e = enemies[j];
+            if (dist(e.x, e.y, p.x, p.y) < TANK_R + 18) {
+              applyPowerup(e, p, false);
+              powerups.splice(i, 1);
+              break;
+            }
           }
         }
 
-        // Düşmanlar
+        // Zeki rakip tank yapay zekâsı
         enemies.forEach((e, i) => {
-          e.turnT -= dt;
-          if (e.turnT <= 0) { e.dir += rand(-1.4, 1.4); e.turnT = rand(0.9, 2.1); }
-          e.x += Math.cos(e.dir) * e.speed * dt;
-          e.y += Math.sin(e.dir) * e.speed * dt;
-          if (e.x < M + TANK_R || e.x > W - M - TANK_R) { e.dir = Math.PI - e.dir; e.x = clamp(e.x, M + TANK_R, W - M - TANK_R); }
-          if (e.y < M + TANK_R || e.y > H - M - TANK_R) { e.dir = -e.dir; e.y = clamp(e.y, M + TANK_R, H - M - TANK_R); }
+          if (e.speedT > 0) e.speedT = Math.max(0, e.speedT - dt);
+          if (e.weaponMode === 'bounce' && e.weaponT > 0) {
+            e.weaponT = Math.max(0, e.weaponT - dt);
+            if (e.weaponT === 0) e.weaponMode = 'normal';
+          }
+          if (e.wallHitCD > 0) e.wallHitCD = Math.max(0, e.wallHitCD - dt);
+          e.flipT -= dt;
+          if (e.flipT <= 0) { e.flankSign *= -1; e.flipT = rand(2.2, 4.4); }
+
+          const dxP = player.x - e.x, dyP = player.y - e.y;
+          const distP = Math.hypot(dxP, dyP) || 1;
+          const angToP = Math.atan2(dyP, dxP);
+          const directLoS = hasLoS(e.x, e.y, player.x, player.y, BUL_R - 0.5);
+          const isArrowArmed = e.weaponMode === 'arrow' && e.arrowAmmo > 0;
+
+          let steerX = 0, steerY = 0;
+
+          // 1) İşe yarar bir güçlendirme varsa ona yönel
+          let bestP = null, bestScore = Infinity;
+          for (let k = 0; k < powerups.length; k++) {
+            const pw = powerups[k];
+            const wants =
+              (pw.kind === 'shield' && !e.shield) ||
+              (pw.kind === 'speed' && e.speedT < 1.5) ||
+              (pw.kind === 'arrow' && e.arrowAmmo === 0) ||
+              (pw.kind === 'bounce' && e.weaponMode !== 'bounce' && e.arrowAmmo === 0);
+            if (!wants) continue;
+            const de = dist(e.x, e.y, pw.x, pw.y);
+            const dp = dist(player.x, player.y, pw.x, pw.y);
+            if (de < 280 || de < dp + 25) {
+              if (de < bestScore) { bestScore = de; bestP = pw; }
+            }
+          }
+          if (bestP) {
+            const ap = Math.atan2(bestP.y - e.y, bestP.x - e.x);
+            steerX += Math.cos(ap) * 1.35;
+            steerY += Math.sin(ap) * 1.35;
+          } else if (!directLoS && !isArrowArmed) {
+            // Engel arkasından dolaş (flank)
+            const fa = angToP + e.flankSign * 1.18;
+            steerX += Math.cos(fa);
+            steerY += Math.sin(fa);
+          } else if (distP > 215) {
+            const ca = angToP + e.flankSign * 0.35;
+            steerX += Math.cos(ca);
+            steerY += Math.sin(ca);
+          } else if (distP < 115) {
+            const ba = angToP + Math.PI + e.flankSign * 0.55;
+            steerX += Math.cos(ba);
+            steerY += Math.sin(ba);
+          } else {
+            const sa = angToP + e.flankSign * (Math.PI / 2);
+            steerX += Math.cos(sa);
+            steerY += Math.sin(sa);
+          }
+
+          // 2) Gelen oyuncu mermisi/okundan kaçınma
+          for (let k = 0; k < bullets.length; k++) {
+            const b = bullets[k];
+            if (b.owner !== 'p') continue;
+            const bsp = Math.hypot(b.vx, b.vy);
+            if (bsp < 10) continue;
+            const bnx = b.vx / bsp, bny = b.vy / bsp;
+            const rx = e.x - b.x, ry = e.y - b.y;
+            const proj = rx * bnx + ry * bny;
+            if (proj > -10 && proj < 165) {
+              const perp = Math.abs(rx * bny - ry * bnx);
+              if (perp < TANK_R + 30) {
+                const side = (b.vx * ry - b.vy * rx) >= 0 ? 1 : -1;
+                const dWeight = (1 - proj / 170) * 3.1;
+                steerX += -bny * side * dWeight;
+                steerY += bnx * side * dWeight;
+              }
+            }
+          }
+
+          // 3) Duvar itişi (köşeye sıkışmama)
+          const padW = M + TANK_R + 24;
+          if (e.x < padW) steerX += 1.2;
+          if (e.x > W - padW) steerX -= 1.2;
+          if (e.y < padW) steerY += 1.2;
+          if (e.y > H - padW) steerY -= 1.2;
+
+          const sLen = Math.hypot(steerX, steerY) || 1;
+          const eSpd = e.speed * (e.speedT > 0 ? 1.45 : 1);
+          e.dir = Math.atan2(steerY / sLen, steerX / sLen);
+          e.x += Math.cos(e.dir) * eSpd * dt;
+          e.y += Math.sin(e.dir) * eSpd * dt;
+
+          if (e.speedT > 0 && Math.random() < 0.35) {
+            particles.push({ x: e.x, y: e.y, vx: -Math.cos(e.dir) * 36, vy: -Math.sin(e.dir) * 36, r: 2.3, life: 0.22, maxLife: 0.22, color: '#80deea' });
+          }
+
+          e.x = clamp(e.x, M + TANK_R, W - M - TANK_R);
+          e.y = clamp(e.y, M + TANK_R, H - M - TANK_R);
           boxes.forEach(b => {
             const hit = resolveCircleRect(e.x, e.y, TANK_R, b);
-            if (hit) { e.x = hit.x; e.y = hit.y; e.dir += 1.6; }
+            if (hit) {
+              e.x = hit.x; e.y = hit.y;
+              if (e.wallHitCD <= 0) {
+                e.flankSign *= -1;
+                e.wallHitCD = 0.85;
+              }
+            }
           });
+          e.x = clamp(e.x, M + TANK_R, W - M - TANK_R);
+          e.y = clamp(e.y, M + TANK_R, H - M - TANK_R);
+
           for (let j = i + 1; j < enemies.length; j++) {
             const o = enemies[j];
             const d = dist(e.x, e.y, o.x, o.y);
-            if (d < TANK_R * 2.1 && d > 0.1) {
-              const push = (TANK_R * 2.1 - d) * 0.5;
+            if (d < TANK_R * 2.15 && d > 0.1) {
+              const push = (TANK_R * 2.15 - d) * 0.5;
               const ux = (o.x - e.x) / d, uy = (o.y - e.y) / d;
               e.x -= ux * push; e.y -= uy * push; o.x += ux * push; o.y += uy * push;
             }
           }
-          e.angle = Math.atan2(player.y - e.y, player.x - e.x);
+
+          // Lead targeting (oyuncunun hareket yönünün önüne nişan alma)
+          const estSpd = isArrowArmed ? (410 + Math.min(75, wave * 9)) : (245 + Math.min(85, wave * 10));
+          const leadT = Math.min(0.65, distP / estSpd) * (0.42 + Math.min(0.42, wave * 0.08));
+          const predX = clamp(player.x + player.vx * leadT, M + 12, W - M - 12);
+          const predY = clamp(player.y + player.vy * leadT, M + 12, H - M - 12);
+
+          let aimAngle = Math.atan2(predY - e.y, predX - e.x);
+          let hasShot = isArrowArmed || directLoS;
+          if (!hasShot) {
+            const bank = findBankShotAngle(e.x, e.y, predX, predY);
+            if (bank !== null) {
+              aimAngle = bank;
+              hasShot = true;
+            }
+          }
+          e.angle = aimAngle;
+
           e.fireT -= dt;
-          e.chargeT = (e.fireT <= 0.38 && e.fireT > 0) ? 1 : 0;
-          if (e.fireT <= 0) {
-            fireFrom(e, e.angle + rand(-0.12, 0.12), 'e');
-            e.fireT = rand(1.6, 2.7) * Math.max(0.55, 1 - wave * 0.06);
+          e.chargeT = (hasShot && e.fireT <= 0.34 && e.fireT > 0) ? 1 : 0;
+          if (e.fireT <= 0 && hasShot) {
+            fireFrom(e, aimAngle + rand(-0.06, 0.06), 'e');
+            const speedMul = e.speedT > 0 ? 0.72 : 1;
+            e.fireT = rand(1.05, 1.85) * Math.max(0.48, 1 - wave * 0.065) * speedMul;
+          } else if (e.fireT < -0.2) {
+            e.fireT = 0.25;
           }
         });
 
@@ -872,27 +1079,40 @@
           b.y += b.vy * dt;
 
           if (b.isArrow) {
-            // Oklar kutuların içinden geçer, yalnızca dış duvarda yok olur
             if (b.x < M || b.x > W - M || b.y < M || b.y > H - M) {
               spawnParticles(particles, clamp(b.x, M, W - M), clamp(b.y, M, H - M), 7, ['#ffd600', '#fff'], 110, 0.3, 2.5);
               bullets.splice(i, 1);
               continue;
             }
-            for (let j = enemies.length - 1; j >= 0; j--) {
-              const e = enemies[j];
-              if (!b.hitSet.has(e.uid) && segCircleHit(prevX, prevY, b.x, b.y, e.x, e.y, TANK_R + 4)) {
-                b.hitSet.add(e.uid);
-                b.kills++;
-                const pts = 120 + (b.kills > 1 ? 60 : 0);
-                score += pts;
-                spawnParticles(particles, e.x, e.y, 18, ['#ffd600', '#fff', '#ff5252'], 180, 0.6, 3.8);
-                floats.push({
-                  x: e.x, y: e.y - 10,
-                  text: b.kills > 1 ? `DELİP GEÇTİ! +${pts}` : `OK! +${pts}`,
-                  color: '#ffd600', life: 0.9, maxLife: 0.9
-                });
-                enemies.splice(j, 1);
-                updateHud();
+            if (b.owner === 'p') {
+              for (let j = enemies.length - 1; j >= 0; j--) {
+                const e = enemies[j];
+                if (!b.hitSet.has(e.uid) && segCircleHit(prevX, prevY, b.x, b.y, e.x, e.y, TANK_R + 4)) {
+                  b.hitSet.add(e.uid);
+                  if (e.shield) {
+                    e.shield = false;
+                    spawnParticles(particles, e.x, e.y, 16, ['#00e5ff', '#fff'], 160, 0.45, 3.2);
+                    floats.push({ x: e.x, y: e.y - 12, text: 'KALKAN KIRILDI!', color: '#00e5ff', life: 0.85, maxLife: 0.85 });
+                  } else {
+                    b.kills++;
+                    const pts = 120 + (b.kills > 1 ? 60 : 0);
+                    score += pts;
+                    spawnParticles(particles, e.x, e.y, 18, ['#ffd600', '#fff', '#ff5252'], 180, 0.6, 3.8);
+                    floats.push({
+                      x: e.x, y: e.y - 10,
+                      text: b.kills > 1 ? `DELİP GEÇTİ! +${pts}` : `OK! +${pts}`,
+                      color: '#ffd600', life: 0.9, maxLife: 0.9
+                    });
+                    enemies.splice(j, 1);
+                    updateHud();
+                  }
+                }
+              }
+            } else {
+              if (player.invuln <= 0 && !b.hitSet.has('p') && segCircleHit(prevX, prevY, b.x, b.y, player.x, player.y, TANK_R + 1)) {
+                b.hitSet.add('p');
+                damagePlayer();
+                bullets.splice(i, 1);
               }
             }
             continue;
@@ -932,40 +1152,30 @@
             for (let j = enemies.length - 1; j >= 0; j--) {
               const e = enemies[j];
               if (dist(b.x, b.y, e.x, e.y) < TANK_R + BUL_R) {
-                const pts = 100 + b.bounces * 45;
-                score += pts;
-                spawnParticles(particles, e.x, e.y, 18, LED_COLORS.concat('#fff'), 180, 0.65, 4);
-                floats.push({
-                  x: e.x, y: e.y - 10,
-                  text: b.bounces > 0 ? `${b.bounces}× SEKME! +${pts}` : `+${pts}`,
-                  color: b.bounces > 0 ? '#ffd600' : '#ffffff',
-                  life: 0.85, maxLife: 0.85
-                });
-                enemies.splice(j, 1);
                 bullets.splice(i, 1);
-                updateHud();
+                if (e.shield) {
+                  e.shield = false;
+                  spawnParticles(particles, e.x, e.y, 16, ['#00e5ff', '#fff'], 160, 0.45, 3.2);
+                  floats.push({ x: e.x, y: e.y - 12, text: 'KALKAN KIRILDI!', color: '#00e5ff', life: 0.85, maxLife: 0.85 });
+                } else {
+                  const pts = 100 + b.bounces * 45;
+                  score += pts;
+                  spawnParticles(particles, e.x, e.y, 18, LED_COLORS.concat('#fff'), 180, 0.65, 4);
+                  floats.push({
+                    x: e.x, y: e.y - 10,
+                    text: b.bounces > 0 ? `${b.bounces}× SEKME! +${pts}` : `+${pts}`,
+                    color: b.bounces > 0 ? '#ffd600' : '#ffffff',
+                    life: 0.85, maxLife: 0.85
+                  });
+                  enemies.splice(j, 1);
+                  updateHud();
+                }
                 break;
               }
             }
           } else if (player.invuln <= 0 && dist(b.x, b.y, player.x, player.y) < TANK_R + BUL_R - 2) {
             bullets.splice(i, 1);
-            if (player.shield) {
-              player.shield = false;
-              player.invuln = 1.0;
-              spawnParticles(particles, player.x, player.y, 18, ['#00e5ff', '#fff'], 170, 0.5, 3.5);
-              floats.push({ x: player.x, y: player.y - 16, text: 'KALKAN KIRILDI!', color: '#00e5ff', life: 0.85, maxLife: 0.85 });
-            } else {
-              player.hp--;
-              player.invuln = 1.4;
-              shake = 9;
-              spawnParticles(particles, player.x, player.y, 16, ['#ff5252', '#fff', '#ffd600'], 160, 0.55, 3.5);
-              if (player.hp <= 0) {
-                over = true;
-                const best = setBest('tank', score);
-                ui.showOver('Oyun Bitti!', `Skor: ${score} · Dalga: ${wave}\nRekor: ${best}`);
-              }
-            }
-            updateHud();
+            damagePlayer();
           }
         }
 
@@ -979,7 +1189,6 @@
         }
       }
 
-      // Çizim
       ctx.save();
       if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
       ctx.fillStyle = '#d9ecf7';
@@ -996,12 +1205,11 @@
 
       boxes.forEach(b => drawGiftBox(ctx, b.x, b.y, b.w, b.h, b.body, b.rib, tNow * 4));
 
-      // Yer güçlendirmeleri
       const pMeta = {
         speed: { col: '#00acc1', ico: '⚡', lbl: 'HIZ' },
         shield: { col: '#1976d2', ico: '🛡️', lbl: 'KALKAN' },
         bounce: { col: '#d81b60', ico: '🔁', lbl: '4×SEK' },
-        arrow: { col: '#f57f17', ico: '🏹', lbl: 'OK' }
+        arrow: { col: '#f57f17', ico: '🏹', lbl: 'OK×3' }
       };
       powerups.forEach((p, idx) => {
         if (p.life < 3 && Math.floor(p.life * 8) % 2 === 0) return;
@@ -1026,11 +1234,12 @@
           ctx.save();
           ctx.translate(b.x, b.y);
           ctx.rotate(b.angle);
-          ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 3;
+          ctx.strokeStyle = b.owner === 'p' ? '#ffd600' : '#ff5252';
+          ctx.lineWidth = 3;
           ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(10, 0); ctx.stroke();
           ctx.fillStyle = '#fff';
           ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(6, -4); ctx.lineTo(6, 4); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = '#e53935';
+          ctx.fillStyle = b.owner === 'p' ? '#e53935' : '#222';
           ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-20, -4); ctx.lineTo(-10, 0); ctx.lineTo(-20, 4); ctx.closePath(); ctx.fill();
           ctx.restore();
         } else {
@@ -1039,7 +1248,7 @@
           ctx.fillStyle = b.owner === 'p' ? (b.maxBounces > 1 ? '#fff0f6' : '#ffffff') : '#ff8a80';
           ctx.fill();
           ctx.lineWidth = b.bounces > 0 ? 2.4 : 1.6;
-          ctx.strokeStyle = b.maxBounces > 1 ? (b.bounces > 0 ? '#ffd600' : '#ff4081') : (b.bounces > 0 ? '#ffd600' : '#0288d1');
+          ctx.strokeStyle = b.maxBounces > 1 ? (b.bounces > 0 ? '#ffd600' : '#ff4081') : (b.bounces > 0 ? '#ffd600' : (b.owner === 'p' ? '#0288d1' : '#b71c1c'));
           ctx.stroke();
         }
       });
@@ -1065,7 +1274,8 @@
   function startArcheryGame(ui) {
     const { ctx, signal } = ui;
     let W = ui.W, H = ui.H;
-    let score = 0, lives = 5, xCount = 0, wind = 0, over = false, tNow = 0, missFlash = 0;
+    const SHOOT_COOLDOWN = 0.45;
+    let score = 0, lives = 5, xCount = 0, wind = 0, over = false, tNow = 0, missFlash = 0, shootCD = 0;
     let bowX = W / 2, bowY = H - 84;
     let dragging = false, ptrId = null, pullSX = 0, pullSY = 0, pullX = 0, pullY = 0;
     let arrows = [], targets = [], snow = [], particles = [], floats = [], spawnT = 0;
@@ -1098,7 +1308,6 @@
       const kind = roll < 0.20 ? 'gift' : (roll < 0.58 ? 'target' : 'ornament');
       const r = kind === 'gift' ? 20 : (kind === 'target' ? 28 : 23);
 
-      // Daha yavaş hızlar; hızlandıkça puan çarpanı artar
       const tierRoll = Math.random();
       const ramp = Math.min(18, score * 0.015);
       let sp;
@@ -1118,7 +1327,7 @@
 
     function resetAll() {
       bowX = W / 2; bowY = H - 84;
-      score = 0; lives = 5; xCount = 0; over = false; missFlash = 0;
+      score = 0; lives = 5; xCount = 0; over = false; missFlash = 0; shootCD = 0;
       wind = rand(-2.5, 2.5);
       arrows = []; targets = []; particles = []; floats = [];
       spawnT = 0.8;
@@ -1156,10 +1365,11 @@
     function releasePtr(e) {
       if (e.pointerId !== ptrId) return;
       dragging = false; ptrId = null;
-      if (over) return;
+      if (over || shootCD > 0) return;
       const lv = getLaunchVec();
       if (!lv) return;
       arrows.push({ x: bowX, y: bowY - 12, vx: lv.vx, vy: lv.vy });
+      shootCD = SHOOT_COOLDOWN;
       wind = clamp(wind + rand(-1.2, 1.2), -4.2, 4.2);
       updateHud();
     }
@@ -1173,6 +1383,7 @@
     return function step(dt) {
       tNow += dt;
       if (missFlash > 0) missFlash = Math.max(0, missFlash - dt);
+      if (shootCD > 0) shootCD = Math.max(0, shootCD - dt);
 
       const g = ctx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, '#07142b'); g.addColorStop(1, '#1b3b6f');
@@ -1189,7 +1400,6 @@
         ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
       });
 
-      // Rüzgar göstergesi
       ctx.save();
       ctx.translate(W / 2, 26);
       ctx.fillStyle = 'rgba(0,0,0,0.45)';
@@ -1200,7 +1410,6 @@
       ctx.fillText(`Rüzgar: ${wArrow} ${Math.abs(wind).toFixed(1)}`, 0, 4);
       ctx.restore();
 
-      // Hedefler
       spawnT -= dt;
       if (spawnT <= 0 && !over) {
         spawnTarget();
@@ -1214,7 +1423,6 @@
         const drawY = tg.y + Math.sin(tg.bob) * 5;
         const mult = getSpeedMult(tg.vx);
 
-        // Karşıdan karşıya kaçma kontrolü (5 can)
         if ((tg.vx > 0 && tg.x > W + tg.r + 16) || (tg.vx < 0 && tg.x < -tg.r - 16)) {
           targets.splice(i, 1);
           if (!over) {
@@ -1235,7 +1443,6 @@
           continue;
         }
 
-        // Hızlı hedeflerde altın hareket izi
         if (mult >= 1.5) {
           const tailDir = tg.vx > 0 ? -1 : 1;
           ctx.save();
@@ -1273,7 +1480,6 @@
         }
       }
 
-      // Oklar
       for (let i = arrows.length - 1; i >= 0; i--) {
         const a = arrows[i];
         const px = a.x, py = a.y;
@@ -1336,9 +1542,9 @@
 
       const lv = dragging ? getLaunchVec() : null;
       const aimAng = lv ? lv.ang : -Math.PI / 2;
-      const drawAmt = lv ? lv.ratio * 24 : 0;
+      const drawAmt = (lv && shootCD <= 0) ? lv.ratio * 24 : 0;
 
-      if (lv) {
+      if (lv && shootCD <= 0) {
         let sx = bowX, sy = bowY - 12, vx = lv.vx, vy = lv.vy;
         for (let k = 0; k < 8; k++) {
           sx += vx * 0.04; sy += vy * 0.04; vy += 340 * 0.04;
@@ -1356,9 +1562,23 @@
       ctx.beginPath(); ctx.moveTo(-36, 4); ctx.lineTo(0, 8 + drawAmt); ctx.lineTo(36, 4); ctx.stroke();
       ctx.strokeStyle = '#ff8f00'; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.moveTo(-36, 4); ctx.quadraticCurveTo(0, -32, 36, 4); ctx.stroke();
-      ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 2.6;
-      ctx.beginPath(); ctx.moveTo(0, 8 + drawAmt); ctx.lineTo(0, -32 + drawAmt * 0.5); ctx.stroke();
+      if (shootCD <= 0) {
+        ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(0, 8 + drawAmt); ctx.lineTo(0, -32 + drawAmt * 0.5); ctx.stroke();
+      }
       ctx.restore();
+
+      // Cooldown dolum halkası
+      if (shootCD > 0) {
+        const prog = 1 - shootCD / SHOOT_COOLDOWN;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(11,37,89,0.3)';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(bowX, bowY + 26, 10, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#ff8f00';
+        ctx.beginPath(); ctx.arc(bowX, bowY + 26, 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog); ctx.stroke();
+        ctx.restore();
+      }
 
       if (missFlash > 0) {
         ctx.save();
@@ -1434,7 +1654,6 @@
         const d = dist(tx, ty, e.x, e.y);
         if (d < bestD) { bestD = d; target = e; }
       });
-      // Hafif rüzgar telafili otomatik hedef
       const ang = Math.atan2(target.y - ty, (target.x - wind * 10) - tx);
       bullets.push({
         x: tx, y: ty - 14,
@@ -1511,7 +1730,6 @@
       if (hitFlash > 0) hitFlash = Math.max(0, hitFlash - dt);
       if (recoil > 0) recoil = Math.max(0, recoil - dt * 6);
 
-      // Dinamik rüzgar değişimi
       windTimer -= dt;
       if (windTimer <= 0) {
         targetWind = rand(-4.8, 4.8);
@@ -1547,7 +1765,6 @@
       ctx.fillStyle = '#0c2240';
       ctx.fillRect(0, 0, W, H);
 
-      // Rüzgarlı kar taneleri
       snow.forEach(s => {
         s.x += wind * 46 * dt;
         s.y += s.vy * dt;
@@ -1558,13 +1775,11 @@
         ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
       });
 
-      // Zemin + kenar minik çamlar
       ctx.fillStyle = '#d7ecfb';
       ctx.fillRect(0, H - 56, W, 56);
       drawPineTree(ctx, 26, H - 62, 0.52, tNow * (2 + wave));
       drawPineTree(ctx, W - 26, H - 62, 0.52, tNow * (2 + wave) + 1.5);
 
-      // Rüzgar göstergesi
       ctx.save();
       ctx.translate(W / 2, 24);
       ctx.fillStyle = 'rgba(0,0,0,0.45)';
@@ -1576,7 +1791,6 @@
       ctx.restore();
 
       if (!over) {
-        // 2× zorluk spawn hızı
         spawnT -= dt;
         if (spawnT <= 0) {
           spawnOneEnemy();
@@ -1584,11 +1798,9 @@
           spawnT = Math.max(0.28, 0.78 - wave * 0.055);
         }
 
-        // Kartopları & Delip Geçen Oklar
         for (let i = bullets.length - 1; i >= 0; i--) {
           const b = bullets[i];
           const px = b.x, py = b.y;
-          // Rüzgar kartoplarını daha fazla, okları biraz daha az etkiler
           b.vx += wind * (b.isArrow ? 20 : 42) * dt;
           b.x += b.vx * dt;
           b.y += b.vy * dt;
@@ -1649,7 +1861,6 @@
         }
       }
 
-      // Güçlendirmeler
       for (let i = powerups.length - 1; i >= 0; i--) {
         const p = powerups[i];
         p.life -= dt;
@@ -1664,7 +1875,6 @@
         ctx.restore();
       }
 
-      // Düşmanlar
       enemies.forEach(e => {
         ctx.save();
         ctx.translate(e.x, e.y);
@@ -1693,7 +1903,6 @@
         ctx.restore();
       });
 
-      // Mermiler
       bullets.forEach(b => {
         if (b.isArrow) {
           const ang = Math.atan2(b.vy, b.vx);
@@ -1710,7 +1919,6 @@
         }
       });
 
-      // Çift yaylı taretler (aktifse kardan adamın sağ ve solunda)
       if (turretT > 0) {
         [defX() - 62, defX() + 62].forEach((tx, idx) => {
           const ty = defY() + 8;
@@ -1734,7 +1942,7 @@
     };
   }
 
-  /* ==================== OYUN 4: HEDEF KULESİ (ACIMASIZ STACK) ==================== */
+  /* ==================== OYUN 4: HEDEF KULESİ ==================== */
   function startStackGame(ui) {
     const { ctx, signal } = ui;
     let W = ui.W, H = ui.H;
@@ -1748,7 +1956,6 @@
     function spawnNext() {
       const prev = stack[stack.length - 1];
       const fromLeft = stack.length % 2 === 1;
-      // Daha hızlı başlangıç ve daha acımasız hız artışı
       const speed = Math.min(540, 215 + stack.length * 14);
       activeBox = {
         x: fromLeft ? 4 : W - prev.w - 4,
@@ -1776,16 +1983,24 @@
       const prev = stack[stack.length - 1];
       const cur = activeBox;
 
-      // Acımasız mod: genişletme / mıknatıs yardımı YOK (sadece 1.2 px mutlak tam ortalamada mükemmel sayılır)
       const diff = Math.abs(cur.x - prev.x);
       if (diff <= 1.2) {
         combo++;
         score += 2;
-        stack.push({ x: prev.x, faceX: prev.faceX, faceW: prev.faceW, y: cur.y, w: prev.w, glow: 0.9 });
+        const grow = Math.min(8, Math.max(0, baseW - prev.w));
+        const newW = prev.w + grow;
+        const idealX = prev.x - grow / 2;
+        const newX = clamp(idealX, 4, W - 4 - newW);
+        const newFaceX = prev.faceX + (newX - idealX);
+        stack.push({ x: newX, faceX: newFaceX, faceW: prev.faceW, y: cur.y, w: newW, glow: 0.9 });
         const sy = H - 84 - cur.y + camY;
         ui.flashLeds();
-        spawnParticles(particles, prev.x + prev.w / 2, sy, 18, ['#ffd600', '#00e676', '#fff'], 170, 0.65, 3.8);
-        floats.push({ x: prev.x + prev.w / 2, y: sy - 14, text: `TAM MERKEZ! x${combo}`, color: '#ffea00', life: 0.9, maxLife: 0.9 });
+        spawnParticles(particles, newX + newW / 2, sy, 18, ['#ffd600', '#00e676', '#fff'], 170, 0.65, 3.8);
+        floats.push({
+          x: newX + newW / 2, y: sy - 14,
+          text: grow > 0 ? `TAM MERKEZ! +GENİŞ (x${combo})` : `TAM MERKEZ! x${combo}`,
+          color: '#ffea00', life: 0.95, maxLife: 0.95
+        });
         activeBox = null;
         spawnNext();
         updateHud();
@@ -1904,12 +2119,12 @@
     };
   }
 
-  /* ==================== OYUN 5: ÇELENK OKÇUSU (YENİ) ==================== */
+  /* ==================== OYUN 5: ÇELENK OKÇUSU (SADECE ENGEL, TUR ODAKLI) ==================== */
   function startWreathGame(ui) {
     const { ctx, signal } = ui;
     let W = ui.W, H = ui.H;
-    let score = 0, stage = 1, rot = 0, spinVel = 1.65, tNow = 0;
-    let arrowsLeft = 7, stuckArrows = [], blockers = [], bells = [], flying = null;
+    let stage = 1, rot = 0, spinVel = 1.65, tNow = 0;
+    let arrowsLeft = 6, stuckArrows = [], blockers = [], flying = null;
     let state = 'play', waitT = 0, wreathBurst = 0, shake = 0;
     let particles = [], floats = [], snow = [];
 
@@ -1926,39 +2141,45 @@
     }
 
     function updateHud() {
-      ui.setStats(`Tur:${stage} · Skor:${score} · Kalan Ok:${arrowsLeft} · Rekor:${getBest('wreath')}`);
+      const best = getBest('wreath_stage');
+      ui.setStats(`Tur: ${stage} · Kalan Ok: ${arrowsLeft} · Rekor: Tur ${Math.max(best, stage)}`);
     }
 
     function setupStage(sNum) {
       stage = sNum;
-      arrowsLeft = Math.min(12, 6 + Math.floor(sNum * 0.9));
-      stuckArrows = []; blockers = []; bells = []; flying = null;
+      setBest('wreath_stage', stage);
+      arrowsLeft = Math.min(10, 5 + Math.floor(sNum * 0.8));
+      stuckArrows = []; blockers = []; flying = null;
       state = 'play'; wreathBurst = 0;
 
       const occ = [];
       const pickFreeAngle = (minGap) => {
-        for (let t = 0; t < 40; t++) {
+        for (let t = 0; t < 45; t++) {
           const a = Math.random() * Math.PI * 2;
           if (occ.every(o => angleDiff(a, o) >= minGap)) { occ.push(a); return a; }
         }
         return null;
       };
 
-      const blkCount = Math.min(4, Math.floor((sNum + 1) / 2));
+      const types = ['candy', 'gift', 'ornament'];
+      const blkCount = Math.min(5, 1 + Math.ceil(sNum * 0.65));
       for (let i = 0; i < blkCount; i++) {
-        const a = pickFreeAngle(0.65);
-        if (a !== null) blockers.push({ angle: a });
-      }
-      const bellCount = sNum % 3 === 0 ? 4 : 2;
-      for (let i = 0; i < bellCount; i++) {
-        const a = pickFreeAngle(0.55);
-        if (a !== null) bells.push({ angle: a, color: i % 2 === 0 ? '#ffd600' : '#ff1744' });
+        const a = pickFreeAngle(0.68);
+        if (a !== null) {
+          const kind = types[(sNum + i) % types.length];
+          blockers.push({
+            angle: a,
+            kind,
+            hitHalf: kind === 'gift' ? 0.24 : 0.22,
+            color: i % 2 === 0 ? '#ffd600' : '#ff1744'
+          });
+        }
       }
       updateHud();
     }
 
     function resetAll() {
-      score = 0; rot = 0; shake = 0; particles = []; floats = [];
+      rot = 0; shake = 0; particles = []; floats = [];
       initSnow();
       setupStage(1);
     }
@@ -1981,7 +2202,6 @@
       tNow += dt;
       if (shake > 0) shake = Math.max(0, shake - dt * 28);
 
-      // Aşamaya göre dönme paterni (sabit -> ters -> dur-kalk)
       const dir = stage % 2 === 0 ? -1 : 1;
       const base = Math.min(3.3, 1.35 + stage * 0.22);
       if (stage >= 3) {
@@ -1999,8 +2219,8 @@
         waitT -= dt;
         if (waitT <= 0 && !ui.isOverShown) {
           ui.isOverShown = true;
-          const best = setBest('wreath', score);
-          ui.showOver('Çarpıştı!', `Tur: ${stage} · Skor: ${score}\nRekor: ${best}`);
+          const best = setBest('wreath_stage', stage);
+          ui.showOver('Engele Çarptı!', `Ulaşılan Tur: ${stage}\nEn İyi Tur: ${best}`);
         }
       }
 
@@ -2012,45 +2232,31 @@
           flying = null;
           const localA = normAngle(Math.PI / 2 - rot);
           const hitArrow = stuckArrows.some(a => angleDiff(localA, a.angle) < 0.19);
-          const hitBlk = blockers.some(b => angleDiff(localA, b.angle) < 0.23);
+          const hitBlk = blockers.some(b => angleDiff(localA, b.angle) < b.hitHalf);
 
           if (hitArrow || hitBlk) {
             state = 'fail';
             waitT = 0.55;
             shake = 10;
             spawnParticles(particles, cx(), rimY, 22, ['#ff5252', '#ffd600', '#fff'], 200, 0.65, 3.8);
-            floats.push({ x: cx(), y: rimY - 12, text: 'SEKTİ!', color: '#ff5252', life: 0.9, maxLife: 0.9 });
+            floats.push({ x: cx(), y: rimY - 12, text: 'ENGEL!', color: '#ff5252', life: 0.9, maxLife: 0.9 });
           } else {
-            // Çan / süs bonusu
-            for (let i = bells.length - 1; i >= 0; i--) {
-              if (angleDiff(localA, bells[i].angle) < 0.28) {
-                score += 35;
-                ui.flashLeds();
-                spawnParticles(particles, cx(), rimY, 16, ['#ffd600', '#fff', bells[i].color], 160, 0.55, 3.5);
-                floats.push({ x: cx() + 26, y: rimY, text: '🔔 +35', color: '#ffd600', life: 0.8, maxLife: 0.8 });
-                bells.splice(i, 1);
-              }
-            }
             stuckArrows.push({ angle: localA, col: LED_COLORS[stuckArrows.length % LED_COLORS.length] });
             arrowsLeft--;
-            score += 10;
             spawnParticles(particles, cx(), rimY, 8, ['#fff', '#81d4fa'], 90, 0.3, 2.5);
             updateHud();
 
             if (arrowsLeft === 0) {
               state = 'clear';
               waitT = 0.72;
-              score += 100;
               ui.flashLeds();
               spawnParticles(particles, cx(), cy(), 30, LED_COLORS.concat('#fff', '#2e7d32'), 230, 0.8, 4.2);
-              floats.push({ x: cx(), y: cy(), text: `TUR ${stage} TAMAM! +100`, color: '#ffd600', life: 1.1, maxLife: 1.1 });
-              updateHud();
+              floats.push({ x: cx(), y: cy(), text: `TUR ${stage} TAMAM!`, color: '#ffd600', life: 1.1, maxLife: 1.1 });
             }
           }
         }
       }
 
-      // Çizim
       ctx.save();
       if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
       const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -2071,7 +2277,6 @@
       ctx.translate(wx, wy);
       ctx.rotate(rot);
 
-      // Saplanmış oklar
       stuckArrows.forEach(a => {
         ctx.save();
         ctx.rotate(a.angle);
@@ -2083,29 +2288,34 @@
         ctx.restore();
       });
 
-      // Şeker kamışı engelleri
+      // Tüm çelenk cisimleri engel olarak çizilir (kırmızı uyarı çerçeveli)
       blockers.forEach(b => {
         ctx.save();
         ctx.rotate(b.angle);
         const off = wreathBurst;
-        roundRectPath(ctx, R - 6 + off, -6, 26, 12, 5);
-        ctx.fillStyle = '#fff'; ctx.fill();
-        ctx.strokeStyle = '#e53935'; ctx.lineWidth = 3.5; ctx.setLineDash([5, 5]); ctx.stroke(); ctx.setLineDash([]);
+        if (b.kind === 'candy') {
+          roundRectPath(ctx, R - 6 + off, -6, 26, 12, 5);
+          ctx.fillStyle = '#fff'; ctx.fill();
+          ctx.strokeStyle = '#e53935'; ctx.lineWidth = 3.5; ctx.setLineDash([5, 5]); ctx.stroke(); ctx.setLineDash([]);
+        } else if (b.kind === 'gift') {
+          ctx.strokeStyle = 'rgba(255, 46, 46, 0.85)'; ctx.lineWidth = 2.5;
+          roundRectPath(ctx, R - 3 + off, -12, 24, 24, 5); ctx.stroke();
+          drawGiftBox(ctx, R - 1 + off, -10, 20, 20, '#b71c1c', '#ffd600');
+        } else {
+          ctx.beginPath(); ctx.arc(R + 11 + off, 0, 12, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255, 46, 46, 0.9)'; ctx.lineWidth = 2.4; ctx.stroke();
+          ctx.beginPath(); ctx.arc(R + 11 + off, 0, 9.5, 0, Math.PI * 2);
+          ctx.fillStyle = b.color; ctx.fill();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.stroke();
+          ctx.strokeStyle = '#111'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(R + 7 + off, -4); ctx.lineTo(R + 15 + off, 4);
+          ctx.moveTo(R + 15 + off, -4); ctx.lineTo(R + 7 + off, 4);
+          ctx.stroke();
+        }
         ctx.restore();
       });
 
-      // Altın çan / süs hedefleri
-      bells.forEach(bl => {
-        ctx.save();
-        ctx.rotate(bl.angle);
-        const off = wreathBurst;
-        ctx.fillStyle = bl.color;
-        ctx.beginPath(); ctx.arc(R + 14 + off, 0, 10, 0, Math.PI * 2); ctx.fill();
-        ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
-        ctx.restore();
-      });
-
-      // Çelenk halkası (yeşil çam & LED ışıklar)
       if (state !== 'clear') {
         ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2);
         ctx.strokeStyle = '#1b5e20'; ctx.lineWidth = 22; ctx.stroke();
@@ -2115,7 +2325,6 @@
           ctx.fillStyle = LED_COLORS[(Math.floor(tNow * 6) + i) % LED_COLORS.length];
           ctx.beginPath(); ctx.arc(Math.cos(a) * R, Math.sin(a) * R, 4, 0, Math.PI * 2); ctx.fill();
         }
-        // İçte WA Okçuluk Hedefi
         const ir = R - 10;
         [[1, '#fff'], [0.8, '#222'], [0.6, '#00a8e8'], [0.4, '#e31c25'], [0.2, '#ffe600']].forEach(ring => {
           ctx.beginPath(); ctx.arc(0, 0, ir * ring[0], 0, Math.PI * 2);
@@ -2125,7 +2334,6 @@
       }
       ctx.restore();
 
-      // Uçan ok
       if (flying) {
         ctx.save();
         ctx.translate(flying.x, flying.y);
@@ -2138,7 +2346,6 @@
         ctx.restore();
       }
 
-      // Alttaki hazır ok + yay
       const by = bowY();
       ctx.save();
       ctx.translate(wx, by);
@@ -2154,7 +2361,6 @@
       }
       ctx.restore();
 
-      // Kalan ok göstergesi (sol alt)
       for (let i = 0; i < arrowsLeft; i++) {
         const ay = H - 36 - i * 11;
         ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 2.4;
@@ -2169,7 +2375,7 @@
     };
   }
 
-  /* ==================== OYUN 6: OKÇU KARDAN ADAM (AŞAĞI OK ATARAK YÜKSELME) ==================== */
+  /* ==================== OYUN 6: OKÇU KARDAN ADAM ==================== */
   function startJetpackGame(ui) {
     const { ctx, signal } = ui;
     let W = ui.W, H = ui.H;
@@ -2190,7 +2396,6 @@
       if (state === 'ready') state = 'play';
       p.vy = FLAP;
       recoilT = 0.16;
-      // Her tıklamada aşağı doğru gerçek ok fırlatır
       shotArrows.push({
         x: p.x,
         y: p.y + 18,
@@ -2283,7 +2488,6 @@
         }
       }
 
-      // Aşağı atılan oklar
       for (let i = shotArrows.length - 1; i >= 0; i--) {
         const a = shotArrows[i];
         a.life -= dt;
@@ -2323,19 +2527,16 @@
         ctx.beginPath(); ctx.arc(x, H - GROUND_H + 8, 3, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Aşağı bakan yay tutan kardan adam
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(clamp(p.vy / 640, -0.35, 0.45));
 
-      // Yay (kardan adamın altında aşağı bakar)
       const strPull = recoilT > 0 ? -4 : 6;
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.moveTo(-16, 13); ctx.lineTo(0, 10 - strPull); ctx.lineTo(16, 13); ctx.stroke();
       ctx.strokeStyle = '#ff8f00'; ctx.lineWidth = 3.6;
       ctx.beginPath(); ctx.moveTo(-16, 13); ctx.quadraticCurveTo(0, 26, 16, 13); ctx.stroke();
 
-      // Kardan adam gövde & kafa
       ctx.beginPath(); ctx.arc(0, 6, 12, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
       ctx.beginPath(); ctx.arc(0, -8, 10, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#90caf9'; ctx.lineWidth = 1.4; ctx.stroke();
@@ -2368,9 +2569,9 @@
 
   function pickRandomGame(side) {
     const pool = POOLS[side] || POOLS.left;
-    const candidates = pool.filter(g => g.id !== LAST_GAME[side]);
+    const candidates = pool.filter(id => id !== LAST_GAME[side]);
     const pick = candidates[Math.floor(Math.random() * candidates.length)] || pool[0];
-    LAST_GAME[side] = pick.id;
+    LAST_GAME[side] = pick;
     return pick;
   }
 
@@ -2387,22 +2588,18 @@
   function launch(side, onExit) {
     close();
     injectStyles();
-    const meta = pickRandomGame(side);
+    const gameId = pickRandomGame(side);
 
     const overlay = document.createElement('div');
     overlay.id = 'nyGameOverlay';
     overlay.innerHTML = `
       <div class="nyg-topbar">
-        <div class="nyg-title-wrap">
-          <div class="nyg-title">🎮 ${meta.title}</div>
-          <div class="nyg-stats" id="nygStats"></div>
-        </div>
+        <div class="nyg-stats" id="nygStats"></div>
         <button type="button" class="nyg-exit" id="nygExitBtn">✕ Menüye Dön</button>
       </div>
       <div class="nyg-stage" id="nygStage">
         <canvas id="nyGameCanvas"></canvas>
         <button type="button" class="nyg-fire-btn" id="nygFireBtn">AT</button>
-        <div class="nyg-hint">${meta.hint}</div>
         <div class="nyg-modal" id="nygOverModal">
           <div class="nyg-card">
             <h3 id="nygOverTitle">Oyun Bitti</h3>
@@ -2466,7 +2663,7 @@
       if (ui.onRestart) ui.onRestart();
     }, { signal });
 
-    const stepFn = RUNNERS[meta.id](ui);
+    const stepFn = RUNNERS[gameId](ui);
     let lastT = performance.now();
 
     active = { ac, overlay, onExit, raf: 0 };
