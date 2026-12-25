@@ -352,6 +352,7 @@
         padding: 8px 12px;
         background: rgba(5, 12, 26, 0.92);
         border-bottom: 2px solid rgba(255, 214, 0, 0.45);
+        border-radius: 0;
         flex-shrink: 0;
         transition: box-shadow 0.2s ease, border-color 0.2s ease;
       }
@@ -371,8 +372,8 @@
       }
       .nyg-exit {
         flex-shrink: 0;
-        border: none;
-        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 0;
         padding: 8px 12px;
         background: #dc3545;
         color: #fff;
@@ -399,9 +400,9 @@
         bottom: 24px;
         width: 68px;
         height: 68px;
-        border-radius: 50%;
+        border-radius: 0;
         border: 3px solid #fff;
-        background: radial-gradient(circle at 35% 30%, #4fc3f7, #0277bd);
+        background: linear-gradient(135deg, #4fc3f7, #0277bd);
         color: #fff;
         font-weight: 900;
         font-size: 15px;
@@ -425,7 +426,7 @@
       .nyg-card {
         background: #102542;
         border: 2px solid #ffd600;
-        border-radius: 14px;
+        border-radius: 0;
         padding: 20px;
         width: 100%;
         max-width: 300px;
@@ -437,8 +438,8 @@
       .nyg-btn-row { display: flex; gap: 8px; }
       .nyg-btn {
         flex: 1;
-        border: none;
-        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 0;
         padding: 11px 10px;
         font-weight: 800;
         font-size: 14px;
@@ -552,20 +553,35 @@
 
     function spawnPowerup() {
       if (powerups.length >= 3) return;
-      const kinds = ['speed', 'shield', 'bounce', 'arrow'];
-      const kind = kinds[Math.floor(Math.random() * kinds.length)];
+      const baseKinds = ['speed', 'shield', 'bounce', 'arrow'];
+      const hasHeal = powerups.some(o => o.kind === 'heal');
+      let kind;
+      if (!hasHeal && Math.random() < (player.hp < 3 ? 0.30 : 0.14)) {
+        kind = 'heal';
+      } else {
+        kind = baseKinds[Math.floor(Math.random() * baseKinds.length)];
+      }
       for (let tries = 0; tries < 22; tries++) {
         const px = rand(M + 34, W - M - 34);
         const py = rand(M + 70, H - M - 70);
         if (dist(px, py, player.x, player.y) < 58) continue;
         if (boxes.some(b => px > b.x - 24 && px < b.x + b.w + 24 && py > b.y - 24 && py < b.y + b.h + 24)) continue;
         if (powerups.some(o => dist(px, py, o.x, o.y) < 42)) continue;
-        powerups.push({ kind, x: px, y: py, life: 12 });
+        powerups.push({ kind, x: px, y: py, life: kind === 'heal' ? 14 : 12 });
         return;
       }
     }
 
     function applyPowerup(target, p, isPlayer) {
+      if (p.kind === 'heal') {
+        if (!isPlayer || target.hp >= 3) return false;
+        target.hp = Math.min(3, target.hp + 1);
+        floats.push({ x: p.x, y: p.y, text: 'CAN +1!', color: '#00e676', life: 0.95, maxLife: 0.95 });
+        ui.flashLeds();
+        spawnParticles(particles, p.x, p.y, 16, ['#00e676', '#ff5252', '#fff'], 150, 0.5, 3.3);
+        updateHud();
+        return true;
+      }
       if (p.kind === 'speed') {
         target.speedT = 7.5;
         floats.push({ x: p.x, y: p.y, text: isPlayer ? 'HIZ!' : 'RAKİP HIZ!', color: '#00e5ff', life: 0.9, maxLife: 0.9 });
@@ -586,6 +602,7 @@
       if (isPlayer) ui.flashLeds();
       spawnParticles(particles, p.x, p.y, 14, LED_COLORS.concat('#fff'), 150, 0.5, 3.2);
       if (isPlayer) updateHud();
+      return true;
     }
 
     function damagePlayer() {
@@ -603,7 +620,7 @@
         if (player.hp <= 0) {
           over = true;
           const best = setBest('tank', score);
-          ui.showOver('Oyun Bitti!', `Skor: ${score} · Dalga: ${wave}\nRekor: ${best}`);
+          ui.showOver('Kaybettin', `Skor: ${score} · Dalga: ${wave}\nRekor: ${best}`);
         }
       }
       updateHud();
@@ -903,22 +920,25 @@
         player.vx += (ivx - player.vx) * Math.min(1, dt * 10);
         player.vy += (ivy - player.vy) * Math.min(1, dt * 10);
 
-        // Güçlendirme toplama (oyuncu + rakip tanklar)
+        // Güçlendirme toplama (can güçlendirmesini yalnızca oyuncu canı eksikse alabilir)
         for (let i = powerups.length - 1; i >= 0; i--) {
           const p = powerups[i];
           p.life -= dt;
           if (p.life <= 0) { powerups.splice(i, 1); continue; }
           if (dist(player.x, player.y, p.x, p.y) < TANK_R + 18) {
-            applyPowerup(player, p, true);
-            powerups.splice(i, 1);
-            continue;
+            if (applyPowerup(player, p, true)) {
+              powerups.splice(i, 1);
+              continue;
+            }
           }
+          if (p.kind === 'heal') continue;
           for (let j = 0; j < enemies.length; j++) {
             const e = enemies[j];
             if (dist(e.x, e.y, p.x, p.y) < TANK_R + 18) {
-              applyPowerup(e, p, false);
-              powerups.splice(i, 1);
-              break;
+              if (applyPowerup(e, p, false)) {
+                powerups.splice(i, 1);
+                break;
+              }
             }
           }
         }
@@ -942,10 +962,11 @@
 
           let steerX = 0, steerY = 0;
 
-          // 1) İşe yarar bir güçlendirme varsa ona yönel
+          // 1) İşe yarar bir güçlendirme varsa ona yönel (can hariç!)
           let bestP = null, bestScore = Infinity;
           for (let k = 0; k < powerups.length; k++) {
             const pw = powerups[k];
+            if (pw.kind === 'heal') continue;
             const wants =
               (pw.kind === 'shield' && !e.shield) ||
               (pw.kind === 'speed' && e.speedT < 1.5) ||
@@ -963,7 +984,6 @@
             steerX += Math.cos(ap) * 1.35;
             steerY += Math.sin(ap) * 1.35;
           } else if (!directLoS && !isArrowArmed) {
-            // Engel arkasından dolaş (flank)
             const fa = angToP + e.flankSign * 1.18;
             steerX += Math.cos(fa);
             steerY += Math.sin(fa);
@@ -1001,7 +1021,7 @@
             }
           }
 
-          // 3) Duvar itişi (köşeye sıkışmama)
+          // 3) Duvar itişi
           const padW = M + TANK_R + 24;
           if (e.x < padW) steerX += 1.2;
           if (e.x > W - padW) steerX -= 1.2;
@@ -1043,7 +1063,6 @@
             }
           }
 
-          // Lead targeting (oyuncunun hareket yönünün önüne nişan alma)
           const estSpd = isArrowArmed ? (410 + Math.min(75, wave * 9)) : (245 + Math.min(85, wave * 10));
           const leadT = Math.min(0.65, distP / estSpd) * (0.42 + Math.min(0.42, wave * 0.08));
           const predX = clamp(player.x + player.vx * leadT, M + 12, W - M - 12);
@@ -1209,7 +1228,8 @@
         speed: { col: '#00acc1', ico: '⚡', lbl: 'HIZ' },
         shield: { col: '#1976d2', ico: '🛡️', lbl: 'KALKAN' },
         bounce: { col: '#d81b60', ico: '🔁', lbl: '4×SEK' },
-        arrow: { col: '#f57f17', ico: '🏹', lbl: 'OK×3' }
+        arrow: { col: '#f57f17', ico: '🏹', lbl: 'OK×3' },
+        heal: { col: '#2e7d32', ico: '❤️', lbl: 'CAN+1' }
       };
       powerups.forEach((p, idx) => {
         if (p.life < 3 && Math.floor(p.life * 8) % 2 === 0) return;
@@ -1218,7 +1238,7 @@
         ctx.translate(p.x, p.y + Math.sin(tNow * 4 + idx) * 2.5);
         ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2);
         ctx.fillStyle = m.col; ctx.fill();
-        ctx.lineWidth = 2.2; ctx.strokeStyle = '#fff'; ctx.stroke();
+        ctx.lineWidth = 2.2; ctx.strokeStyle = p.kind === 'heal' ? '#b9f6ca' : '#fff'; ctx.stroke();
         ctx.font = '15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(m.ico, 0, -1);
         ctx.font = '900 8px sans-serif'; ctx.fillStyle = '#0f172a';
@@ -1275,8 +1295,9 @@
     const { ctx, signal } = ui;
     let W = ui.W, H = ui.H;
     const SHOOT_COOLDOWN = 0.45;
+    const getBowY = () => Math.round(H - clamp(H * 0.22, Math.min(138, H * 0.28), 190));
     let score = 0, lives = 5, xCount = 0, wind = 0, over = false, tNow = 0, missFlash = 0, shootCD = 0;
-    let bowX = W / 2, bowY = H - 84;
+    let bowX = W / 2, bowY = getBowY();
     let dragging = false, ptrId = null, pullSX = 0, pullSY = 0, pullX = 0, pullY = 0;
     let arrows = [], targets = [], snow = [], particles = [], floats = [], spawnT = 0;
 
@@ -1304,7 +1325,10 @@
       if (targets.length >= 4) return;
       const roll = Math.random();
       const fromLeft = Math.random() < 0.5;
-      const y = rand(Math.max(82, H * 0.16), H * 0.52);
+      // Ekranın üstüne daha yakın şerit
+      const minY = Math.max(70, H * 0.10);
+      const maxY = Math.max(minY + 26, Math.min(H * 0.35, bowY - 120));
+      const y = rand(minY, maxY);
       const kind = roll < 0.20 ? 'gift' : (roll < 0.58 ? 'target' : 'ornament');
       const r = kind === 'gift' ? 20 : (kind === 'target' ? 28 : 23);
 
@@ -1326,7 +1350,7 @@
     }
 
     function resetAll() {
-      bowX = W / 2; bowY = H - 84;
+      bowX = W / 2; bowY = getBowY();
       score = 0; lives = 5; xCount = 0; over = false; missFlash = 0; shootCD = 0;
       wind = rand(-2.5, 2.5);
       arrows = []; targets = []; particles = []; floats = [];
@@ -1358,7 +1382,7 @@
       const len = clamp(Math.hypot(dx, dy), 0, maxPull);
       if (len < 16 || dy > -12) return null;
       const ang = Math.atan2(dy, dx);
-      const sp = 420 + (len / maxPull) * 480;
+      const sp = 470 + (len / maxPull) * 460;
       return { vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, ratio: len / maxPull, ang };
     }
 
@@ -1377,7 +1401,7 @@
     ui.canvas.addEventListener('pointercancel', releasePtr, { signal });
 
     resetAll();
-    ui.onResize = (nw, nh) => { W = nw; H = nh; bowX = W / 2; bowY = H - 84; initSnow(); };
+    ui.onResize = (nw, nh) => { W = nw; H = nh; bowX = W / 2; bowY = getBowY(); initSnow(); };
     ui.onRestart = resetAll;
 
     return function step(dt) {
@@ -1400,11 +1424,15 @@
         ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
       });
 
+      // Köşeli rüzgar göstergesi
       ctx.save();
-      ctx.translate(W / 2, 26);
-      ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      roundRectPath(ctx, -64, -13, 128, 26, 13); ctx.fill();
-      ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.translate(W / 2, 18);
+      ctx.fillStyle = 'rgba(0,0,0,0.58)';
+      ctx.fillRect(-68, -11, 136, 22);
+      ctx.strokeStyle = Math.abs(wind) > 2.5 ? '#ffea00' : 'rgba(179,229,252,0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(-68, -11, 136, 22);
+      ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
       ctx.fillStyle = Math.abs(wind) > 2.5 ? '#ffea00' : '#b3e5fc';
       const wArrow = wind > 0.2 ? '→'.repeat(Math.min(3, Math.ceil(wind / 1.4))) : (wind < -0.2 ? '←'.repeat(Math.min(3, Math.ceil(-wind / 1.4))) : '—');
       ctx.fillText(`Rüzgar: ${wArrow} ${Math.abs(wind).toFixed(1)}`, 0, 4);
@@ -1437,7 +1465,7 @@
             if (lives <= 0) {
               over = true;
               const best = setBest('archery', score);
-              ui.showOver('5 Cisim Kaçtı!', `Skor: ${score} · X: ${xCount}\nRekor: ${best}`);
+              ui.showOver('Kaybettin', `Skor: ${score} · X: ${xCount}\nRekor: ${best}`);
             }
           }
           continue;
@@ -1554,7 +1582,9 @@
       }
 
       ctx.fillStyle = '#e3f2fd';
-      ctx.beginPath(); ctx.ellipse(W / 2, H + 10, W * 0.65, 62, 0, Math.PI, 0, false); ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(W / 2, H + 12, W * 0.65, Math.min(90, Math.max(48, (H - bowY) * 0.56)), 0, Math.PI, 0, false);
+      ctx.fill();
 
       ctx.save();
       ctx.translate(bowX, bowY); ctx.rotate(aimAng + Math.PI / 2);
@@ -1568,11 +1598,10 @@
       }
       ctx.restore();
 
-      // Cooldown dolum halkası
       if (shootCD > 0) {
         const prog = 1 - shootCD / SHOOT_COOLDOWN;
         ctx.save();
-        ctx.strokeStyle = 'rgba(11,37,89,0.3)';
+        ctx.strokeStyle = 'rgba(11,37,89,0.35)';
         ctx.lineWidth = 3.5;
         ctx.beginPath(); ctx.arc(bowX, bowY + 26, 10, 0, Math.PI * 2); ctx.stroke();
         ctx.strokeStyle = '#ff8f00';
@@ -1598,35 +1627,52 @@
     const { ctx, signal } = ui;
     let W = ui.W, H = ui.H;
     let score = 0, wave = 1, kills = 0, hp = 5, over = false, tNow = 0, nextUid = 1;
-    let spawnT = 0.3, freezeT = 0, tripleT = 0, turretT = 0, turretCD = 0;
+    let spawnT = 0.45, freezeT = 0, tripleT = 0, turretT = 0, turretCD = 0;
+    let freezeLvl = 0, tripleLvl = 0, turretLvl = 0;
     let hitFlash = 0, recoil = 0;
-    let wind = 0, targetWind = 1.5, windTimer = 4.5;
+    let wind = 0, targetWind = 3.5, windTimer = 2.6;
     let bullets = [], enemies = [], powerups = [], particles = [], floats = [], snow = [];
     let holding = false, aimX = W / 2, aimY = 120, fireCD = 0;
 
     const defX = () => W / 2;
     const defY = () => H - 72;
 
+    const getSlowMul = () => Math.max(0.06, 0.38 * Math.pow(0.68, Math.max(0, freezeLvl - 1)));
+    const getTurretInterval = () => Math.max(0.20, 0.78 * Math.pow(0.77, Math.max(0, turretLvl - 1)));
+    const getTripleDmg = () => Math.max(1, tripleLvl);
+
+    function pickNextWind(cur) {
+      for (let t = 0; t < 10; t++) {
+        const w = rand(-8.4, 8.4);
+        if (Math.abs(w - cur) >= 3.2) return w;
+      }
+      return cur >= 0 ? rand(-8.4, -3.0) : rand(3.0, 8.4);
+    }
+
     function initSnow() {
       snow = [];
-      for (let i = 0; i < 42; i++) {
-        snow.push({ x: Math.random() * W, y: Math.random() * H, r: rand(1.3, 2.8), vy: rand(46, 92) });
+      for (let i = 0; i < 48; i++) {
+        snow.push({ x: Math.random() * W, y: Math.random() * H, r: rand(1.3, 2.8), vy: rand(46, 94) });
       }
     }
 
     function updateHud() {
       const bTags = [];
-      if (freezeT > 0) bTags.push(`❄️${Math.ceil(freezeT)}s`);
-      if (tripleT > 0) bTags.push(`⚡${Math.ceil(tripleT)}s`);
-      if (turretT > 0) bTags.push(`🏹${Math.ceil(turretT)}s`);
+      if (freezeT > 0) bTags.push(`❄️L${freezeLvl}:${Math.ceil(freezeT)}s`);
+      if (tripleT > 0) bTags.push(`⚡L${tripleLvl}:${Math.ceil(tripleT)}s`);
+      if (turretT > 0) bTags.push(`🏹L${turretLvl}:${Math.ceil(turretT)}s`);
       ui.setStats(`Skor:${score} · D${wave} · ${'⭐'.repeat(Math.max(0, hp))}${bTags.length ? ' · ' + bTags.join(' ') : ''}`);
     }
 
     function resetAll() {
       score = 0; wave = 1; kills = 0; hp = 5; over = false;
-      freezeT = 0; tripleT = 0; turretT = 0; turretCD = 0; hitFlash = 0; recoil = 0;
-      wind = rand(-2.2, 2.2); targetWind = rand(-4.2, 4.2); windTimer = 4.5;
-      spawnT = 0.3;
+      freezeT = 0; tripleT = 0; turretT = 0; turretCD = 0;
+      freezeLvl = 0; tripleLvl = 0; turretLvl = 0;
+      hitFlash = 0; recoil = 0;
+      wind = rand(-4.0, 4.0);
+      targetWind = pickNextWind(wind);
+      windTimer = rand(1.9, 3.4);
+      spawnT = 0.4;
       bullets = []; enemies = []; powerups = []; particles = []; floats = [];
       initSnow();
       updateHud();
@@ -1636,11 +1682,13 @@
       if (over || fireCD > 0) return;
       const ox = defX(), oy = defY() - 22;
       const base = Math.atan2(Math.min(oy - 12, ty) - oy, tx - ox);
-      const angles = tripleT > 0 ? [base - 0.18, base, base + 0.18] : [base];
+      const isTriple = tripleT > 0;
+      const angles = isTriple ? [base - 0.18, base, base + 0.18] : [base];
+      const dmg = isTriple ? getTripleDmg() : 1;
       angles.forEach(a => {
         bullets.push({
           x: ox, y: oy, vx: Math.cos(a) * 510, vy: Math.sin(a) * 510,
-          isArrow: false, hitSet: null
+          isArrow: false, hitSet: null, dmg
         });
       });
       recoil = 1;
@@ -1654,29 +1702,35 @@
         const d = dist(tx, ty, e.x, e.y);
         if (d < bestD) { bestD = d; target = e; }
       });
-      const ang = Math.atan2(target.y - ty, (target.x - wind * 10) - tx);
+      const ang = Math.atan2(target.y - ty, (target.x - wind * 16) - tx);
       bullets.push({
         x: tx, y: ty - 14,
         vx: Math.cos(ang) * 560,
         vy: Math.sin(ang) * 560,
         isArrow: true,
-        hitSet: new Set()
+        hitSet: new Set(),
+        dmg: 1
       });
     }
 
     function pickPowerup(tx, ty) {
       for (let i = powerups.length - 1; i >= 0; i--) {
         const p = powerups[i];
-        if (dist(tx, ty, p.x, p.y) < 34) {
+        if (dist(tx, ty, p.x, p.y) < 36) {
           if (p.kind === 'freeze') {
-            freezeT = 3.5;
-            floats.push({ x: p.x, y: p.y, text: 'BUZ PATLAMASI!', color: '#80deea', life: 1.0, maxLife: 1.0 });
+            freezeLvl = Math.min(6, freezeLvl + 1);
+            freezeT = Math.min(6.0, 3.5 + (freezeLvl - 1) * 0.45);
+            const slowPct = Math.round((1 - getSlowMul()) * 100);
+            floats.push({ x: p.x, y: p.y, text: `YAVAŞLAT Lv.${freezeLvl} (-%${slowPct})`, color: '#80deea', life: 1.05, maxLife: 1.05 });
           } else if (p.kind === 'triple') {
-            tripleT = 6.0;
-            floats.push({ x: p.x, y: p.y, text: 'ÜÇLÜ KARTOPU!', color: '#ffea00', life: 1.0, maxLife: 1.0 });
+            tripleLvl = Math.min(6, tripleLvl + 1);
+            tripleT = Math.min(9.5, 6.0 + (tripleLvl - 1) * 0.6);
+            floats.push({ x: p.x, y: p.y, text: `ÜÇLÜ x${getTripleDmg()} HASAR`, color: '#ffea00', life: 1.05, maxLife: 1.05 });
           } else {
-            turretT = 9.5;
-            floats.push({ x: p.x, y: p.y, text: 'YAYLI TARETLER!', color: '#ffd600', life: 1.1, maxLife: 1.1 });
+            turretLvl = Math.min(6, turretLvl + 1);
+            turretT = Math.min(14.5, 9.0 + (turretLvl - 1) * 0.9);
+            turretCD = Math.min(turretCD, getTurretInterval());
+            floats.push({ x: p.x, y: p.y, text: `TARET Lv.${turretLvl}`, color: '#ffd600', life: 1.1, maxLife: 1.1 });
           }
           ui.flashLeds();
           spawnParticles(particles, p.x, p.y, 16, ['#80deea', '#ffea00', '#fff'], 150, 0.55, 3.5);
@@ -1705,12 +1759,41 @@
     ui.canvas.addEventListener('pointercancel', stopHold, { signal });
 
     function spawnOneEnemy() {
+      const slalomWave = wave >= 2 && (wave % 2 === 0 || wave >= 5);
+      if (slalomWave && enemies.filter(e => e.kind === 'slalom').length < 2 && Math.random() < 0.25) {
+        const rad = 15;
+        const fromLeft = Math.random() < 0.5;
+        enemies.push({
+          uid: nextUid++,
+          kind: 'slalom',
+          hp: wave >= 6 ? 2 : 1,
+          maxHp: wave >= 6 ? 2 : 1,
+          sp: 62 + Math.min(36, (wave - 1) * 3.0),
+          hDir: fromLeft ? 1 : -1,
+          hSpeed: clamp(W * 0.85, 250, 420) + Math.min(100, (wave - 1) * 10),
+          r: rad,
+          x: fromLeft ? rad + 8 : W - rad - 8,
+          y: -rad - 8,
+          phase: 0
+        });
+        return;
+      }
+
       const r = Math.random();
-      let kind = 'cookie', hpE = 1, sp = 72 + wave * 9, rad = 16;
-      if (r < 0.30) { kind = 'candy'; hpE = 1; sp = 114 + wave * 9; rad = 13; }
-      else if (r > 0.66) { kind = 'snow'; hpE = 2 + Math.floor(wave / 4); sp = 56 + wave * 6; rad = 19; }
-      if (wave % 2 === 0 && enemies.filter(e => e.kind === 'boss').length === 0 && Math.random() < 0.14) {
-        kind = 'boss'; hpE = 6 + wave * 2; sp = 42 + wave * 2; rad = 28;
+      let kind = 'cookie', hpE = 1, sp = 66 + Math.min(48, (wave - 1) * 4.5), rad = 16;
+      if (r < 0.30) {
+        kind = 'candy'; hpE = 1; sp = 94 + Math.min(54, (wave - 1) * 4.5); rad = 13;
+      } else if (r > 0.66) {
+        kind = 'snow';
+        hpE = 2 + Math.min(4, Math.floor(wave / 5));
+        sp = 50 + Math.min(34, (wave - 1) * 3.2);
+        rad = 19;
+      }
+      if (wave % 2 === 0 && enemies.filter(e => e.kind === 'boss').length === 0 && Math.random() < 0.12) {
+        kind = 'boss';
+        hpE = Math.round(5 + Math.min(14, wave * 1.2));
+        sp = 38 + Math.min(20, (wave - 1) * 1.8);
+        rad = 28;
       }
       enemies.push({
         uid: nextUid++,
@@ -1730,12 +1813,13 @@
       if (hitFlash > 0) hitFlash = Math.max(0, hitFlash - dt);
       if (recoil > 0) recoil = Math.max(0, recoil - dt * 6);
 
+      // Daha sık ve daha sert değişen rüzgar (ana zorluk kaynağı)
       windTimer -= dt;
       if (windTimer <= 0) {
-        targetWind = rand(-4.8, 4.8);
-        windTimer = rand(4.2, 6.8);
+        targetWind = pickNextWind(wind);
+        windTimer = rand(1.9, 3.4);
       }
-      wind += (targetWind - wind) * Math.min(1, dt * 0.85);
+      wind += (targetWind - wind) * Math.min(1, dt * 2.1);
 
       let hudDirty = false;
       if (freezeT > 0) {
@@ -1756,7 +1840,7 @@
         if (turretCD <= 0 && !over) {
           fireTurretArrow(defX() - 62, defY() + 8);
           fireTurretArrow(defX() + 62, defY() + 8);
-          turretCD = 0.66;
+          turretCD = getTurretInterval();
         }
       }
       if (hudDirty) updateHud();
@@ -1765,43 +1849,61 @@
       ctx.fillStyle = '#0c2240';
       ctx.fillRect(0, 0, W, H);
 
+      // Rüzgarlı kar taneleri (güçlü rüzgarda çizgi izi bırakır)
       snow.forEach(s => {
-        s.x += wind * 46 * dt;
+        s.x += wind * 42 * dt;
         s.y += s.vy * dt;
         if (s.y > H) { s.y = -6; s.x = Math.random() * W; }
-        if (s.x < -8) s.x = W + 6;
-        if (s.x > W + 8) s.x = -6;
-        ctx.fillStyle = 'rgba(255,255,255,0.65)';
-        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+        if (s.x < -12) s.x = W + 8;
+        if (s.x > W + 12) s.x = -8;
+        if (Math.abs(wind) > 3.5) {
+          ctx.strokeStyle = 'rgba(255,255,255,0.52)';
+          ctx.lineWidth = s.r * 0.7;
+          ctx.beginPath();
+          ctx.moveTo(s.x, s.y);
+          ctx.lineTo(s.x - wind * 2.2, s.y - 3);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = 'rgba(255,255,255,0.65)';
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+        }
       });
 
       ctx.fillStyle = '#d7ecfb';
       ctx.fillRect(0, H - 56, W, 56);
-      drawPineTree(ctx, 26, H - 62, 0.52, tNow * (2 + wave));
-      drawPineTree(ctx, W - 26, H - 62, 0.52, tNow * (2 + wave) + 1.5);
+      drawPineTree(ctx, 26, H - 62, 0.52, tNow * (2 + wave * 0.6));
+      drawPineTree(ctx, W - 26, H - 62, 0.52, tNow * (2 + wave * 0.6) + 1.5);
 
+      // Köşeli rüzgar göstergesi + şiddet çubuğu
       ctx.save();
-      ctx.translate(W / 2, 24);
-      ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      roundRectPath(ctx, -64, -12, 128, 24, 12); ctx.fill();
-      ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillStyle = Math.abs(wind) > 2.8 ? '#ffea00' : '#b3e5fc';
-      const wArrow = wind > 0.25 ? '→'.repeat(Math.min(3, Math.ceil(wind / 1.6))) : (wind < -0.25 ? '←'.repeat(Math.min(3, Math.ceil(-wind / 1.6))) : '—');
-      ctx.fillText(`Rüzgar: ${wArrow} ${Math.abs(wind).toFixed(1)}`, 0, 4);
+      ctx.translate(W / 2, 20);
+      ctx.fillStyle = 'rgba(0,0,0,0.64)';
+      ctx.fillRect(-76, -12, 152, 24);
+      ctx.strokeStyle = Math.abs(wind) > 5.0 ? '#ffea00' : 'rgba(179,229,252,0.5)';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(-76, -12, 152, 24);
+      const barW = clamp(Math.abs(wind) / 8.4, 0, 1) * 72;
+      ctx.fillStyle = Math.abs(wind) > 5.5 ? '#ff5252' : (Math.abs(wind) > 3.0 ? '#ffea00' : '#4fc3f7');
+      ctx.fillRect(wind >= 0 ? 0 : -barW, 8, barW, 3);
+      ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = Math.abs(wind) > 5.0 ? '#ffea00' : '#e1f5fe';
+      const wArrow = wind > 0.3 ? '→'.repeat(Math.min(4, Math.ceil(wind / 2.1))) : (wind < -0.3 ? '←'.repeat(Math.min(4, Math.ceil(-wind / 2.1))) : '—');
+      ctx.fillText(`Rüzgar: ${wArrow} ${Math.abs(wind).toFixed(1)}`, 0, 3);
       ctx.restore();
 
       if (!over) {
+        // Daha yumuşak zorluk artışı
         spawnT -= dt;
         if (spawnT <= 0) {
           spawnOneEnemy();
-          if (wave >= 2 && Math.random() < 0.42) spawnOneEnemy();
-          spawnT = Math.max(0.28, 0.78 - wave * 0.055);
+          if (wave >= 3 && Math.random() < Math.min(0.24, (wave - 2) * 0.04)) spawnOneEnemy();
+          spawnT = Math.max(0.56, 1.05 - Math.min(0.49, (wave - 1) * 0.032));
         }
 
         for (let i = bullets.length - 1; i >= 0; i--) {
           const b = bullets[i];
           const px = b.x, py = b.y;
-          b.vx += wind * (b.isArrow ? 20 : 42) * dt;
+          b.vx += wind * (b.isArrow ? 24 : 58) * dt;
           b.x += b.vx * dt;
           b.y += b.vy * dt;
           if (b.x < -30 || b.x > W + 30 || b.y < -30 || b.y > H + 30) { bullets.splice(i, 1); continue; }
@@ -1811,23 +1913,25 @@
             if (b.isArrow && b.hitSet.has(e.uid)) continue;
             if (segCircleHit(px, py, b.x, b.y, e.x, e.y, e.r + 5)) {
               if (b.isArrow) b.hitSet.add(e.uid);
-              e.hp--;
-              spawnParticles(particles, b.x, b.y, 6, b.isArrow ? ['#ffd600', '#fff'] : ['#fff', '#80deea'], 100, 0.28, 2.4);
+              e.hp -= (b.dmg || 1);
+              spawnParticles(particles, b.x, b.y, 6, b.isArrow ? ['#ffd600', '#fff'] : (b.dmg >= 2 ? ['#ffd600', '#ff9800'] : ['#fff', '#80deea']), 100, 0.28, 2.4);
               if (e.hp <= 0) {
-                const pts = e.kind === 'boss' ? 140 : (e.kind === 'snow' ? 35 : 20);
+                const pts = e.kind === 'boss' ? 140 : (e.kind === 'slalom' ? 55 : (e.kind === 'snow' ? 35 : 20));
                 score += pts; kills++;
-                floats.push({ x: e.x, y: e.y, text: `+${pts}`, color: '#fff', life: 0.65, maxLife: 0.65 });
+                floats.push({ x: e.x, y: e.y, text: `+${pts}`, color: e.kind === 'slalom' ? '#ffd600' : '#fff', life: 0.65, maxLife: 0.65 });
                 spawnParticles(particles, e.x, e.y, 12, LED_COLORS.concat('#fff'), 150, 0.48, 3.2);
-                if (Math.random() < 0.16) {
+                const dropChance = e.kind === 'boss' ? 0.60 : (e.kind === 'slalom' ? 0.34 : 0.20);
+                if (Math.random() < dropChance) {
                   const pRoll = Math.random();
-                  const pKind = pRoll < 0.38 ? 'turret' : (pRoll < 0.7 ? 'triple' : 'freeze');
-                  powerups.push({ x: clamp(e.x, 34, W - 34), y: clamp(e.y, 52, H - 140), kind: pKind, life: 6.5 });
+                  const pKind = pRoll < 0.36 ? 'turret' : (pRoll < 0.68 ? 'triple' : 'freeze');
+                  powerups.push({ x: clamp(e.x, 34, W - 34), y: clamp(e.y, 56, H - 140), kind: pKind, life: 7.0 });
                 }
                 enemies.splice(j, 1);
-                if (kills >= wave * 16) {
+                if (kills >= wave * 15) {
                   wave++;
                   ui.flashLeds();
-                  floats.push({ x: W / 2, y: H / 2 - 40, text: `DALGA ${wave}!`, color: '#ffd600', life: 1.1, maxLife: 1.1 });
+                  const waveTxt = (wave >= 2 && (wave % 2 === 0 || wave >= 5)) ? `DALGA ${wave}! (SLALOM)` : `DALGA ${wave}!`;
+                  floats.push({ x: W / 2, y: H / 2 - 40, text: waveTxt, color: '#ffd600', life: 1.2, maxLife: 1.2 });
                 }
                 updateHud();
               }
@@ -1837,17 +1941,25 @@
         }
 
         const tx = defX(), ty = defY();
+        const spMul = freezeT > 0 ? getSlowMul() : 1;
         for (let i = enemies.length - 1; i >= 0; i--) {
           const e = enemies[i];
-          const spMul = freezeT > 0 ? 0.15 : 1;
-          e.phase += dt * 3.5;
-          const dx = tx - e.x, dy = ty - e.y;
-          const d = Math.hypot(dx, dy) || 1;
-          e.x += ((dx / d) * e.sp + Math.sin(e.phase) * (e.kind === 'cookie' ? 30 : 8)) * spMul * dt;
-          e.y += (dy / d) * e.sp * spMul * dt;
-          e.x = clamp(e.x, e.r, W - e.r);
+          if (e.kind === 'slalom') {
+            e.x += e.hDir * e.hSpeed * spMul * dt;
+            if (e.x <= e.r + 6) { e.x = e.r + 6; e.hDir = 1; }
+            else if (e.x >= W - e.r - 6) { e.x = W - e.r - 6; e.hDir = -1; }
+            e.y += e.sp * spMul * dt;
+          } else {
+            e.phase += dt * 3.5;
+            const dx = tx - e.x, dy = ty - e.y;
+            const d = Math.hypot(dx, dy) || 1;
+            e.x += ((dx / d) * e.sp + Math.sin(e.phase) * (e.kind === 'cookie' ? 30 : 8)) * spMul * dt;
+            e.y += (dy / d) * e.sp * spMul * dt;
+            e.x = clamp(e.x, e.r, W - e.r);
+          }
 
-          if (d < e.r + 24 || e.y > H - 54) {
+          const dToDef = dist(e.x, e.y, tx, ty);
+          if (dToDef < e.r + 24 || e.y > H - 54) {
             hp--; hitFlash = 0.25;
             spawnParticles(particles, tx, ty - 14, 16, ['#ff5252', '#ffd600'], 160, 0.5, 3.5);
             enemies.splice(i, 1);
@@ -1855,7 +1967,7 @@
             if (hp <= 0) {
               over = true;
               const best = setBest('defense', score);
-              ui.showOver('Kardan Adam Eridi!', `Skor: ${score} · Dalga: ${wave}\nRekor: ${best}`);
+              ui.showOver('Kaybettin', `Skor: ${score} · Dalga: ${wave}\nRekor: ${best}`);
             }
           }
         }
@@ -1865,13 +1977,16 @@
         const p = powerups[i];
         p.life -= dt;
         if (p.life <= 0) { powerups.splice(i, 1); continue; }
+        const curLvl = p.kind === 'freeze' ? freezeLvl : (p.kind === 'turret' ? turretLvl : tripleLvl);
         ctx.save();
         ctx.translate(p.x, p.y + Math.sin(tNow * 5 + i) * 4);
         ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2);
         ctx.fillStyle = p.kind === 'freeze' ? '#00acc1' : (p.kind === 'turret' ? '#d84315' : '#fbc02d');
         ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
-        ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(p.kind === 'freeze' ? '❄️' : (p.kind === 'turret' ? '🏹' : '⚡'), 0, 1);
+        ctx.font = '15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(p.kind === 'freeze' ? '❄️' : (p.kind === 'turret' ? '🏹' : '⚡'), 0, -1);
+        ctx.font = '900 9px sans-serif'; ctx.fillStyle = '#ffffff';
+        ctx.fillText(`L${Math.min(6, curLvl + 1)}`, 0, 24);
         ctx.restore();
       }
 
@@ -1879,7 +1994,30 @@
         ctx.save();
         ctx.translate(e.x, e.y);
         if (freezeT > 0) ctx.filter = 'hue-rotate(150deg) brightness(1.15)';
-        if (e.kind === 'cookie') {
+        if (e.kind === 'slalom') {
+          const tail = -e.hDir;
+          ctx.strokeStyle = 'rgba(255, 214, 0, 0.72)';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(tail * 14, -7); ctx.lineTo(tail * 34, -7);
+          ctx.moveTo(tail * 16, 0); ctx.lineTo(tail * 42, 0);
+          ctx.moveTo(tail * 14, 7); ctx.lineTo(tail * 34, 7);
+          ctx.stroke();
+
+          ctx.rotate(tNow * 10 * e.hDir);
+          ctx.beginPath();
+          for (let k = 0; k < 10; k++) {
+            const rr = k % 2 === 0 ? e.r + 2 : e.r * 0.56;
+            const a = (Math.PI / 5) * k;
+            if (k === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+            else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+          }
+          ctx.closePath();
+          ctx.fillStyle = '#ff1744'; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = '#ffd600'; ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#fff'; ctx.fill();
+        } else if (e.kind === 'cookie') {
           ctx.beginPath(); ctx.arc(0, 0, e.r, 0, Math.PI * 2);
           ctx.fillStyle = '#a46431'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
           ctx.fillStyle = '#111';
@@ -1914,8 +2052,13 @@
           ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(6, -3.5); ctx.lineTo(6, 3.5); ctx.closePath(); ctx.fill();
           ctx.restore();
         } else {
-          ctx.beginPath(); ctx.arc(b.x, b.y, 5.2, 0, Math.PI * 2);
-          ctx.fillStyle = '#e1f5fe'; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = '#00e5ff'; ctx.stroke();
+          const dmg = b.dmg || 1;
+          ctx.beginPath(); ctx.arc(b.x, b.y, 5.2 + Math.min(3.2, (dmg - 1) * 0.65), 0, Math.PI * 2);
+          ctx.fillStyle = dmg >= 3 ? '#fff59d' : '#e1f5fe';
+          ctx.fill();
+          ctx.lineWidth = dmg >= 2 ? 2.2 : 1.6;
+          ctx.strokeStyle = dmg >= 2 ? '#ff9800' : '#00e5ff';
+          ctx.stroke();
         }
       });
 
@@ -1956,7 +2099,8 @@
     function spawnNext() {
       const prev = stack[stack.length - 1];
       const fromLeft = stack.length % 2 === 1;
-      const speed = Math.min(540, 215 + stack.length * 14);
+      // Daha yavaş ve kolay tempo
+      const speed = Math.min(330, 128 + stack.length * 7);
       activeBox = {
         x: fromLeft ? 4 : W - prev.w - 4,
         faceX: fromLeft ? 4 + (prev.faceX - prev.x) : (W - prev.w - 4) + (prev.faceX - prev.x),
@@ -1984,7 +2128,7 @@
       const cur = activeBox;
 
       const diff = Math.abs(cur.x - prev.x);
-      if (diff <= 1.2) {
+      if (diff <= 2.5) {
         combo++;
         score += 2;
         const grow = Math.min(8, Math.max(0, baseW - prev.w));
@@ -2068,7 +2212,7 @@
         gameOverDelay -= dt;
         if (gameOverDelay <= 0) {
           const best = setBest('stack', score);
-          ui.showOver('Kule Devrildi!', `Skor: ${score}\nRekor: ${best}`);
+          ui.showOver('Kaybettin', `Skor: ${score}\nRekor: ${best}`);
         }
       }
 
@@ -2119,7 +2263,7 @@
     };
   }
 
-  /* ==================== OYUN 5: ÇELENK OKÇUSU (SADECE ENGEL, TUR ODAKLI) ==================== */
+  /* ==================== OYUN 5: ÇELENK OKÇUSU ==================== */
   function startWreathGame(ui) {
     const { ctx, signal } = ui;
     let W = ui.W, H = ui.H;
@@ -2220,7 +2364,7 @@
         if (waitT <= 0 && !ui.isOverShown) {
           ui.isOverShown = true;
           const best = setBest('wreath_stage', stage);
-          ui.showOver('Engele Çarptı!', `Ulaşılan Tur: ${stage}\nEn İyi Tur: ${best}`);
+          ui.showOver('Kaybettin', `Ulaşılan Tur: ${stage}\nEn İyi Tur: ${best}`);
         }
       }
 
@@ -2288,7 +2432,6 @@
         ctx.restore();
       });
 
-      // Tüm çelenk cisimleri engel olarak çizilir (kırmızı uyarı çerçeveli)
       blockers.forEach(b => {
         ctx.save();
         ctx.rotate(b.angle);
@@ -2437,8 +2580,7 @@
       ctx.restore();
       ctx.strokeStyle = '#b71c1c'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
       ctx.fillStyle = '#ffd600';
-      roundRectPath(ctx, x - 4, capBottom ? y + h - 12 : y, w + 8, 12, 4);
-      ctx.fill();
+      ctx.fillRect(x - 4, capBottom ? y + h - 12 : y, w + 8, 12);
     }
 
     resetAll();
@@ -2484,7 +2626,7 @@
         if (state === 'over') {
           const best = setBest('jetpack', score);
           spawnParticles(particles, p.x, p.y, 18, ['#fff', '#81d4fa', '#ffd600'], 160, 0.6, 3.8);
-          ui.showOver('Çarptın!', `Skor: ${score}\nRekor: ${best}`);
+          ui.showOver('Kaybettin', `Skor: ${score}\nRekor: ${best}`);
         }
       }
 
@@ -2602,7 +2744,7 @@
         <button type="button" class="nyg-fire-btn" id="nygFireBtn">AT</button>
         <div class="nyg-modal" id="nygOverModal">
           <div class="nyg-card">
-            <h3 id="nygOverTitle">Oyun Bitti</h3>
+            <h3 id="nygOverTitle">Kaybettin</h3>
             <p id="nygOverText" style="white-space:pre-line;"></p>
             <div class="nyg-btn-row">
               <button type="button" class="nyg-btn nyg-btn-play" id="nygRetryBtn">Tekrar Oyna</button>
